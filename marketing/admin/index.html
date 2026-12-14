@@ -827,6 +827,12 @@
   .fd-dt dt{color:var(--muted);font-weight:700}.fd-dt dd{margin:0;font-variant-numeric:tabular-nums}
   .fd-dt .dis{color:#B4433A}
   @media(max-width:560px){.fd-dt dl{grid-template-columns:1fr}.fd-dt dd{margin-bottom:4px}}
+  .stl-sum{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:.86rem}
+  .stl-sum span{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-variant-numeric:tabular-nums}
+  .stl-sum span em{font-style:normal;color:#B45309;font-size:.78rem}
+  .stl-sum .t{background:#EEF3FF;border-color:#D6E2FF}
+  .stl-d{margin-top:10px}.stl-d>summary{cursor:pointer;font-size:.84rem;font-weight:700;color:#3F4D66}
+  .stl-t{width:100%;font-size:.82rem;margin-top:8px}.stl-t td,.stl-t th{padding:6px 8px;white-space:nowrap}.stl-t .r{text-align:right;font-variant-numeric:tabular-nums}
   .fd-warn{margin-top:8px;font-size:.82rem;font-weight:700;color:#A1322A;background:#FDECEA;border-radius:8px;padding:7px 10px}
 
   /* A4 견적서 */
@@ -4045,7 +4051,7 @@
     if(!canFin()){z.classList.add('hide');['bossDue','payBody','bossFin'].forEach(function(id){var b=$(id);if(b)b.innerHTML='';});return;}
     z.classList.remove('hide');
     renderDueBoss(); renderPay();
-    $('bossFin').innerHTML=dlWhyHTML()+reqCard()+finCard();
+    $('bossFin').innerHTML=dlWhyHTML()+stlCard()+reqCard()+finCard();   /* 12/14 월 정산 입금 요청(팀별) 추가 */
   }
 
   /* ---------- 마감기한 · 독촉 메시지 복사 (2026-11-21 이은총 님 · 연락판 나-1121-3) ----------
@@ -4443,6 +4449,80 @@
     var S=reqSum(R), tp=R.reduce(function(a,x){return a+(x.due==null?0:(x.total||0));},0), pp=R.reduce(function(a,x){return a+(x.due==null?0:(x.paid||0));},0);
     rows.push(['합계','','전체 '+S.n+'건','','',tp,pp,S.due,'',S.noAmt?'금액 없는 '+S.noAmt+'건 빠짐':'']);
     csvDown('입금요청_'+kstToday()+'.csv',['카테고리','프로젝트','항목','입금하는 곳','완료 여부','요청 금액','기입금액','잔액','입금 상태','비고'],rows);
+  };
+  /* ══════════ 월 정산 입금 요청 — 팀별 (2026-12-14 이은총 님 · 연락판 나-1214-1) ══════════
+     흐름 : ① 사장님 카톡(지난 15일 정산) → 클로드가 맞춰 보고 다른 줄은 먼저 보고 → 입금 ✅ 표시 ② 여기서 «이번 15일 정산» 미입금만 팀별로 내려받기 → 입금 요청.
+     대상 = 외부 작업만 · 아직 받을 돈이 남은 줄(부분 입금은 남은 몫) · 고른 정산(전월 16일 ~ 당월 15일)까지 — 그 전 정산에서 덜 받은 줄도 「넘어옴」으로 함께.
+       월정액 = M월분 → M월 15일 정산(시작 전 작업 뺌) · 건당 = 완료 회차(회차 날짜) · 단건 = 「완료」 작업(완료로 바꾼 날). 날짜를 모르면 넣고 비고에 표시.
+     작업기간 = 월정액 「12월분」 · 건당 「12/03 · 3편」 · 단건 「12/10 완료」. 팀 순서 = 홈페이지 · 디자인 · SNS · 영상 · 블로그 · 리뷰.
+     🔴 화면 · 계산만 — 입금 표시는 바꾸지 않음(입금 처리는 위 「💳 입금 일괄 처리」 그대로). 내부 의뢰 · 블로그 센터 주문 · 관리비 대장은 넣지 않음. */
+  var STL={s:null,payer:''}, STL_TEAMS=['web','design','sns','video','blog'];
+  function stlDay(d){return d?(+d.slice(5,7))+'/'+(+d.slice(8,10)):'';}
+  function stlRows(S){
+    var out=[];
+    (EXT.jobs||[]).forEach(function(j){var p=pjOf(j.project_id);
+      payLines(j).forEach(function(l){
+        if(l.full||!l.owe)return;
+        var noAmt=(l.amount==null||l.amount==='');
+        if(!noAmt&&!(lineDue(l)>0))return;
+        var d=null, S0=null, term='', memo=[];
+        if(j.price_type==='월정액'){ if(j.status==='시작 전')return; S0=l.period; term=(+l.period.slice(0,4))+'년 '+ymKo(l.period); }
+        else if(j.price_type==='건당'){ d=lineDate(j,l); S0=d?settleOf(d):null; term=(d?stlDay(d)+' · ':'')+((l.ep&&l.ep.title)||'회차'); if(!d)memo.push('회차 날짜 없음'); }
+        else { if(j.status!=='완료')return; d=lineDate(j,l); S0=d?settleOf(d):null; term=d?stlDay(d)+' 완료':'완료일 모름'; if(!d)memo.push('완료일 기록 없음'); }
+        if(S0&&S0>S)return;   /* 다음 정산 몫 */
+        if(S0&&S0<S)memo.push((+S0.slice(5,7))+'월 15일 정산에서 넘어옴');
+        if(l.kind==='partial')memo.push('부분 입금 — 전체 '+wonS(l.amount)+' 중 '+wonS(l.paid)+' 받음');
+        if(noAmt)memo.push('🔴 작업 금액 비어 있음 — 합계에서 빠짐');
+        out.push({team:STL_TEAMS.indexOf(j.team)>=0?j.team:'etc',pj:(p&&(p.short_name||p.name))||'(프로젝트 없음)',job:j.title,term:term,
+          due:noAmt?null:lineDue(l),payer:payerOf(j,l)||'',memo:memo.join(' · '),sort:(S0||'0000')+(d||l.period||'')});
+      });});
+    out.sort(function(a,b){var ta=STL_TEAMS.indexOf(a.team),tb=STL_TEAMS.indexOf(b.team);if(ta<0)ta=99;if(tb<0)tb=99;
+      return ta-tb||a.pj.localeCompare(b.pj,'ko')||a.job.localeCompare(b.job,'ko')||(a.sort<b.sort?-1:a.sort>b.sort?1:0);});
+    return out;
+  }
+  function stlPayers(R){var o=[];R.forEach(function(x){if(x.payer&&o.indexOf(x.payer)<0)o.push(x.payer);});return o.sort(function(a,b){return a.localeCompare(b,'ko');});}
+  function stlNow(){if(!STL.s)STL.s=settleOf(kstToday());var R=stlRows(STL.s),P=stlPayers(R);if(STL.payer&&P.indexOf(STL.payer)<0)STL.payer='';
+    return {R:STL.payer?R.filter(function(x){return x.payer===STL.payer;}):R,P:P};}
+  function stlTeamKo(t){return t==='etc'?'기타':(XKO[t]||t);}
+  function stlCard(){
+    if(!canFin())return '';
+    var o=stlNow(), R=o.R, S=STL.s, by={};
+    R.forEach(function(x){var b=by[x.team]=by[x.team]||{n:0,due:0,noAmt:0};b.n++;if(x.due==null)b.noAmt++;else b.due+=x.due;});
+    var tot=R.reduce(function(a,x){return a+(x.due||0);},0), teams=STL_TEAMS.concat(['etc']).filter(function(t){return by[t];});
+    var h='<div class="card ext-card"><h3>📅 월 정산 입금 요청 (팀별) <span class="muted" style="font-weight:600;font-size:.8rem">— 외부 작업 · 고른 15일 정산까지 아직 안 받은 돈만 · 입금 요청용</span></h3>'
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'
+      +'<button class="btn btn-ghost" type="button" style="padding:4px 10px" onclick="stlMove(-1)">◀</button>'
+      +'<b>'+(+S.slice(0,4))+'년 '+(+S.slice(5,7))+'월 15일 정산</b><span class="muted" style="font-size:.82rem">('+settleRange(S)+')</span>'
+      +'<button class="btn btn-ghost" type="button" style="padding:4px 10px" onclick="stlMove(1)">▶</button>'
+      +(S===settleOf(kstToday())?'<span class="badge" style="background:#EEF4FF;color:var(--accent)">이번 정산</span>':'')
+      +(o.P.length>1?'<select class="inp" style="width:auto" onchange="stlPayer(this.value)"><option value="">입금하는 곳 전체</option>'
+        +o.P.map(function(x){return '<option value="'+esc(x)+'"'+(STL.payer===x?' selected':'')+'>'+esc(x)+'</option>';}).join('')+'</select>':'')
+      +'<button class="btn btn-primary" type="button" style="margin-left:auto" onclick="stlExport()">📥 팀별 입금 요청 (CSV)</button></div>';
+    h+=R.length?'<div class="stl-sum">'+teams.map(function(t){var b=by[t];
+        return '<span><b>'+esc(stlTeamKo(t))+'</b> '+b.n+'건 · '+wonS(b.due)+(b.noAmt?' <em>(금액 없는 '+b.noAmt+'건 빠짐)</em>':'')+'</span>';}).join('')
+        +'<span class="t"><b>전체 합계</b> '+R.length+'건 · '+wonS(tot)+'</span></div>'
+      :'<div class="muted" style="font-size:.85rem;margin-top:8px">이 정산까지 받을 돈이 남은 외부 작업이 없습니다.</div>';
+    if(R.length)h+='<details class="stl-d"><summary>목록 미리 보기 ('+R.length+'줄)</summary><div style="overflow-x:auto"><table class="stl-t"><thead><tr><th>팀</th><th>프로젝트명</th><th>작업</th><th>작업기간</th><th class="r">금액</th><th>비고</th></tr></thead><tbody>'
+      +R.map(function(x){return '<tr><td>'+esc(stlTeamKo(x.team))+'</td><td>'+esc(x.pj)+'</td><td>'+esc(x.job)+'</td><td>'+esc(x.term)+'</td><td class="r">'+(x.due==null?'금액 없음':wonS(x.due))+'</td><td class="muted">'+esc(x.memo)+'</td></tr>';}).join('')
+      +'</tbody></table></div></details>';
+    h+='<p class="muted" style="font-size:.8rem;margin:8px 0 0;line-height:1.6">정산 기간 = 전월 16일 ~ 당월 15일 · 월정액 M월분은 M월 15일 정산 · 건당은 완료 회차 날짜 · 단건은 「완료」로 바꾼 날 기준. '
+      +'지난 정산에서 덜 받은 돈은 비고에 「넘어옴」으로 함께 나옵니다. 부분 입금은 남은 금액만. <b>먼저 지난 정산 입금을 ✅ 로 표시한 뒤</b> 내려받으세요.</p></div>';
+    return h;
+  }
+  window.stlMove=function(n){STL.s=n>0?ymNext(STL.s):ymPrev(STL.s);renderBossAdmin();};
+  window.stlPayer=function(v){STL.payer=v||'';renderBossAdmin();};
+  window.stlExport=function(){
+    if(!canFin()){toast('입금 요청 목록은 최고관리자 · 관리자만 내려받을 수 있습니다');return;}
+    var o=stlNow(), R=o.R, S=STL.s; if(!R.length){toast('이 정산까지 받을 돈이 남은 외부 작업이 없습니다');return;}
+    var rows=[], cur=null, sub=null, put=function(){if(sub)rows.push([stlTeamKo(sub.t)+' 합계','','',sub.n+'건',sub.due,'',sub.noAmt?'금액 없는 '+sub.noAmt+'건 빠짐':'']);};
+    R.forEach(function(x){if(x.team!==cur){put();if(cur!==null)rows.push(['','','','','','','']);cur=x.team;sub={t:x.team,n:0,due:0,noAmt:0};}
+      sub.n++; if(x.due==null)sub.noAmt++; else sub.due+=x.due;
+      rows.push([stlTeamKo(x.team),x.pj,x.job,x.term,x.due==null?'':x.due,x.payer,x.memo]);});
+    put(); rows.push(['','','','','','','']);
+    var tot=R.reduce(function(a,x){return a+(x.due||0);},0), na=R.filter(function(x){return x.due==null;}).length;
+    rows.push(['전체 합계','','',R.length+'건',tot,STL.payer||'',na?'금액 없는 '+na+'건 빠짐':'']);
+    csvDown('입금요청_'+(+S.slice(5,7))+'월15일정산_팀별'+(STL.payer?'_'+STL.payer.replace(/[\\/:*?"<>|\s]+/g,''):'')+'_'+kstToday()+'.csv',
+      ['팀','프로젝트명','작업','작업기간','금액','입금하는 곳','비고'],rows);
   };
   function finCard(){
     if(!canFin())return '';
