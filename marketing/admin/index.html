@@ -831,6 +831,7 @@
   .stl-sum span{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-variant-numeric:tabular-nums}
   .stl-sum span em{font-style:normal;color:#B45309;font-size:.78rem}
   .stl-sum .t{background:#EEF3FF;border-color:#D6E2FF}
+  .stl-sum .z{color:#8A94A6}
   .stl-d{margin-top:10px}.stl-d>summary{cursor:pointer;font-size:.84rem;font-weight:700;color:#3F4D66}
   .stl-t{width:100%;font-size:.82rem;margin-top:8px}.stl-t td,.stl-t th{padding:6px 8px;white-space:nowrap}.stl-t .r{text-align:right;font-variant-numeric:tabular-nums}
   .fd-warn{margin-top:8px;font-size:.82rem;font-weight:700;color:#A1322A;background:#FDECEA;border-radius:8px;padding:7px 10px}
@@ -4484,11 +4485,13 @@
   function stlNow(){if(!STL.s)STL.s=settleOf(kstToday());var R=stlRows(STL.s),P=stlPayers(R);if(STL.payer&&P.indexOf(STL.payer)<0)STL.payer='';
     return {R:STL.payer?R.filter(function(x){return x.payer===STL.payer;}):R,P:P};}
   function stlTeamKo(t){return t==='etc'?'기타':(XKO[t]||t);}
+  var STL_ALWAYS=['web','design','sns','video'];   /* 12/14 이은총 님 : 받을 돈이 없어도 「0건 · 0원」으로 늘 보이게 */
+  function stlTeamList(R){var has={};R.forEach(function(x){has[x.team]=1;});return STL_TEAMS.concat(['etc']).filter(function(t){return STL_ALWAYS.indexOf(t)>=0||has[t];});}
   function stlCard(){
     if(!canFin())return '';
     var o=stlNow(), R=o.R, S=STL.s, by={};
     R.forEach(function(x){var b=by[x.team]=by[x.team]||{n:0,due:0,noAmt:0};b.n++;if(x.due==null)b.noAmt++;else b.due+=x.due;});
-    var tot=R.reduce(function(a,x){return a+(x.due||0);},0), teams=STL_TEAMS.concat(['etc']).filter(function(t){return by[t];});
+    var tot=R.reduce(function(a,x){return a+(x.due||0);},0), teams=stlTeamList(R);
     var h='<div class="card ext-card"><h3>📅 월 정산 입금 요청 (팀별) <span class="muted" style="font-weight:600;font-size:.8rem">— 외부 작업 · 고른 15일 정산까지 아직 안 받은 돈만 · 입금 요청용</span></h3>'
       +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'
       +'<button class="btn btn-ghost" type="button" style="padding:4px 10px" onclick="stlMove(-1)">◀</button>'
@@ -4498,10 +4501,10 @@
       +(o.P.length>1?'<select class="inp" style="width:auto" onchange="stlPayer(this.value)"><option value="">입금하는 곳 전체</option>'
         +o.P.map(function(x){return '<option value="'+esc(x)+'"'+(STL.payer===x?' selected':'')+'>'+esc(x)+'</option>';}).join('')+'</select>':'')
       +'<button class="btn btn-primary" type="button" style="margin-left:auto" onclick="stlExport()">📥 팀별 입금 요청 (CSV)</button></div>';
-    h+=R.length?'<div class="stl-sum">'+teams.map(function(t){var b=by[t];
-        return '<span><b>'+esc(stlTeamKo(t))+'</b> '+b.n+'건 · '+wonS(b.due)+(b.noAmt?' <em>(금액 없는 '+b.noAmt+'건 빠짐)</em>':'')+'</span>';}).join('')
+    h+='<div class="stl-sum">'+teams.map(function(t){var b=by[t]||{n:0,due:0,noAmt:0};
+        return '<span'+(b.n?'':' class="z"')+'><b>'+esc(stlTeamKo(t))+'</b> '+b.n+'건 · '+wonS(b.due)+(b.noAmt?' <em>(금액 없는 '+b.noAmt+'건 빠짐)</em>':'')+'</span>';}).join('')
         +'<span class="t"><b>전체 합계</b> '+R.length+'건 · '+wonS(tot)+'</span></div>'
-      :'<div class="muted" style="font-size:.85rem;margin-top:8px">이 정산까지 받을 돈이 남은 외부 작업이 없습니다.</div>';
+      +(R.length?'':'<div class="muted" style="font-size:.85rem;margin-top:8px">이 정산까지 받을 돈이 남은 외부 작업이 없습니다.</div>');
     if(R.length)h+='<details class="stl-d"><summary>목록 미리 보기 ('+R.length+'줄)</summary><div style="overflow-x:auto"><table class="stl-t"><thead><tr><th>팀</th><th>프로젝트명</th><th>작업</th><th>작업기간</th><th class="r">금액</th><th>비고</th></tr></thead><tbody>'
       +R.map(function(x){return '<tr><td>'+esc(stlTeamKo(x.team))+'</td><td>'+esc(x.pj)+'</td><td>'+esc(x.job)+'</td><td>'+esc(x.term)+'</td><td class="r">'+(x.due==null?'금액 없음':wonS(x.due))+'</td><td class="muted">'+esc(x.memo)+'</td></tr>';}).join('')
       +'</tbody></table></div></details>';
@@ -4513,12 +4516,14 @@
   window.stlPayer=function(v){STL.payer=v||'';renderBossAdmin();};
   window.stlExport=function(){
     if(!canFin()){toast('입금 요청 목록은 최고관리자 · 관리자만 내려받을 수 있습니다');return;}
-    var o=stlNow(), R=o.R, S=STL.s; if(!R.length){toast('이 정산까지 받을 돈이 남은 외부 작업이 없습니다');return;}
-    var rows=[], cur=null, sub=null, put=function(){if(sub)rows.push([stlTeamKo(sub.t)+' 합계','','',sub.n+'건',sub.due,'',sub.noAmt?'금액 없는 '+sub.noAmt+'건 빠짐':'']);};
-    R.forEach(function(x){if(x.team!==cur){put();if(cur!==null)rows.push(['','','','','','','']);cur=x.team;sub={t:x.team,n:0,due:0,noAmt:0};}
-      sub.n++; if(x.due==null)sub.noAmt++; else sub.due+=x.due;
-      rows.push([stlTeamKo(x.team),x.pj,x.job,x.term,x.due==null?'':x.due,x.payer,x.memo]);});
-    put(); rows.push(['','','','','','','']);
+    var o=stlNow(), R=o.R, S=STL.s, rows=[];
+    stlTeamList(R).forEach(function(t,i){var L=R.filter(function(x){return x.team===t;}), sub={n:0,due:0,noAmt:0};
+      if(i)rows.push(['','','','','','','']);
+      if(!L.length)rows.push([stlTeamKo(t),'','받을 돈 없음','','','','']);
+      L.forEach(function(x){sub.n++; if(x.due==null)sub.noAmt++; else sub.due+=x.due;
+        rows.push([stlTeamKo(t),x.pj,x.job,x.term,x.due==null?'':x.due,x.payer,x.memo]);});
+      rows.push([stlTeamKo(t)+' 합계','','',sub.n+'건',sub.due,'',sub.noAmt?'금액 없는 '+sub.noAmt+'건 빠짐':'']);});
+    rows.push(['','','','','','','']);
     var tot=R.reduce(function(a,x){return a+(x.due||0);},0), na=R.filter(function(x){return x.due==null;}).length;
     rows.push(['전체 합계','','',R.length+'건',tot,STL.payer||'',na?'금액 없는 '+na+'건 빠짐':'']);
     csvDown('입금요청_'+(+S.slice(5,7))+'월15일정산_팀별'+(STL.payer?'_'+STL.payer.replace(/[\\/:*?"<>|\s]+/g,''):'')+'_'+kstToday()+'.csv',
