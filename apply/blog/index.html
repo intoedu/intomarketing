@@ -158,6 +158,11 @@ details.fold[open]>summary{margin-bottom:16px}
       <div class="chips" data-multi data-q="주로 오는 고객" data-req="주요 고객층" id="whoBox"></div>
       <span class="fhint">해당하는 대상을 모두 선택해 주십시오.</span>
     </div>
+    <!-- 직접 입력 (2026-12-15 블로그 창) — 🔴 저장 이름을 위 「주로 오는 고객」과 «따로» 둡니다.
+         키워드 조합(order_create)에는 들어가지 않고 관리자가 참고용으로만 봅니다. 선택 칸이라 data-req 를 달지 않습니다. -->
+    <div class="fld"><label>그 밖의 고객층</label>
+      <input class="inp" data-q="주로 오는 고객(직접 입력)" placeholder="예: 외국인, 신혼부부">
+      <span class="fhint">쉼표로 구분해 낱말로 입력해 주십시오. 담당자가 확인 후 키워드에 반영합니다.</span></div>
 
     <div class="fld">
       <label>검색되고 싶은 상황 <span class="req">*</span> <span class="hint">(홍보 목적 · 복수 선택 가능)</span></label>
@@ -165,6 +170,10 @@ details.fold[open]>summary{margin-bottom:16px}
       <span class="fhint"><span data-w="item">취급 항목</span> 뒤에 함께 검색되는 단어입니다.
         선택 항목이 많을수록 키워드 조합이 늘어납니다.</span>
     </div>
+    <!-- 직접 입력 (2026-12-15) — 저장 이름은 「홍보 목적」과 따로. 키워드 조합에 들어가지 않습니다. -->
+    <div class="fld"><label>그 밖의 상황</label>
+      <input class="inp" data-q="홍보 목적(직접 입력)" placeholder="예: 생일 모임, 비 오는 날">
+      <span class="fhint">쉼표로 구분해 낱말로 입력해 주십시오. 담당자가 확인 후 키워드에 반영합니다.</span></div>
   </section>
 
   <!-- 03 -->
