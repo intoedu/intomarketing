@@ -56,6 +56,10 @@ details.fold>summary small{display:block;margin-top:2px;font-weight:500;font-siz
 details.fold>summary::after{content:"+";flex:0 0 auto;font-size:22px;line-height:1;color:var(--accent-ink)}
 details.fold[open]>summary::after{content:"−"}
 details.fold[open]>summary{margin-bottom:16px}
+/* 홍보 대상(업체 / 제작물)에 따라 숨기는 칸 — .chips · .g2 처럼 display 가 정해진 칸도 확실히 숨깁니다 (2026-12-15) */
+[hidden]{display:none!important}
+.picks.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:640px){.picks.two{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -89,12 +93,76 @@ details.fold[open]>summary{margin-bottom:16px}
     </div>
   </section>
 
+  <!-- 01-2 홍보 대상 (2026-12-15 블로그 창) —
+       🔴 「업체」 = 지금까지의 신청서 그대로. 「제작물」을 고르면 업종 · 홍보 지역 · 취급 항목 · 주소 · 영업 시간을 숨기고
+          아래 「작품 정보」 카드를 보입니다. 숨긴 칸은 form.js 가 필수 검사와 저장에서 뺍니다([hidden]).
+       🔴 이 값은 서비스명이 아닙니다 — 22번 알림톡의 신청분야는 지금처럼 「블로그 · 리뷰」(data-kind)입니다.
+       data-tgt="biz" = 업체일 때만 · data-tgt="work" = 제작물일 때만 보이는 칸 -->
+  <section class="card">
+    <p class="eyebrow">Target</p>
+    <h2>홍보 대상 <span class="req">*</span></h2>
+    <div class="picks two" data-one data-q="홍보 대상" data-req="홍보 대상" id="tgtBox">
+      <label class="pick"><input type="radio" name="tgt" value="업체">
+        <span class="n">A</span><b>업체</b><span>매장 · 학원 · 사무실 등</span></label>
+      <label class="pick"><input type="radio" name="tgt" value="제작물">
+        <span class="n">B</span><b>제작물</b><span>책 · 영화 · 앨범 · 앱 · 공연 등</span></label>
+    </div>
+  </section>
+
+  <!-- 01-3 작품 정보 — 「제작물」일 때만 보입니다 -->
+  <section class="card" data-tgt="work" hidden>
+    <p class="eyebrow">Work</p>
+    <h2>작품 정보</h2>
+    <div class="fld"><label>작품 제목 <span class="req">*</span></label>
+      <input class="inp" data-q="작품 제목" data-req="작품 제목">
+      <span class="fhint">정식 제목. 영문 제목이 있으면 함께 입력해 주십시오.</span></div>
+    <div class="fld"><label>작품 종류 <span class="req">*</span></label>
+      <div class="chips" data-one data-q="작품 종류" data-req="작품 종류">
+        <label class="chip"><input type="radio" name="wk" value="책">책</label>
+        <label class="chip"><input type="radio" name="wk" value="영화·영상">영화 · 영상</label>
+        <label class="chip"><input type="radio" name="wk" value="음악">음악</label>
+        <label class="chip"><input type="radio" name="wk" value="앱·프로그램">앱 · 프로그램</label>
+        <label class="chip"><input type="radio" name="wk" value="공연·전시">공연 · 전시</label>
+        <label class="chip"><input type="radio" name="wk" value="기타">기타</label>
+      </div></div>
+    <div class="fld"><label>만든 사람</label>
+      <input class="inp" data-q="만든 사람">
+      <span class="fhint">저자 · 감독 · 제작자 등</span></div>
+    <div class="fld"><label>보는 방법 · 구매처 · 가격 <span class="req">*</span></label>
+      <input class="inp" data-q="보는 방법·구매처·가격" data-req="보는 방법 · 구매처 · 가격">
+      <span class="fhint">포스팅에 그대로 들어가는 정보입니다.</span></div>
+    <div class="fld"><label>공개일 · 판매 기간</label>
+      <input class="inp" data-q="공개일·판매 기간"></div>
+    <div class="fld"><label>작품을 모르는 사람이 검색할 말 <span class="req">*</span></label>
+      <input class="inp" data-q="작품을 모르는 사람이 검색할 말" data-req="작품을 모르는 사람이 검색할 말"
+             placeholder="예) 성인 애니메이션, AI 영화, 자기계발 책"></div>
+    <div class="fld"><label>회사 이름 포함 비율 <span class="req">*</span></label>
+      <div class="chips" data-one data-q="회사 이름 포함 비율" data-req="회사 이름 포함 비율">
+        <label class="chip"><input type="radio" name="brand" value="넣지 않음">넣지 않음</label>
+        <label class="chip on"><input type="radio" name="brand" value="일부 포함 (약 20%)" checked>일부 포함 (약 20%)</label>
+        <label class="chip"><input type="radio" name="brand" value="절반 포함">절반 포함</label>
+      </div></div>
+    <div class="fld"><label>사용 허락 자료 <span class="req">*</span> <span class="hint">(복수 선택 가능)</span></label>
+      <div class="chips" data-multi data-q="사용 허락 자료" data-req="사용 허락 자료" id="permBox">
+        <label class="chip"><input type="checkbox" value="표지·포스터">표지 · 포스터</label>
+        <label class="chip"><input type="checkbox" value="스틸컷·본문 이미지">스틸컷 · 본문 이미지</label>
+        <label class="chip"><input type="checkbox" value="화면 캡처">화면 캡처</label>
+        <label class="chip"><input type="checkbox" value="공식 소개 글">공식 소개 글</label>
+        <label class="chip"><input type="checkbox" value="없음">없음</label>
+      </div>
+      <span class="fhint">포스팅에 사용해도 되는 자료를 선택해 주십시오.</span></div>
+    <div class="fld"><label>주의할 주제</label>
+      <textarea class="inp" data-q="주의할 주제"></textarea>
+      <span class="fhint">정치 · 역사 · 의료 · 법률 등 표현에 주의가 필요한 내용이 있으면 입력해 주십시오.
+        상담 시 포스팅에서 제외할 내용을 정합니다.</span></div>
+  </section>
+
   <!-- 02 -->
   <section class="card">
     <p class="eyebrow">Keyword</p>
-    <h2>업종과 키워드 <span class="req">*</span></h2>
-    <p class="sub">업종을 선택하면 아래 보기와 예시가 해당 업종에 맞게 변경됩니다.</p>
-    <div class="chips" data-one data-q="업종" data-req="업종" id="bizBox">
+    <h2><span id="kwTitle">업종과 키워드</span> <span class="req">*</span></h2>
+    <p class="sub" data-tgt="biz">업종을 선택하면 아래 보기와 예시가 해당 업종에 맞게 변경됩니다.</p>
+    <div class="chips" data-one data-q="업종" data-req="업종" id="bizBox" data-tgt="biz">
       <label class="chip"><input type="radio" name="biz" value="학원">학원</label>
       <!-- 교육기관 (2026-10-21 이은총 님 「대안학교, 국제학교 등이 할 수 있게」 · 행정 창 — 「학교」라고만 쓰면 인가받은 학교만으로 읽혀 「교육기관」으로) -->
       <label class="chip"><input type="radio" name="biz" value="교육기관">교육기관 (학교 · 대안 · 국제 등)</label>
@@ -130,7 +198,7 @@ details.fold[open]>summary{margin-bottom:16px}
          옮긴 기준 = 학원지원센터/신청서/블로그마케팅-신청서-내용정리.md 「부록 B — 다른 업종용으로 바꿀 때」.
          업종을 고르면 낱말(과목 ↔ 취급 항목 · 학부모 ↔ 고객)과 예시가 바뀝니다 — 맨 아래 스크립트의 BIZ.
          data-q 이름은 업종이 바뀌어도 같습니다(어드민이 그 이름으로 보여 줍니다). -->
-    <div class="guide" style="margin-top:24px">
+    <div class="guide" style="margin-top:24px" data-tgt="biz">
       <b>키워드 구성 방식</b>
       <p>블로거가 각자의 블로그에 포스팅을 발행하며, 포스팅마다 키워드를 분리 배정합니다.
          아래 네 가지를 입력하면 <b id="ex_kw1"></b>, <b id="ex_kw2"></b>처럼
@@ -144,12 +212,12 @@ details.fold[open]>summary{margin-bottom:16px}
       <p>입력 항목이 많을수록 키워드 조합이 늘어 검색 노출 범위가 넓어집니다.</p>
     </div>
 
-    <div class="fld"><label>홍보 지역 <span class="req">*</span></label>
+    <div class="fld" data-tgt="biz"><label>홍보 지역 <span class="req">*</span></label>
       <input class="inp" id="q_region" data-q="홍보 지역" data-req="홍보 지역" placeholder="예: 대전 도안동, 유성온천역, 목원대">
       <span class="fhint">검색에 사용될 지역명을 모두 입력해 주십시오.
         인근 지하철역 · 주요 건물도 포함할 수 있습니다. 쉼표로 구분합니다.</span></div>
 
-    <div class="fld"><label><span data-w="item">취급 항목 · 서비스</span> <span class="req">*</span></label>
+    <div class="fld" data-tgt="biz"><label><span data-w="item">취급 항목 · 서비스</span> <span class="req">*</span></label>
       <input class="inp" id="q_item" data-q="취급 항목·서비스" data-req="취급 항목 · 서비스">
       <span class="fhint">쉼표로 구분해 입력해 주십시오. 상호와 상황은 아래 항목에서 별도로 받습니다.</span></div>
 
@@ -181,7 +249,7 @@ details.fold[open]>summary{margin-bottom:16px}
     <p class="eyebrow">Basic</p>
     <h2>기본 정보</h2>
     <div class="g2">
-      <div class="fld"><label for="f_name">상호 (정식 명칭) <span class="req">*</span></label>
+      <div class="fld"><label for="f_name"><span id="nameLbl">상호 (정식 명칭)</span> <span class="req">*</span></label>
         <input class="inp" id="f_name" data-col="academy_name" data-req="상호" placeholder="예: 우리동네커피 도안점"></div>
       <div class="fld"><label for="f_boss">대표자 · 담당자 성함</label>
         <input class="inp" id="f_boss" data-col="manager_name" placeholder="예: 김사장"></div>
@@ -198,12 +266,12 @@ details.fold[open]>summary{margin-bottom:16px}
       <b>전체 포스팅 공통 기재 정보</b>
       <p>아래 내용은 모든 포스팅에 동일하게 기재됩니다. 정확하게 입력해 주십시오.</p>
     </div>
-    <div class="fld"><label>주소 <span class="req">*</span></label>
+    <div class="fld" data-tgt="biz"><label>주소 <span class="req">*</span></label>
       <input class="inp" data-q="주소" data-req="주소" placeholder="예: 대전 유성구 도안대로 00, 2층 (외국 주소도 그대로 입력)"></div>
     <div class="g2">
       <div class="fld"><label>대표 전화 <span class="req">*</span> <span class="hint">(포스팅에 기재되는 번호)</span></label>
         <input class="inp" type="tel" inputmode="tel" data-q="대표 전화" data-req="대표 전화" placeholder="예: 042-000-0000"></div>
-      <div class="fld"><label><span data-w="hours">영업 시간</span></label>
+      <div class="fld" data-tgt="biz"><label><span data-w="hours">영업 시간</span></label>
         <input class="inp" id="q_hours" data-q="영업 시간"></div>
     </div>
     <div class="fld"><label>홈페이지 · 블로그 · 플레이스 주소</label>
@@ -270,7 +338,7 @@ details.fold[open]>summary{margin-bottom:16px}
          치료 효과를 보장하는 표현, 시술 전후 사진, 「최고 · 유일 · 1위」 같은 표현도 쓸 수 없습니다.<br>
          비급여 진료비를 할인하거나 면제한다는 내용도 넣을 수 없습니다.</p>
     </div>
-    <div class="fld"><label>실제 에피소드 · 구체적 사례 <span class="req">*</span></label>
+    <div class="fld"><label><span id="storyLbl">실제 에피소드 · 구체적 사례</span> <span class="req">*</span></label>
       <textarea class="inp tall" id="q_story" data-q="실제 에피소드·구체적 사례" data-req="실제 에피소드 · 구체적 사례"></textarea>
       <!-- 🔴 지우지 마십시오 — 손님 · 직원 이야기는 «제3자의 개인정보»라 동의 없이 받을 수 없습니다 (2026-10-13 행정 창) -->
       <span class="fhint">수치를 포함하면 구체성이 높아집니다.<br>
@@ -523,7 +591,45 @@ details.fold[open]>summary{margin-bottom:16px}
   $('bizBox').addEventListener('change',function(e){
     if(e.target&&e.target.name==='biz')pickBiz(e.target.value);
   });
+
+  /* ── 홍보 대상 : 업체 / 제작물 (2026-12-15 블로그 창) ──
+     🔴 제작물이면 업종을 숨기고 «기타» 보기(who/goal)를 씁니다 — 보기 목록은 늘리거나 바꾸지 않습니다.
+     🔴 상호 칸의 저장 이름(data-col academy_name)은 그대로 — 보이는 이름표만 바꿉니다.
+     업체로 돌아오면 골라 둔 업종으로 다시 그립니다. */
+  var WORK={cust:'관객 · 독자',item:'작품',photo:'표지 · 스틸컷',
+            story:'제작 과정에서 있었던 일, 관객 · 독자가 했던 말, 자주 받는 질문', anon:'「30대 독자」 「시사회 관객」',
+            ep:'예) 원고를 세 번 고친 끝에, 첫 장을 주인공의 편지로 바꿨습니다.\n예) 시사회에서 "결말을 한 번 더 보고 싶다"는 말을 가장 많이 들었습니다.'};
+  function curBiz(){var c=document.querySelector('input[name="biz"]:checked'); return c?c.value:'기타';}
+  function setTgt(){
+    var c=document.querySelector('input[name="tgt"]:checked'), work=!!(c&&c.value==='제작물');
+    document.querySelectorAll('[data-tgt]').forEach(function(e){
+      e.hidden = (e.getAttribute('data-tgt')==='work') ? !work : work;
+    });
+    pickBiz(work?'기타':curBiz());
+    tx('kwTitle', work?'키워드':'업종과 키워드');
+    tx('nameLbl', work?'제작사 · 회사 이름':'상호 (정식 명칭)');
+    tx('storyLbl', work?'제작 과정 · 관객/독자 반응 등 실제 사례':'실제 에피소드 · 구체적 사례');
+    var sq=$('q_story'); if(sq) sq.setAttribute('data-req', work?'제작 과정 · 관객/독자 반응 등 실제 사례':'실제 에피소드 · 구체적 사례');
+    ph('f_name', work?'예: ○○출판사, ○○필름':'예: 우리동네커피 도안점');
+    if(work){
+      document.querySelectorAll('[data-w]').forEach(function(e){
+        var k=e.getAttribute('data-w'); if(WORK[k]) e.textContent=WORK[k];
+      });
+      tx('ex_story',WORK.story); tx('ex_anon',WORK.anon); ph('q_story',WORK.ep);
+    }
+  }
+  $('tgtBox').addEventListener('change',setTgt);
+
+  /* 사용 허락 자료 — 「없음」은 다른 것과 같이 고를 수 없습니다 */
+  $('permBox').addEventListener('change',function(e){
+    var i=e.target; if(!i||i.type!=='checkbox'||!i.checked)return;
+    $('permBox').querySelectorAll('input').forEach(function(x){
+      if(x!==i && (i.value==='없음' || x.value==='없음') && x.checked){ x.checked=false; var l=x.closest('.chip'); if(l)l.classList.remove('on'); }
+    });
+  });
+
   pickBiz('기타');   /* 처음엔 공통 보기 */
+  setTgt();          /* 뒤로 가기로 돌아와 제작물이 골라져 있을 때도 맞춰 그립니다 */
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

@@ -139,8 +139,14 @@ function collect(form){
       missing={el:el, name:name};
   }
 
+  /* 🔴 [hidden] 안에 든 칸은 «없는 칸»으로 봅니다 — 필수 검사도, 저장도 하지 않습니다 (2026-12-15).
+        블로그 신청서에서 「제작물」을 고르면 업종 · 주소 등을 숨기는데, 숨긴 칸을 필수로 물으면 접수가 막힙니다.
+        다른 신청서는 [hidden] 을 쓰지 않아 영향이 없습니다. */
+  function off(el){ return !!el.closest('[hidden]'); }
+
   /* 표의 칸으로 바로 가는 것 */
   form.querySelectorAll('[data-col]').forEach(function(el){
+    if(off(el)) return;
     var v=(el.value||'').trim();
     cols[el.dataset.col]=v||null;
     if(!v && el.dataset.req) miss(el, el.dataset.req);
@@ -148,6 +154,7 @@ function collect(form){
 
   /* details 로 가는 것 */
   form.querySelectorAll('[data-q]').forEach(function(el){
+    if(off(el)) return;
     var q=el.dataset.q, v='';
     if(el.hasAttribute('data-multi'))      v=readMulti(el).join(', ');
     else if(el.hasAttribute('data-one'))   v=readOne(el);
@@ -158,6 +165,7 @@ function collect(form){
 
   /* 수량 칸 — 0이면 안 담습니다 */
   form.querySelectorAll('[data-qty]').forEach(function(el){
+    if(off(el)) return;
     var inp=el.querySelector('input[type=number]');
     var n=Number(inp&&inp.value||0);
     if(n>0) details[el.dataset.qty]=n+'개';
