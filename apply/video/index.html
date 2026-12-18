@@ -32,6 +32,24 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <meta name="theme-color" content="#12294D">
 <link rel="stylesheet" href="../form.css">
+<style>
+  /* 2026-12-18 고객용 PDF 신청서에 맞춘 판 — 이 신청서에서만 쓰는 모양 */
+  [hidden]{display:none!important}
+  .flow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:0}
+  .flow span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:38px;padding:4px 6px;
+    border-radius:8px;background:var(--surface-2,#EEF2F8);font-size:var(--t-sm);font-weight:600;color:var(--muted);line-height:1.3;word-break:keep-all}
+  .flow span.on{background:#1E3A6E;color:#fff}
+  @media(max-width:640px){.flow{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .qtyrow{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+  .qtyrow label.chip{margin:0}
+  .qtyrow .qg{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+  .qtyrow .n{width:64px;text-align:center;padding-left:6px;padding-right:6px}
+  .more{border:1px dashed var(--line,#D8DEE8)}
+  .more>summary{cursor:pointer;font-weight:800;list-style:none}
+  .more>summary::-webkit-details-marker{display:none}
+  .more>summary::before{content:'▸ ';color:var(--muted)}
+  .more[open]>summary::before{content:'▾ '}
+</style>
 </head>
 <body>
 
@@ -42,58 +60,132 @@
       <span class="imab" id="authbar"></span>
     </div>
     <h1>영상 제작 신청서</h1>
-    <p>대부분 선택 항목입니다. 접수 후 담당자가 배정되어 <b>1~2영업일 안에</b> 연락합니다.</p>
+    <p>아는 만큼만 편하게 적어 주십시오. 세부 사항은 회의에서 함께 정합니다.
+       접수 후 담당자가 배정되어 <b>1~2영업일 안에</b> 연락합니다.</p>
   </div>
 </header>
 
 <main class="wrap">
 <form id="form" data-kind="영상" data-area="제작" novalidate>
+  <!-- 🔴 2026-12-18 이은총 님 「고객용 PDF 신청서로 적용」 — 순서 · 이름 · 보기는 PDF(인투마케팅 영상 제작 신청서 (고객용))와 같게.
+       PDF 의 「신청일 · 서명」은 접수 시각 · 동의 체크로 대신하고, 「인투마케팅 작성란(견적)」은 고객 화면에 넣지 않습니다(어드민 견적서).
+       예전 판의 패키지 · 옵션 · 정기 콘텐츠는 지우지 않고 맨 아래 «접어 둔 칸»으로 옮겼습니다(필수 없음). -->
 
-  <!-- 01 -->
   <section class="card">
-    <p class="eyebrow">Format</p>
-    <h2>영상 종류 <span class="req">*</span></h2>
-    <div class="picks" data-one data-q="형식" data-req="형식">
-      <label class="pick"><input type="radio" name="fm" value="숏폼">
-        <span class="n">01</span><b>숏폼</b><span>세로형 단편 영상. 릴스·쇼츠·틱톡.</span></label>
-      <label class="pick"><input type="radio" name="fm" value="롱폼">
-        <span class="n">02</span><b>롱폼</b><span>홍보 스케치, 인터뷰, 정보전달 영상.</span></label>
-      <label class="pick"><input type="radio" name="fm" value="아직 모르겠음">
-        <span class="n">03</span><b>아직 모르겠음</b><span>상담 시 함께 정합니다.</span></label>
+    <p class="eyebrow">Workflow</p>
+    <h2>전체 진행 순서</h2>
+    <div class="flow" aria-label="진행 순서">
+      <span>상담</span><span class="on">신청서(견적)</span><span>회의</span><span>계약 · 선금</span>
+      <span>제작 · 중간보고</span><span>수정</span><span>최종본 전달</span><span>잔금</span>
     </div>
   </section>
 
-  <!-- 02 -->
+  <!-- 01 기본 정보 -->
   <section class="card">
-    <p class="eyebrow">Purpose</p>
-    <h2>영상의 목적 <span class="req">*</span></h2>
-    <div class="chips" data-one data-q="영상 목적" data-req="영상 목적">
-      <label class="chip"><input type="radio" name="pp" value="기업·단체 홍보">기업 · 단체 홍보</label>
-      <label class="chip"><input type="radio" name="pp" value="제품 광고">제품 광고</label>
-      <label class="chip"><input type="radio" name="pp" value="강의">강의</label>
-      <label class="chip"><input type="radio" name="pp" value="기업 행사">기업 행사</label>
-      <label class="chip"><input type="radio" name="pp" value="사내 교육">사내 교육</label>
-      <label class="chip"><input type="radio" name="pp" value="개인">개인</label>
+    <p class="eyebrow">01</p>
+    <h2>기본 정보</h2>
+    <div class="g2">
+      <div class="fld"><label for="f_name">업체명 <span class="req">*</span></label>
+        <input class="inp" id="f_name" data-col="academy_name" data-req="업체명" placeholder="예: 우리동네커피"></div>
+      <div class="fld"><label for="f_boss">담당자 · 호칭</label>
+        <input class="inp" id="f_boss" data-col="manager_name" placeholder="예: 김민수 실장"></div>
     </div>
+    <div class="g2">
+      <div class="fld"><!-- 🔴 010 만 받게 막지 마십시오 — 병의원 · 요식업은 유선번호만 쓰는 곳이 많습니다 (2026-10-12 행정 창) -->
+      <label for="f_phone">연락처(휴대전화) <span class="req">*</span></label>
+        <input class="inp" id="f_phone" type="tel" inputmode="tel" data-col="phone" data-req="연락처" placeholder="010-0000-0000 (해외는 +국가 번호)"></div>
+      <div class="fld"><label for="f_email">이메일</label>
+        <input class="inp" id="f_email" type="email" data-col="email" placeholder="자료를 주고받을 주소"></div>
+    </div>
+    <div class="fld"><label>프로젝트명</label>
+      <input class="inp" data-q="프로젝트 제목" placeholder="예: 우리동네커피 오픈 홍보 영상"></div>
   </section>
 
-  <!-- 03 -->
+  <!-- 02 어떤 영상인가요? -->
   <section class="card">
-    <p class="eyebrow">Style</p>
-    <h2>영상 스타일</h2>
-    <p class="sub">복수 선택 가능. 확인이 어려우면 생략할 수 있습니다.</p>
-    <div class="chips" data-multi data-q="영상 스타일">
-      <label class="chip"><input type="checkbox" value="제품·모델 촬영">제품 · 모델 촬영</label>
-      <label class="chip"><input type="checkbox" value="공간·매장 촬영">공간 · 매장 촬영</label>
-      <label class="chip"><input type="checkbox" value="인터뷰">인터뷰</label>
-      <label class="chip"><input type="checkbox" value="현장 스케치">현장 스케치</label>
+    <p class="eyebrow">02</p>
+    <h2>어떤 영상인가요?</h2>
+    <div class="fld"><label>작업 종류 <span class="req">*</span> <span class="hint">(복수 선택 가능)</span></label>
+      <div class="chips" data-multi data-q="작업 종류" data-req="작업 종류" id="kindBox">
+        <label class="chip"><input type="checkbox" value="숏폼">숏폼</label>
+        <label class="chip"><input type="checkbox" value="롱폼">롱폼</label>
+        <label class="chip"><input type="checkbox" value="기획만">기획만</label>
+        <label class="chip"><input type="checkbox" value="편집만">편집만</label>
+        <label class="chip"><input type="checkbox" value="촬영만">촬영만</label>
+        <label class="chip"><input type="checkbox" value="기타" id="kindEtc">기타</label>
+      </div>
+      <input class="inp" id="kindEtcIn" data-q="작업 종류(기타)" placeholder="원하시는 작업을 적어 주십시오" style="margin-top:10px" hidden></div>
+    <div class="g2">
+      <div class="fld"><label>수량</label>
+        <div class="qtyrow">
+          <span class="qg"><label class="chip"><input type="radio" name="qm" value="정기">정기</label>
+            주 <input class="inp n" id="qWeek" type="number" min="1" max="14" inputmode="numeric" aria-label="정기 — 주 몇 회"> 회</span>
+          <span class="qg"><label class="chip"><input type="radio" name="qm" value="단기">단기</label>
+            <input class="inp n" id="qCnt" type="number" min="1" max="99" inputmode="numeric" aria-label="단기 — 몇 건"> 건</span>
+        </div>
+        <input type="hidden" id="qOut" data-q="수량"></div>
+      <div class="fld"><label for="f_due">희망 마감일</label>
+        <input class="inp" id="f_due" type="date" data-q="희망 마감일"></div>
     </div>
-    <div class="fld" style="margin-top:16px"><label>분야 · 업종</label>
-      <input class="inp" data-q="분야" placeholder="예: 카페, 학원, 병원, 교회, 제조업"></div>
+    <div class="fld"><label>영상 길이</label>
+      <div class="chips" data-one data-q="영상 길이">
+        <label class="chip"><input type="radio" name="ln" value="1분 이내">1분 이내</label>
+        <label class="chip"><input type="radio" name="ln" value="1~3분">1 ~ 3분</label>
+        <label class="chip"><input type="radio" name="ln" value="3~10분">3 ~ 10분</label>
+        <label class="chip"><input type="radio" name="ln" value="10분 이상">10분 이상</label>
+      </div></div>
+    <div class="fld"><label>영상 목적</label>
+      <div class="chips" data-one data-q="영상 목적">
+        <label class="chip"><input type="radio" name="pp" value="홍보·광고">홍보 · 광고</label>
+        <label class="chip"><input type="radio" name="pp" value="채널 운영">채널 운영</label>
+        <label class="chip"><input type="radio" name="pp" value="사내·교육">사내 · 교육</label>
+        <label class="chip"><input type="radio" name="pp" value="기타">기타</label>
+      </div></div>
   </section>
 
-  <!-- 04 -->
+  <!-- 03 자료와 추가 요청 -->
   <section class="card">
+    <p class="eyebrow">03</p>
+    <h2>자료와 추가 요청</h2>
+    <div class="fld"><label>보내 주실 자료</label>
+      <div class="chips" data-multi data-q="보내 주실 자료">
+        <label class="chip"><input type="checkbox" value="영상·사진">영상 · 사진</label>
+        <label class="chip"><input type="checkbox" value="대본">대본</label>
+        <label class="chip"><input type="checkbox" value="로고">로고</label>
+        <label class="chip"><input type="checkbox" value="참고 영상">참고 영상</label>
+      </div>
+      <input class="inp" data-q="자료 링크" placeholder="링크 (예: 구글 드라이브 · 참고 영상 주소)" style="margin-top:10px"></div>
+    <div class="fld"><label>업체 정보 <span class="hint">(해당하는 곳만 주소를 적어 주십시오)</span></label>
+      <div class="g2">
+        <input class="inp" data-q="업체 홈페이지" placeholder="홈페이지">
+        <input class="inp" data-q="업체 블로그" placeholder="블로그">
+      </div>
+      <div class="g2" style="margin-top:12px">
+        <input class="inp" data-q="업체 유튜브" placeholder="유튜브">
+        <input class="inp" data-q="업체 인스타그램" placeholder="인스타그램">
+      </div></div>
+    <div class="fld"><label>추가 요청</label>
+      <div class="chips" data-multi data-q="추가 요청">
+        <label class="chip"><input type="checkbox" value="촬영 필요">촬영 필요</label>
+        <label class="chip"><input type="checkbox" value="자막">자막</label>
+        <label class="chip"><input type="checkbox" value="내레이션">내레이션</label>
+        <label class="chip"><input type="checkbox" value="배경음악">배경음악</label>
+      </div></div>
+  </section>
+
+  <!-- 04 요청사항 -->
+  <section class="card">
+    <p class="eyebrow">04</p>
+    <h2>요청사항</h2>
+    <div class="fld">
+      <textarea class="inp" data-col="message" placeholder="원하는 분위기, 꼭 들어가야 할 내용 등을 편하게 적어 주십시오."></textarea></div>
+  </section>
+
+  <!-- 접어 둔 칸 — 예전 판의 패키지 · 옵션 · 정기 콘텐츠 (필수 없음 · 고르지 않으면 저장되는 것 없음) -->
+  <details class="card more">
+    <summary>패키지 · 옵션 · 정기 콘텐츠 미리 보기 <span class="hint">(선택)</span></summary>
+    <p class="sub" style="margin:10px 0 0">금액을 미리 보고 싶으시면 펼쳐 주십시오. 고르지 않아도 접수되며, 최종 금액은 견적서로 안내합니다.</p>
+    <div class="card" style="box-shadow:none;margin:14px 0 0">
     <p class="eyebrow">Package</p>
     <h2>패키지 선택</h2>
     <p class="sub">
@@ -129,15 +221,15 @@
     </div>
     <p class="sub" style="margin-top:12px">금액은 <b>부가세 포함</b>입니다. 작업 기간은 스탠다드 7영업일,
        프리미엄 10영업일이며 촬영일과 확인 기간은 별도입니다.</p>
-  </section>
+  </div>
 
-  <section class="card">
+  <div class="card" style="box-shadow:none;margin:14px 0 0">
     <p class="eyebrow">Work</p>
-    <h2>필요한 작업 <span class="req">*</span></h2>
+    <h2>필요한 작업</h2>
     <p class="sub">선택한 작업만 진행하며, 선택한 항목만 금액에 포함됩니다.
        보유 영상이 있으면 <b>편집만</b> 선택할 수 있습니다.
        패키지를 선택한 경우 해당 구성대로 진행합니다.</p>
-    <div class="chips" data-multi data-q="필요한 작업" data-req="필요한 작업">
+    <div class="chips" data-multi data-q="필요한 작업"><!-- 🔴 접어 둔 칸이라 필수(data-req) 금지 (12/18) -->
       <label class="chip"><input type="checkbox" value="기획">기획</label>
       <label class="chip"><input type="checkbox" value="촬영">촬영</label>
       <label class="chip"><input type="checkbox" value="편집">편집</label>
@@ -147,9 +239,9 @@
     <p class="sub" style="margin-top:12px">
       <b>촬영만</b> 의뢰하시면 편집 없이 원본을 납품합니다(120분 180,000원).
       <b>강의 영상</b>은 홍보영상과 구조가 달라 별도 견적으로 안내합니다.</p>
-  </section>
+  </div>
 
-  <section class="card">
+  <div class="card" style="box-shadow:none;margin:14px 0 0">
     <p class="eyebrow">Option</p>
     <h2>옵션 추가</h2>
     <p class="sub">필요한 수량을 선택해 주십시오. 아래는 <b>부가세 포함 기본 금액</b>이며,
@@ -194,76 +286,14 @@
       </div>
       <p class="sub" style="margin-top:10px">일요일은 촬영하지 않습니다.
         모션그래픽 · 콘티 · 출장비는 요청 시 별도 산정합니다.</p></div>
-  </section>
+  </div>
 
   <!-- 🔴 정기 콘텐츠 — 위 «1회성 옵션»과 성격이 달라 한 번 끊어서 따로 둡니다.
        매달 나가는 요금이고 계약서가 붙습니다. 위 옵션 묶음 안으로 넣지 마세요.
        안의 내용은 apply/content-sub.js 가 그립니다. -->
   <div id="content-sub" data-label="영상"></div>
 
-  <!-- 05 -->
-  <section class="card">
-    <p class="eyebrow">Schedule</p>
-    <h2>일정 및 제작 조건</h2>
-    <div class="g2">
-      <div class="fld"><label>제작 편수 <span class="hint">(동일 내용 시리즈 포함)</span></label>
-        <input class="inp" data-q="편수" placeholder="예: 1편 / 숏폼 4편 시리즈"></div>
-      <div class="fld"><label>영상 길이</label>
-        <input class="inp" data-q="영상 길이" placeholder="예: 60초 안쪽 / 3분 정도"></div>
-    </div>
-    <div class="g2">
-      <div class="fld"><label>희망 납품 일자</label>
-        <input class="inp" data-q="희망 납품일" placeholder="예: 10월 20일까지 / 급하지 않음"></div>
-      <div class="fld"><label>예산</label>
-        <input class="inp" data-q="예산" placeholder="예: 50만원 안쪽 / 아직 모르겠음"></div>
-    </div>
-    <div class="fld"><label>화면 비율</label>
-      <div class="chips" data-one data-q="화면 비율">
-        <label class="chip"><input type="radio" name="ra" value="16:9 (가로)">16:9 (가로)</label>
-        <label class="chip"><input type="radio" name="ra" value="9:16 (세로)">9:16 (세로)</label>
-        <label class="chip"><input type="radio" name="ra" value="1:1 (정사각)">1:1 (정사각)</label>
-        <label class="chip"><input type="radio" name="ra" value="모르겠음">모르겠음</label>
-      </div></div>
-    <div class="fld"><label>업로드 채널</label>
-      <div class="chips" data-multi data-q="게시 채널">
-        <label class="chip"><input type="checkbox" value="유튜브">유튜브</label>
-        <label class="chip"><input type="checkbox" value="인스타그램">인스타그램</label>
-        <label class="chip"><input type="checkbox" value="틱톡">틱톡</label>
-        <label class="chip"><input type="checkbox" value="홈페이지">홈페이지</label>
-        <label class="chip"><input type="checkbox" value="행사장 상영">행사장 상영</label>
-        <label class="chip"><input type="checkbox" value="사내용">사내용</label>
-      </div></div>
-    <div class="fld"><label>촬영 장소 <span class="hint">(촬영이 필요하신 경우)</span></label>
-      <input class="inp" data-q="촬영 장소" placeholder="예: 대전 유성구 매장 / 아직 못 정함">
-      <p class="sub" style="margin-top:8px">촬영은 <b>1회 120분</b> 기준입니다(프리미엄 패키지는 240분).
-        현장 촬영 시간 초과 시 30분마다 30,000원을 가산합니다.
-        촬영 장소 사용 허가와 출연자 동의는 고객이 준비합니다.</p></div>
-  </section>
-
-  <!-- 06 -->
-  <section class="card">
-    <p class="eyebrow">Project</p>
-    <h2>프로젝트 정보</h2>
-    <div class="g2">
-      <div class="fld"><label for="f_name">업체명 · 소속 <span class="req">*</span></label>
-        <input class="inp" id="f_name" data-col="academy_name" data-req="업체명 · 소속" placeholder="예: 우리동네커피"></div>
-      <div class="fld"><label for="f_boss">담당자 성함</label>
-        <input class="inp" id="f_boss" data-col="manager_name" placeholder="예: 김사장"></div>
-    </div>
-    <div class="g2">
-      <div class="fld"><!-- 🔴 010 만 받게 막지 마십시오 — 병의원 · 요식업은 유선번호만 쓰는 곳이 많습니다 (2026-10-12 행정 창) -->
-      <label for="f_phone">연락처(휴대전화) <span class="req">*</span></label>
-        <input class="inp" id="f_phone" type="tel" inputmode="tel" data-col="phone" data-req="연락처" placeholder="010-0000-0000 (해외는 +국가 번호)"></div>
-      <div class="fld"><label for="f_email">이메일</label>
-        <input class="inp" id="f_email" type="email" data-col="email" placeholder="자료를 주고받을 주소"></div>
-    </div>
-    <div class="fld"><label>프로젝트 제목</label>
-      <input class="inp" data-q="프로젝트 제목" placeholder="예: 우리동네커피 오픈 홍보영상"></div>
-    <div class="fld"><label>참고 영상 링크 <span class="hint">(희망하는 방향의 영상)</span></label>
-      <textarea class="inp" data-q="참고 영상" placeholder="예: https://youtu.be/…  이 영상 분위기로"></textarea></div>
-    <div class="fld"><label>상세 의뢰 내용</label>
-      <textarea class="inp" data-col="message" placeholder="포함할 장면, 전달할 메시지, 제외할 내용 등을 입력해 주십시오."></textarea></div>
-  </section>
+  </details>
 
   <section class="card">
     <p class="note">촬영이 들어가면 <b>촬영일 2영업일 전</b>부터 인력 · 장비를 확보하므로,
@@ -326,5 +356,23 @@
 <script src="../content-sub.js"></script>
 <script src="../form.js"></script>
 <script src="/authbar.js"></script>
+<script>
+/* 2026-12-18 — 수량(정기 주 ○회 / 단기 ○건)을 한 칸으로 모아 저장 · 「기타」를 고르면 적는 칸을 보입니다 */
+(function(){
+  var f=document.getElementById('form'), out=document.getElementById('qOut'),
+      wk=document.getElementById('qWeek'), ct=document.getElementById('qCnt');
+  function pick(v){var r=f.querySelector('input[name="qm"][value="'+v+'"]'); if(r)r.checked=true;}
+  function sync(){
+    var m=(f.querySelector('input[name="qm"]:checked')||{}).value||'';
+    out.value=m==='정기'?('정기 · 주 '+(wk.value||'?')+'회'):m==='단기'?('단기 · '+(ct.value||'?')+'건'):'';
+  }
+  wk.addEventListener('input',function(){if(wk.value)pick('정기');sync();});
+  ct.addEventListener('input',function(){if(ct.value)pick('단기');sync();});
+  f.querySelectorAll('input[name="qm"]').forEach(function(r){r.addEventListener('change',sync);});
+  f.addEventListener('submit',sync,true);   /* 제출 직전에도 한 번 더 */
+  var etc=document.getElementById('kindEtc'), etcIn=document.getElementById('kindEtcIn');
+  etc.addEventListener('change',function(){etcIn.hidden=!etc.checked; if(etc.checked)etcIn.focus();});
+})();
+</script>
 </body>
 </html>
