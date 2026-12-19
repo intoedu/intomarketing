@@ -8199,6 +8199,9 @@
      · 🔴 여기서 고객에게 발송하지 않습니다. 인투오피스에서 사람이 「서명 요청 보내기」를 눌러야 알림톡이 나갑니다.
      · 서명 기록(contract_signed_at)도 자동으로 안 바뀝니다 — 서명이 끝나면 「서명 받았다고 기록」을 누릅니다. */
   var IO_ORIGIN='https://intoedu.github.io', IO_URL=IO_ORIGIN+'/into-office/?from=itm';
+  /* 서명자 1(회사) 기본값 = 대표 (2026-12-19 이은총 님) — 견적서 설정의 연락처는 «문의처»라 서명자 번호로 쓰지 않습니다.
+     번호는 개인정보처리방침에 공개된 대표 번호와 같습니다. 창에서 건마다 고칠 수 있습니다. */
+  var IO_SIGNER={name:'양회광',phone:'010-3918-4119'};
   var OF=null;
   function ioPrep(paper){                   /* 서명 표의 빈칸을 비워 두고(그 위에 칸이 놓임) 자리표를 붙임 */
     var sg=paper.querySelector('tr.c-sg'); if(!sg)return;
@@ -8246,7 +8249,7 @@
     var job=OF={row:r.id,name:pdfName('contract')};
     $('of_meta').textContent=(r.quote_no||'')+' · '+(c['상호']||'');
     $('of_title').value=((web?'홈페이지 제작 · 관리 계약서':cTitle(r))+' ('+(c['상호']||r.academy_name||'')+')').slice(0,100);
-    $('of_n0').value=(pf.owner||pf.company||'').slice(0,20); $('of_p0').value=pf.phone||'';
+    $('of_n0').value=IO_SIGNER.name; $('of_p0').value=IO_SIGNER.phone;
     $('of_n1').value=(c['대표자']||to.manager||r.manager_name||c['상호']||'').slice(0,20); $('of_p1').value=to.phone||r.phone||'';
     $('of_go').disabled=true; $('of_state').textContent='⏳ 계약서 PDF를 만드는 중입니다…';
     $('officeModal').classList.add('open');
