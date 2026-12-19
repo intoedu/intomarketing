@@ -901,6 +901,7 @@
   .c-doc table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.8rem}
   .c-doc th,.c-doc td{border:1px solid #d5dce8;padding:6px 8px;text-align:left;vertical-align:top}
   .c-doc th{background:#f1f4f9;font-weight:700}
+  .c-doc tr:last-child td{border-bottom:1px solid #d5dce8}   /* 어드민 공통 「마지막 줄 선 없음」이 계약서 표까지 지우던 것 */
   .c-doc .box{border:1px solid #dce3ee;border-radius:6px;padding:10px 12px;white-space:pre-wrap;margin:6px 0}
   .c-blank{display:inline-block;min-width:5em;border-bottom:1px solid #9aa6b8;height:1.05em;vertical-align:-3px}
   .c-blank.s{min-width:2em}
@@ -2029,16 +2030,92 @@
   </div>
   <div class="sheet-f">
     <button class="btn btn-primary" type="button" onclick="saveContract('pdf')">💾 저장하고 계약서 PDF 받기</button>
+    <button class="btn btn-ghost" type="button" onclick="saveContract('office')">✍️ 저장하고 인투오피스로</button>
     <button class="btn btn-ghost" type="button" onclick="saveContract(true)">저장하고 미리보기</button>
     <button class="btn btn-ghost" type="button" onclick="saveContract(false)">저장만</button>
     <button class="btn btn-ghost" type="button" onclick="closeModal('contractModal')">닫기</button>
   </div>
 </div></div>
 
+<!-- 팀별 계약서 작성 (2026-12-19) — SNS · 디자인 · 영상 · 블로그 · 기타 · 외주 일반. 비운 칸은 견적서 값으로 나갑니다. -->
+<div class="modal" id="genModal"><div class="sheet wide">
+  <div class="sheet-h">
+    <div><h3 id="gk_title">계약서 작성</h3><div class="meta" id="gk_meta">-</div></div>
+    <button class="x" type="button" onclick="closeModal('genModal')">✕</button>
+  </div>
+  <div class="sheet-b">
+    <div class="muted" style="font-size:.82rem;margin-bottom:12px">신청서 · 견적서에 있는 값은 <b>미리 채워 두었습니다</b> — 다른 것만 고치세요. 칸을 비우면 견적서 값이 다시 들어가고, 둘 다 없는 칸만 계약서에 빈칸(밑줄)으로 나갑니다. <b>품목 · 금액은 견적서와 늘 같아야 하므로 견적서에서 고칩니다.</b></div>
+    <div class="sec-t">작업 · 금액</div>
+    <div class="grid2">
+      <div class="fld"><label>작업 이름</label><input class="inp" id="gk_work"></div>
+      <div class="fld"><label>납품 기한</label><input class="inp" id="gk_deliv" placeholder="비우면 계약서에 안 나옵니다"></div>
+    </div>
+    <div id="gk_items" style="margin:0 0 12px"></div>
+
+    <div class="sec-t">고객 (서명란)</div>
+    <div class="grid2">
+      <div class="fld"><label>상호 (이름)</label><input class="inp" id="gk_name"></div>
+      <div class="fld"><label>대표자</label><input class="inp" id="gk_owner"></div>
+      <div class="fld"><label>사업자등록번호 · 고유번호</label><input class="inp" id="gk_biz"></div>
+      <div class="fld"><label>연락처</label><input class="inp" id="gk_contact"></div>
+    </div>
+    <div class="fld"><label>주소</label><input class="inp" id="gk_addr"></div>
+
+    <div class="sec-t">계약 내용 <span class="muted" style="font-weight:500;font-size:.8rem">— 견적서의 조항이 그대로 들어갑니다</span></div>
+    <div id="gk_warn" class="warn" style="font-size:.82rem;font-weight:700;margin:0 0 8px"></div>
+    <div class="fld"><label>포함되는 것</label><textarea class="inp" id="gk_inc" rows="5"></textarea></div>
+    <div class="fld"><label>포함되지 않는 것</label><textarea class="inp" id="gk_exc" rows="4"></textarea></div>
+    <div class="fld"><label>결제 조건</label><textarea class="inp" id="gk_pay" rows="3"></textarea></div>
+    <div class="fld"><label>진행</label><textarea class="inp" id="gk_flow" rows="5"></textarea></div>
+    <div class="fld"><label>해지와 환불</label><textarea class="inp" id="gk_ref" rows="5"></textarea></div>
+    <div class="fld"><label>추가로 정한 사항 <span class="muted" style="font-weight:500">— 이 고객과 따로 약속한 것만. 비우면 계약서에 안 나옵니다</span></label><textarea class="inp" id="gk_extra" rows="3"></textarea></div>
+
+    <div class="sec-t">서명 날짜 <span class="muted" style="font-weight:500;font-size:.8rem">— 비우면 「20 . . .」 빈칸 · 인투오피스로 보내면 서명한 날이 들어갑니다</span></div>
+    <div class="grid2">
+      <div class="fld"><label>회사</label><input class="inp" type="date" id="gk_date1"></div>
+      <div class="fld"><label>고객</label><input class="inp" type="date" id="gk_date2"></div>
+    </div>
+  </div>
+  <div class="sheet-f" style="flex-wrap:wrap">
+    <button class="btn btn-primary" type="button" onclick="saveGenContract('pdf')">💾 저장하고 계약서 PDF 받기</button>
+    <button class="btn btn-ghost" type="button" onclick="saveGenContract('office')">✍️ 저장하고 인투오피스로</button>
+    <button class="btn btn-ghost" type="button" onclick="saveGenContract(true)">저장하고 미리보기</button>
+    <button class="btn btn-ghost" type="button" onclick="saveGenContract(false)">저장만</button>
+    <button class="btn btn-ghost" type="button" onclick="closeModal('genModal')">닫기</button>
+  </div>
+</div></div>
+
+<!-- 계약서를 인투오피스(전자서명)로 넘기기 (2026-12-19) — 여기서는 넘기기만 하고, 실제 발송은 인투오피스에서 사람이 누릅니다 -->
+<div class="modal" id="officeModal"><div class="sheet">
+  <div class="sheet-h">
+    <div><h3>인투오피스로 보내기</h3><div class="meta" id="of_meta">-</div></div>
+    <button class="x" type="button" onclick="officeClose()">✕</button>
+  </div>
+  <div class="sheet-b">
+    <div id="of_state" style="font-size:.88rem;font-weight:700;margin-bottom:12px"></div>
+    <div class="fld"><label>문서 제목</label><input class="inp" id="of_title" maxlength="100"></div>
+    <div class="sec-t">서명자 1 · 회사</div>
+    <div class="grid2">
+      <div class="fld"><label>이름</label><input class="inp" id="of_n0" maxlength="20"></div>
+      <div class="fld"><label>휴대전화</label><input class="inp" id="of_p0" inputmode="tel"></div>
+    </div>
+    <div class="sec-t">서명자 2 · 고객</div>
+    <div class="grid2">
+      <div class="fld"><label>이름</label><input class="inp" id="of_n1" maxlength="20"></div>
+      <div class="fld"><label>휴대전화</label><input class="inp" id="of_p1" inputmode="tel"></div>
+    </div>
+    <div class="muted" style="font-size:.82rem;line-height:1.7">인투오피스가 새 탭으로 열리고 계약서 파일 · 제목 · 서명자 · 서명란이 채워집니다. <b>아직 고객에게 가지 않습니다</b> — 인투오피스에서 확인하고 「서명 요청 보내기」를 눌러야 알림톡이 나갑니다.</div>
+  </div>
+  <div class="sheet-f">
+    <button class="btn btn-primary" type="button" id="of_go" onclick="officeOpen()">✍️ 인투오피스 열기</button>
+    <button class="btn btn-ghost" type="button" onclick="officeClose()">닫기</button>
+  </div>
+</div></div>
+
 <!-- 견적서 미리보기(인쇄용) -->
 <div class="modal" id="paperModal"><div class="sheet wide">
   <div class="sheet-h">
-    <div><h3 id="paper_t">견적서 미리보기</h3><div class="meta">① <b>PDF로 저장</b>(다운로드 폴더에 바로 저장됩니다) → ② 메일 작성 창에서 저장한 <b>PDF를 첨부</b> → ③ 전송. 브라우저에서는 파일을 자동으로 첨부할 수 없어 두 단계로 나뉩니다.</div></div>
+    <div><h3 id="paper_t">견적서 미리보기</h3><div class="meta c-only hide">고객에게 나갈 계약서입니다. 파일로 받거나 인투오피스(전자서명)로 바로 넘길 수 있습니다.</div><div class="meta q-only">① <b>PDF로 저장</b>(다운로드 폴더에 바로 저장됩니다) → ② 메일 작성 창에서 저장한 <b>PDF를 첨부</b> → ③ 전송. 브라우저에서는 파일을 자동으로 첨부할 수 없어 두 단계로 나뉩니다.</div></div>
     <button class="x" type="button" onclick="closePaper()">✕</button>
   </div>
   <div class="sheet-b" style="background:#eef1f7"><div id="paper"></div></div>
@@ -2047,6 +2124,7 @@
     <button class="btn btn-ghost q-only" type="button" onclick="mailQuoteGmail()">② 📧 Gmail로 작성</button>
     <button class="btn btn-ghost q-only" type="button" onclick="mailQuote()">② ✉️ 메일 앱으로 작성</button>
     <button class="btn btn-ghost q-only" type="button" onclick="copyQuoteText()">📋 상세 내용 복사</button>
+    <button class="btn btn-ghost c-only hide" type="button" onclick="sendOffice(this)">② ✍️ 인투오피스로 보내기</button>
     <button class="btn btn-ghost" type="button" onclick="window.print()">🖨 인쇄</button>
     <button class="btn btn-ghost" type="button" onclick="closePaper()">닫기</button>
   </div>
@@ -2879,15 +2957,16 @@
     if(window.WEB_CONTRACT_TPL)opt.splice(1,0,['web','우리 계약서 — 홈페이지 제작 · 관리']);
     var hint=m==='none'?'견적서만 나갑니다. 계약서는 일을 맡긴 업체 양식으로 씁니다.'
             :m==='web'?(k?'저장 '+fdate(k.saved_at):'아직 작성 안 함 — 견적서 값으로 채워짐 · 「✏️ 계약서 작성」에서 요금 방식 · 고객 구분을 넣으세요')
-            :'견적서의 품목 · 금액 · 조항으로 만든 계약서';
+            :(k?'저장 '+fdate(k.saved_at):'아직 작성 안 함 — 견적서의 품목 · 금액 · 조항으로 채워짐');
     var sb2='padding:6px 12px;font-size:.82rem';
     return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">'
       +'<b style="font-size:.88rem">📝 계약서</b>'
       +'<select class="inp" style="width:auto" onchange="xqdCMode(this.value)">'+opt.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===m?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>'
       +(m==='none'?'':'<span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">'
-        +(m==='web'?'<button class="btn btn-ghost" style="'+sb2+'" type="button" onclick="xqdContract(\'edit\')">✏️ 계약서 작성</button>':'')
+        +'<button class="btn btn-ghost" style="'+sb2+'" type="button" onclick="xqdContract(\'edit\')">✏️ 계약서 작성</button>'
         +'<button class="btn btn-primary" style="'+sb2+'" type="button" onclick="xqdContract(\'pdf\',this)">💾 계약서 PDF</button>'
-        +'<button class="btn btn-ghost" style="'+sb2+'" type="button" onclick="xqdContract(\'view\')">📄 미리보기</button></span>')
+        +'<button class="btn btn-ghost" style="'+sb2+'" type="button" onclick="xqdContract(\'view\')">📄 미리보기</button>'
+        +'<button class="btn btn-ghost" style="'+sb2+'" type="button" onclick="xqdContract(\'office\',this)">✍️ 인투오피스로 보내기</button></span>')
       +'<span class="muted" style="flex-basis:100%;font-size:.8rem">'+esc(hint)+(m!=='none'&&!x.signed_at?' · 서명을 받으면 위 「서명 받았다고 기록」을 눌러 주세요.':'')+'</span></div>';
   }
   window.xqdCMode=async function(v){
@@ -2901,7 +2980,7 @@
   };
   window.xqdContract=function(act,btn){
     var x=xqById(XQD); if(!x)return; CURROW=xqRow(x);
-    if(act==='edit')openContract(); else if(act==='pdf')savePdf(btn,'contract'); else previewContract();
+    if(act==='edit')openContract(); else if(act==='pdf')savePdf(btn,'contract'); else if(act==='office')sendOffice(btn); else previewContract();
   };
   window.xqdEdit=function(){var id=XQD; closeModal('xqdModal'); XQD_BACK=id; xqEdit(id);};
   window.xqdToPj=function(){var x=xqById(XQD); if(!x)return; closeModal('xqdModal'); PJ=x.project_id; XQALL=false; XTAB='quote'; toExt(); renderExtNav(); renderExt();};
@@ -6689,7 +6768,24 @@
       terms:defaultTerms(r)
     };
   }
+  /* 계약서 줄 — 모든 팀 (2026-12-19). 1회성 견적은 입금 = 동의(약관 제4조)라 계약서가 «선택»입니다 */
+  function cMust(r){ return NEEDS_SIGN.indexOf(r.kind)>=0||needContract(quoteTotals(r.quote)); }
+  function contractRowHTML(r){
+    var st='style="padding:7px 13px" type="button"';
+    return '<span style="flex-basis:100%;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-top:8px;border-top:1px dashed var(--line)">'
+      +'<b style="font-size:.86rem">📝 계약서</b><span class="muted" style="font-size:.8rem">'+contractState(r)+'</span>'
+      +'<span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">'
+      +'<button class="btn btn-ghost" '+st+' onclick="openContract()">✏️ 계약서 작성</button>'
+      +'<button class="btn btn-primary" '+st+' onclick="savePdf(this,\'contract\')">💾 계약서 PDF</button>'
+      +'<button class="btn btn-ghost" '+st+' onclick="previewContract()">📄 미리보기</button>'
+      +'<button class="btn btn-ghost" '+st+' onclick="sendOffice(this)">✍️ 인투오피스로 보내기</button></span>'
+      +(cMust(r)?'':'<span class="muted" style="flex-basis:100%;font-size:.78rem">1회성 견적은 입금하면 계약이 성립합니다. 계약서는 고객이 원하거나 필요할 때만 쓰시면 됩니다.</span>')+'</span>';
+  }
   function contractState(r){
+    if(cType(r)!=='web'){
+      var gq=r.quote||{}, gk=gq.contract, gc=genCV(r,gq), no=['대표자','등록번호','주소','연락처'].filter(function(x){return !gc[x];});
+      return (gk?'저장 '+fdate(gk.saved_at):'아직 작성 안 함 — 신청서 · 견적서 값으로 채워짐')+(no.length?' · 빈칸 : '+no.join(' · '):'');
+    }
     var q=r.quote||{}, k=q.contract, c=webCV(r,q,quoteTotals(q));
     var a=[c['요금']==='약정'?('약정 '+c['약정']+'개월'):(c['요금']==='정가'?'정가':'요금 방식 빈칸'),
            c['고객']?(c['고객']+' 고객'):'고객 구분 빈칸'];
@@ -6708,19 +6804,12 @@
         +'<button class="btn btn-ghost" style="padding:7px 13px" type="button" onclick="payLink(this)">🔗 '
           +(r.quote_key?'결제 링크 복사':'결제 링크 만들기')+'</button></span>'
         +(function(t){return fdDetailHTML(t,webPay(r,t));})(quoteTotals(r.quote))   /* 첫 달 관리비 할인 (11/28) */
-        +(isWebContract(r)
-           ? '<span style="flex-basis:100%;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-top:8px;border-top:1px dashed var(--line)">'
-             +'<b style="font-size:.86rem">📝 계약서</b><span class="muted" style="font-size:.8rem">'+contractState(r)+'</span>'
-             +'<span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">'
-             +'<button class="btn btn-ghost" style="padding:7px 13px" type="button" onclick="openContract()">✏️ 계약서 작성</button>'
-             +'<button class="btn btn-primary" style="padding:7px 13px" type="button" onclick="savePdf(this,\'contract\')">💾 계약서 PDF</button>'
-             +'<button class="btn btn-ghost" style="padding:7px 13px" type="button" onclick="previewContract()">📄 미리보기</button></span></span>'
-           : '')
-        +(NEEDS_SIGN.indexOf(r.kind)>=0
-           ? '<b style="flex-basis:100%;font-size:.84rem" class="'+(r.contract_signed_at?'':'warn')+'">'
+        +contractRowHTML(r)
+        +(NEEDS_SIGN.indexOf(r.kind)>=0||r.contract_signed_at||(r.quote||{}).contract||needContract(quoteTotals(r.quote))
+           ? '<b style="flex-basis:100%;font-size:.84rem" class="'+(r.contract_signed_at?'':(cMust(r)?'warn':'muted'))+'">'
              +(r.contract_signed_at
                 ? '✓ 계약 서명 받음 · '+fdate(r.contract_signed_at)
-                : '🔴 계약 서명을 아직 안 받았습니다 — '+(isWebContract(r)?'계약서 PDF':'견적서 PDF 뒤쪽의 계약서')+'로 서명을 먼저 받으세요')
+                : cMust(r)?'🔴 계약 서명을 아직 안 받았습니다 — 계약서로 서명을 먼저 받으세요':'계약 서명 기록 없음')
              +' <button class="btn btn-ghost" style="padding:4px 10px;font-size:.78rem" type="button" '
              +'onclick="markSigned()">'+(r.contract_signed_at?'기록 지우기':'서명 받았다고 기록')+'</button></b>'
            : '')
@@ -7452,7 +7541,7 @@
 
   /* 🔴 계약 서명을 먼저 받아야 하는 갈래 (2026-10-03 이은총 님).
         홈페이지는 약정·월 관리비가, SNS 는 정기 관리가 있어 계약서가 필요합니다.
-        2026-10-16부터 서명은 견적서 PDF 뒤쪽의 계약서로 받습니다(매월 · 매년 금액이 있는 견적). 담당자가 «두 번» 보냅니다 — ① 계약 서명 ② 결제 링크. */
+        서명은 견적서와 «따로» 나가는 계약서로 받습니다(홈페이지 11/2 · 그 밖의 팀 12/19부터. 그 전엔 견적서 PDF 뒤쪽). 담당자가 «두 번» 보냅니다 — ① 계약 서명 ② 결제 링크. */
   var NEEDS_SIGN=['홈페이지','SNS'];
 
   window.markSigned=async function(){
@@ -7471,7 +7560,7 @@
     var r=CURROW; if(!r||!r.quote_no){toast('견적서를 먼저 저장해 주세요');return;}
     if(NEEDS_SIGN.indexOf(r.kind)>=0 && !r.contract_signed_at){
       if(!confirm('이 건은 «계약 서명»을 먼저 받아야 합니다.\n\n'
-        +(isWebContract(r)?'계약서 PDF에 서명을 받으셨습니까?\n':'견적서 PDF 뒤쪽의 계약서에 서명을 받으셨습니까?\n')
+        +'계약서에 서명을 받으셨습니까?\n'
         +'받으셨으면 [확인]을 누르면 서명 기록을 남기고 링크를 만듭니다.'))return;
       await markSigned();
     }
@@ -7666,14 +7755,13 @@
        +(SET.owner?' · 대표 '+esc(SET.owner):'')
        +(SET.biz_no?' · '+esc(SET.biz_no):'')
        +(SET.email?' · '+esc(SET.email):'')+'</div>'
-     /* 홈페이지는 계약서를 따로 받습니다(2026-11-02) — 견적서 뒤에 붙이는 것은 그 밖의 갈래만 */
-     +(!r._ext&&cKind(r)==='gen'?contractHTML(r,q,t):'')   /* 11/16 — 외주는 붙이지 않음(상세 창에서 따로) · 「기타」+홈페이지 관리비는 홈페이지 계약서로 따로 */
+     /* 계약서는 모든 팀이 견적서와 «따로» 받습니다 (홈페이지 11/2 · 그 밖의 팀 12/19 이은총 님) — 여기에 붙이지 않습니다 */
      +'</div>';
   }
 
   /* ══════════ 계약서 쪽 (2026-10-16 이은총 님) ══════════
-     · 견적 품목에 «매월» 또는 «매년» 결제가 하나라도 있으면 견적서 다음 쪽에 계약서를 붙이고, 견적서 맨 밑 서명란은 뺍니다.
-       (돈을 여러 번 내는 건만 계약서로 받음 — 1회성 견적은 10/21 부터 서명란 없이 «입금 = 동의» 두 줄)
+     · 2026-12-19 이은총 님 「기존 홈페이지팀 계약서처럼 다른 팀들도」 — 모든 팀의 계약서를 견적서와 «따로» 만듭니다(붙이지 않음).
+       매월 · 매년 금액이 있는 견적은 계약서가 필요하고, 1회성 견적은 «입금 = 동의»(약관 제4조)라 계약서가 선택입니다.
      · 홈페이지 갈래 = 6차 정본 「홈페이지 제작 · 관리 계약서」 18개 조문 그대로 (contract-web.js · WEB_CONTRACT_TPL).
        견적서에 있는 값(상호 · 견적번호 · 제작비 · 월 관리비 · 고른 기능 · 고객 연락처)만 채우고, 나머지 빈칸은 서명할 때 채웁니다.
      · 그 밖의 갈래(SNS 정기 콘텐츠 등) = 견적서의 작업 순서 · 포함 · 불포함 · 환불 규정을 조문으로 옮긴 계약서 (genContractHTML).
@@ -7685,14 +7773,9 @@
       name:to.company||r.academy_name||'', biz:to.biz_no||'', addr:to.addr||'',
       contact:[to.phone,to.email].filter(function(x){return x&&(''+x).trim();}).join(' · ') }; }
   function cStamp(){ return SET.stamp?'<img class="c-stamp" alt="" src="'+SET.stamp+'">':''; }
-  function contractHTML(r,q,t){
-    var g=groupOf(r);
-    var body=(g==='web'&&window.WEB_CONTRACT_TPL)?webContractHTML(r,q,t):genContractHTML(r,q,t);
-    return '<div class="p-break html2pdf__page-break"></div><div class="c-doc">'+body+'</div>';
-  }
   /* ══════════ 홈페이지 계약서 — 견적서와 «따로» 받습니다 (2026-11-02 이은총 님) ══════════
      · 견적서 PDF 와 계약서 PDF 가 파일 두 개로 나갑니다. 홈페이지 견적서 뒤에는 계약서를 붙이지 않습니다.
-       (SNS 등 그 밖의 갈래는 예전처럼 견적서 뒤에 붙습니다 — 아직 그대로)
+       (SNS 등 그 밖의 팀도 12/19부터 따로)
      · 계약서 값은 기본으로 견적서에서 옵니다(상호 · 연락처 · 제작비 · 월 관리비 · 품목 · 기능 ☑).
        「계약서 작성」 창에서 요금 방식 · 고객 구분 · 별지 칸 등을 직접 넣고, 견적서 값도 바꿀 수 있습니다.
      · 저장 = requests.quote 안의 contract (새 칸 없음). 견적서 값과 같은 칸은 비워 저장해, 견적서를 고치면 계약서도 따라갑니다.
@@ -7780,7 +7863,7 @@
        「어느 팀을 통해 들어온 외주냐에 따라 우리가 쓸 때도, 맡긴 업체가 쓸 때도 있다」 → 건마다 고름.
      · 내부 : 매월 · 매년 금액이 없으면 계약서 없음(입금 = 동의 두 줄) · 홈페이지 갈래 = 홈페이지 계약서(따로 PDF)
          · 「기타」인데 홈페이지 관리비(매월)가 들어 있으면 → 홈페이지 계약서(따로 PDF) — 예전엔 「기타 이용 계약서」가 붙었음
-         · 그 밖 = 견적서 뒤에 붙는 일반 계약서(genContractHTML) */
+         · 그 밖 = 일반 계약서(genContractHTML · 따로 PDF) */
   function webMonthly(q){ return ((q&&q.items)||[]).some(function(it){ return it&&/매월|매년/.test(it.cycle||'')&&/홈페이지/.test(it.name||'')&&Number(it.price)>0; }); }
   function cKind(r){
     var q=(r&&r.quote)||{};
@@ -7790,7 +7873,15 @@
     if(window.WEB_CONTRACT_TPL&&(g==='web'||(g==='etc'&&webMonthly(q))))return 'web';
     return 'gen';
   }
-  function isWebContract(r){ return !!(r&&r.quote)&&!r._ext&&cKind(r)==='web'; }
+  function cType(r){                        /* 실제로 만들 계약서 — cKind 는 «필요한지»까지 보고, 이것은 «어느 양식인지»만 */
+    if(r&&r._ext)return cKind(r);
+    return window.WEB_CONTRACT_TPL&&(groupOf(r)==='web'||cKind(r)==='web')?'web':'gen';
+  }
+  var C_TITLE={sns:'SNS 채널 이용 계약서',design:'그래픽 디자인 제작 계약서',video:'영상 제작 계약서',blog:'블로그 · 리뷰 이용 계약서',web:'홈페이지 이용 계약서'};
+  function cTitle(r){
+    var a=cArea(r); for(var g in C_TITLE)if(AREAS[g]===a)return C_TITLE[g];
+    return '서비스 이용 계약서';
+  }
   function cArea(r){                        /* 일반 계약서 제목 앞머리 — 외주는 들어간 작업의 팀(섞이면 「서비스」) */
     if(r&&r._ext){
       var tm={}; EXT.jobs.forEach(function(j){ if((r._ext.job_ids||[]).indexOf(j.id)>=0)tm[j.team]=1; });
@@ -7800,8 +7891,7 @@
   }
   function contractPaperHTML(){
     var r=CURROW,q=r.quote||{},t=quoteTotals(q);
-    var web=cKind(r)==='web'||(!r._ext&&groupOf(r)==='web'&&!!window.WEB_CONTRACT_TPL);
-    var body=web?webContractHTML(r,q,t):genContractHTML(r,q,t);
+    var body=cType(r)==='web'?webContractHTML(r,q,t):genContractHTML(r,q,t);
     return '<div class="paper" id="paperBody"><div class="c-doc">'+body+'</div></div>';
   }
 
@@ -7809,6 +7899,7 @@
   function kv(id){ var e=$(id); return e?e.value.trim():''; }
   window.openContract=function(){
     var r=CURROW; if(!r||!r.quote){toast('견적서를 먼저 저장해 주세요');return;}
+    if(cType(r)!=='web'){openGenContract();return;}
     var q=r.quote,t=quoteTotals(q),d=webDefaults(r,q,t),c=webCV(r,q,t);
     $('k_meta').textContent=(r.quote_no||'')+' · '+(c['상호']||'');
     [['k_name','상호'],['k_biz','등록번호'],['k_addr','주소'],['k_contact','연락처'],['k_items','품목'],['k_once','제작비'],['k_month','월관리비']]
@@ -7855,15 +7946,21 @@
     if(C.F.every(function(b,i){return b===d.F[i];}))delete C.F;
     if(after && (!C['요금']||!C['고객'])
        && !confirm('요금 방식 또는 고객 구분이 비어 있습니다 (제9조 위약금 기준이 여기서 갈립니다).\n빈칸(☐)으로 둔 채 계속할까요?'))return;
+    C_GKEYS.forEach(function(x){ var o=(q.contract||{})[x]; if(o)C[x]=o; });   /* 일반 계약서에만 있는 칸은 지우지 않음 */
+    putContract(C,after,'contractModal');
+  };
+  /* 저장 — requests.quote.contract (외주는 ext_quotes.quote.contract). 새 칸 · 새 표 없음 */
+  async function putContract(C,after,modal){
+    var r=CURROW, q=r.quote;
     var nq=JSON.parse(JSON.stringify(q)); nq.contract=C;
     if(r._ext){                               /* 외주 견적서 — ext_quotes.quote 안에 (requests 는 안 건드림 · 11/16) */
       var xr=await sb.from('ext_quotes').update({quote:nq,updated_at:new Date().toISOString()}).eq('id',r.id).select().maybeSingle();
       if(xr.error){toast('저장 실패: '+xr.error.message);return;}
       if(!xr.data){toast('권한이 없어 저장되지 않았습니다');return;}
       EXT.quotes=EXT.quotes.map(function(x){return x.id===xr.data.id?xr.data:x;});
-      CURROW=xqRow(xr.data); closeModal('contractModal'); toast('계약서 내용을 저장했습니다');
+      CURROW=xqRow(xr.data); closeModal(modal); toast('계약서 내용을 저장했습니다');
       if(XQD===xr.data.id&&$('xqdModal').classList.contains('open'))xqdRender(xr.data);
-      if(after==='pdf')savePdf(null,'contract'); else if(after)previewContract();
+      if(after==='pdf')savePdf(null,'contract'); else if(after==='office')sendOffice(); else if(after)previewContract();
       return;
     }
     var res=await sb.from('requests').update({quote:nq}).eq('id',r.id).select().maybeSingle();
@@ -7872,42 +7969,99 @@
     CURROW=res.data;
     var arr=DATA[groupOf(CURROW)]||[];
     for(var i=0;i<arr.length;i++){if(arr[i].id===CURROW.id){arr[i]=CURROW;break;}}
-    renderQuoteBox(); closeModal('contractModal'); toast('계약서 내용을 저장했습니다');
+    renderQuoteBox(); closeModal(modal); toast('계약서 내용을 저장했습니다');
     if(after==='pdf')savePdf(null,'contract');
+    else if(after==='office')sendOffice();
     else if(after)previewContract();
+  }
+
+  /* ══════════ 팀별 일반 계약서 — SNS · 디자인 · 영상 · 블로그 · 기타 · 외주 일반 (2026-12-19 이은총 님) ══════════
+     · 값은 모두 신청서 · 견적서에서 옵니다. 「계약서 작성」 창에서 고친 칸만 quote.contract 에 저장(같으면 비움 → 견적서를 고치면 따라감).
+     · 품목 · 금액은 창에서 못 고칩니다 — 견적서와 달라지면 안 되므로.
+     🔴 조문 문장은 10/16 문안 그대로입니다. 바꿀 때는 행정 창에 먼저 묻습니다. */
+  var C_GKEYS=['작업명','일정','포함','불포함','결제','진행','해지','특약'];
+  var C_GIDS=[['gk_work','작업명'],['gk_deliv','일정'],['gk_name','상호'],['gk_owner','대표자'],['gk_biz','등록번호'],['gk_contact','연락처'],['gk_addr','주소'],
+              ['gk_inc','포함'],['gk_exc','불포함'],['gk_pay','결제'],['gk_flow','진행'],['gk_ref','해지'],['gk_extra','특약']];
+  function genDefaults(r,q){
+    var c=cCust(q,r), dt=r.details||{}, tm=q.terms||{}, pf=profOf(q.from||guessProfile(r));
+    var pay=(q.pay||'').trim()||(pf.pay_note||'').trim(), bank=(q.bank||'').trim()||(pf.bank||'').trim();
+    return {'상호':c.name,'대표자':dt['대표자']||'','등록번호':c.biz||dt['사업자등록번호']||dt['등록증 번호']||dt['기관 등록증 번호']||'',
+            '주소':c.addr||dt['주소']||'','연락처':c.contact||r.phone||'',
+            '작업명':q.project||'','일정':q.delivery||'',
+            '결제':pay+(bank?((pay?'\n':'')+'[ 입금 계좌 ] '+bank):''),
+            '포함':(tm.include||'').trim(),'불포함':(tm.exclude||'').trim(),'진행':(tm.flow||'').trim(),'해지':(tm.refund||'').trim(),'특약':''};
+  }
+  function genCV(r,q){
+    var d=genDefaults(r,q), k=q.contract||{}, v={};
+    for(var x in d)v[x]=(k[x]!=null&&(''+k[x]).trim()!=='')?(''+k[x]).trim():d[x];
+    v['회사날짜']=k['회사날짜']||''; v['고객날짜']=k['고객날짜']||'';
+    return v;
+  }
+  function genRows(q){ return (q.items||[]).filter(function(it){return it&&(it.name||'').trim();}); }
+  function genHoles(c){                     /* 견적서 기본 문구의 「○」 — 안 채운 채 나가면 안 됨 */
+    return [['포함','포함되는 것'],['불포함','포함되지 않는 것'],['진행','진행'],['해지','해지와 환불'],['결제','결제 조건']]
+      .filter(function(p){return /○/.test(c[p[0]]||'');}).map(function(p){return p[1];}); }
+  function holesOK(){
+    var r=CURROW; if(cType(r)==='web')return true;
+    var h=genHoles(genCV(r,r.quote));
+    return !h.length||confirm('아직 채우지 않은 「○」가 남아 있습니다 : '+h.join(' · ')+'\n\n[취소]를 누르고 「✏️ 계약서 작성」에서 채워 주세요.\n그대로 계속할까요?');
+  }
+  function openGenContract(){
+    var r=CURROW,q=r.quote,t=quoteTotals(q),d=genDefaults(r,q),c=genCV(r,q);
+    $('gk_title').textContent='계약서 작성 · '+cTitle(r).replace(/\s*계약서$/,'');
+    $('gk_meta').textContent=(r.quote_no||'')+' · '+(c['상호']||'');
+    C_GIDS.forEach(function(p){ $(p[0]).value=c[p[1]]||''; });
+    $('gk_date1').value=c['회사날짜']; $('gk_date2').value=c['고객날짜'];
+    $('gk_items').innerHTML='<table style="font-size:.84rem"><thead><tr><th>항목</th><th>결제 주기</th><th style="text-align:right">금액</th></tr></thead><tbody>'
+      +genRows(q).map(function(it){return '<tr style="cursor:default"><td>'+esc(it.name)+'</td><td>'+esc(it.cycle||'1회')+'</td><td style="text-align:right">'+won(it.price)+'</td></tr>';}).join('')+'</tbody></table>'
+      +(genRows(q).length?'':'<div class="warn" style="font-size:.82rem;font-weight:700">견적서에 품목이 없습니다 — 견적서를 먼저 채워 주세요.</div>');
+    var h=genHoles(c), w=[];
+    if(h.length)w.push('「○」를 이 건에 맞게 채워 주세요 : '+h.join(' · '));
+    if(!d['포함']&&!d['불포함']&&!d['진행']&&!d['해지'])w.push('견적서에 조항이 없습니다. 비워 두면 그 항목은 계약서에 안 나오고 이용약관을 따릅니다.');
+    $('gk_warn').innerHTML=w.map(esc).join('<br>');
+    $('genModal').classList.add('open');
+  }
+  window.saveGenContract=function(after){
+    var r=CURROW; if(!r||!r.quote)return;
+    var q=r.quote,d=genDefaults(r,q),C={};
+    for(var x in (q.contract||{}))C[x]=q.contract[x];            /* 홈페이지 계약서에만 있는 칸은 지우지 않음 */
+    C_GIDS.forEach(function(p){ var v=$(p[0]).value.trim(); C[p[1]]=v===String(d[p[1]]||'').trim()?'':v; });
+    C['회사날짜']=$('gk_date1').value; C['고객날짜']=$('gk_date2').value; C.saved_at=new Date().toISOString();
+    return putContract(C,after,'genModal');
   };
   function genContractHTML(r,q,t){
-    var c=cCust(q,r), tm=q.terms||{}, no=cVal(r.quote_no), n=0;
+    var c=genCV(r,q), no=cVal(r.quote_no), n=0;
     function art(title,html){ n++; return '<h5>제'+n+'조 ('+title+')</h5>'+html; }
     function box(s){ s=(s||'').trim(); return s?'<div class="box">'+esc(s)+'</div>':''; }
     var rows=(q.items||[]).filter(function(it){return it&&(it.name||'').trim();}).map(function(it){
       return '<tr><td>'+esc(it.name)+'</td><td>'+esc(it.cycle||'1회')+'</td><td style="text-align:right">'+cWon(it.price)+'</td></tr>'; }).join('');
-    var pay=((q.pay||'').trim()||(SET.pay_note||'').trim()), bank=((q.bank||'').trim()||(SET.bank||'').trim());
     var money=[]; if(t.once)money.push('1회성 비용 '+cWon(t.once)); if(t.month)money.push('매월 '+cWon(t.month)); if(t.year)money.push('매년 '+cWon(t.year));
-    var h='<h1 class="c-title">'+esc(cArea(r))+' 이용 계약서</h1><div class="c-sub">CONTRACT</div>'
-      +'<p><strong>'+esc(SET.company||'인투마케팅')+'</strong>(이하 "회사")과 <strong>'+cVal(c.name)+'</strong>(이하 "고객")은 견적서 <strong>'+no+'</strong>에 적은 서비스에 관하여 다음과 같이 계약합니다.</p>';
+    var h='<h1 class="c-title">'+esc(cTitle(r))+'</h1><div class="c-sub">CONTRACT</div>'
+      +'<p><strong>'+esc(SET.company||'인투마케팅')+'</strong>(이하 "회사")과 <strong>'+cVal(c['상호'])+'</strong>(이하 "고객")은 견적서 <strong>'+no+'</strong>에 적은 서비스에 관하여 다음과 같이 계약합니다.</p>';
     h+=art('목적과 효력','<ol><li>이 계약은 회사가 견적서 '+no+'에 적은 서비스를 제공하는 데 필요한 권리와 의무를 정하는 것을 목적으로 합니다.</li>'
       +'<li>이 계약은 회사와 고객이 서명한 날부터 효력이 생깁니다.</li></ol>');
-    h+=art('서비스 내용','<p>품목과 금액은 견적서 '+no+'와 같습니다 (모두 부가세 포함).</p>'
+    h+=art('서비스 내용',(c['작업명']?'<p>작업 : <strong>'+esc(c['작업명'])+'</strong></p>':'')+(c['일정']?'<p>납품 기한 : <strong>'+esc(c['일정'])+'</strong></p>':'')
+      +'<p>품목과 금액은 견적서 '+no+'와 같습니다 (모두 부가세 포함).</p>'
       +'<table><thead><tr><th>항목</th><th>결제 주기</th><th style="text-align:right">금액</th></tr></thead><tbody>'+rows+'</tbody></table>'
-      +((tm.include||'').trim()?'<p>포함되는 것</p>'+box(tm.include):'')
-      +((tm.exclude||'').trim()?'<p>포함되지 않는 것</p>'+box(tm.exclude):''));
+      +(c['포함']?'<p>포함되는 것</p>'+box(c['포함']):'')
+      +(c['불포함']?'<p>포함되지 않는 것</p>'+box(c['불포함']):''));
     h+=art('요금과 결제','<ol><li>요금은 '+money.join(' · ')+'입니다 (부가세 포함).</li>'
-      +(pay||bank?'<li>결제 조건'+box(pay+(bank?((pay?'\n':'')+'[ 입금 계좌 ] '+bank):''))+'</li>':'')+'</ol>');
-    if((tm.flow||'').trim())h+=art('진행',box(tm.flow));
-    if((tm.refund||'').trim())h+=art('해지와 환불',box(tm.refund));
+      +(t.fd?'<li>'+esc(fdNote(t))+'</li>':'')      /* 첫 달 할인 — 견적서와 같은 문장 */
+      +(c['결제']?'<li>결제 조건'+box(c['결제'])+'</li>':'')+'</ol>');
+    if(c['진행'])h+=art('진행',box(c['진행']));
+    if(c['해지'])h+=art('해지와 환불',box(c['해지']));
+    if(c['특약'])h+=art('추가로 정한 사항',box(c['특약']));
     h+=art('약관과의 관계','<p>이 계약에 없는 사항은 회사의 이용약관을 따릅니다. 이 계약과 이용약관이 다르면 이 계약을 따릅니다. 다만 이 계약이 이용약관보다 고객에게 불리한 경우에는 이용약관을 따릅니다.</p>');
     h+=art('통지와 영업일','<ol><li>이 계약에 따른 안내와 통지는 회사의 카카오톡 채널(인투마케팅), 계약서에 적은 이메일 또는 휴대전화(문자 · 카카오톡)로 합니다. 연락처가 바뀌면 바로 상대방에게 알립니다.</li>'
       +'<li>「영업일」은 토요일, 일요일 및 「관공서의 공휴일에 관한 규정」에 따른 공휴일을 제외한 날이며, 회사의 영업시간은 영업일 09:00부터 20:00까지입니다.</li></ol>');
     h+=art('분쟁의 해결','<p>이 계약과 관련해 분쟁이 생기면 회사와 고객은 먼저 성실히 협의합니다. 협의가 되지 않으면 민사소송법에 따른 관할 법원에서 해결합니다.</p>');
-    var blank='20&nbsp;&nbsp;&nbsp;.&nbsp;&nbsp;&nbsp;&nbsp;.&nbsp;&nbsp;&nbsp;&nbsp;.';
     h+='<h5>서명</h5><table><thead><tr><th></th><th>회사</th><th>고객</th></tr></thead><tbody>'
-      +'<tr><td>상호 (이름)</td><td>'+esc(SET.company||'인투마케팅')+'</td><td>'+cVal(c.name)+'</td></tr>'
-      +'<tr><td>대표자</td><td>'+esc(SET.owner||'')+'</td><td><span class="c-blank"></span></td></tr>'
-      +'<tr><td>등록번호</td><td>'+(SET.biz_no?'사업자등록번호 '+esc(SET.biz_no):'')+'</td><td>'+cVal(c.biz)+'</td></tr>'
-      +'<tr><td>주소</td><td>'+esc(SET.addr||'')+'</td><td>'+cVal(c.addr)+'</td></tr>'
-      +'<tr><td>연락처</td><td>'+esc([SET.phone,SET.email].filter(Boolean).join(' · '))+'</td><td>'+cVal(c.contact)+'</td></tr>'
-      +'<tr><td>날짜</td><td>'+blank+'</td><td>'+blank+'</td></tr>'
+      +'<tr><td>상호 (이름)</td><td>'+esc(SET.company||'인투마케팅')+'</td><td>'+cVal(c['상호'])+'</td></tr>'
+      +'<tr><td>대표자</td><td>'+esc(SET.owner||'')+'</td><td>'+cVal(c['대표자'])+'</td></tr>'
+      +'<tr><td>등록번호</td><td>'+(SET.biz_no?'사업자등록번호 '+esc(SET.biz_no):'')+'</td><td>'+cVal(c['등록번호'])+'</td></tr>'
+      +'<tr><td>주소</td><td>'+esc(SET.addr||'')+'</td><td>'+cVal(c['주소'])+'</td></tr>'
+      +'<tr><td>연락처</td><td>'+esc([SET.phone,SET.email].filter(Boolean).join(' · '))+'</td><td>'+cVal(c['연락처'])+'</td></tr>'
+      +'<tr><td>날짜</td><td>'+cDate(c['회사날짜'])+'</td><td>'+cDate(c['고객날짜'])+'</td></tr>'
       +'<tr class="c-sg"><td>서명 (인)</td><td>'+cStamp()+'</td><td></td></tr></tbody></table>'
       +'<p class="c-n">회사와 고객은 이 계약의 내용을 확인하고 서명합니다. 개인 고객의 주민등록번호는 받지 않습니다.</p>';
     return h;
@@ -7933,6 +8087,7 @@
   window.savePdf=async function(btn,kind){
     if(!CURROW||!CURROW.quote){toast('먼저 견적서를 작성해 주세요');return;}
     var isC=kind==='contract';     /* 계약서만 따로 (2026-11-02) */
+    if(isC&&!holesOK())return;
     /* 미리보기를 안 열어도 됩니다 — 저장된 견적서로 새로 그립니다.
        🔴 발행 주체(사업자)를 저장된 값으로 먼저 맞춥니다 — 안 그러면 다른 사업자 이름·직인이 찍힐 수 있습니다. */
     useProfile(profOf(CURROW.quote.from||guessProfile(CURROW)).id);
@@ -7950,15 +8105,43 @@
     /* 🔴 11/16 바꿈 — 예전엔 견적서 사본을 «지금 화면» 밖에 붙여 찍었습니다. 그러면 화면 상태(사파리 확대 · 스크롤 · 열려 있는 창)에 따라
        PDF 가 크게 확대되고 오른쪽이 잘려 나온 일이 있었습니다(외주 견적서 ITM-WEB-26-0026 · 사파리).
        이제는 A4 폭(794px)짜리 «빈 화면(iframe)»을 따로 만들어 거기에 견적서만 넣고, PDF 도구도 그 안에서 돌립니다 — 바깥 화면 상태와 상관없음. */
-    var name=pdfName(kind), fr=null;
+    var name=pdfName(kind);
+    if(!zoomOK()){ if(btn){btn.disabled=false;btn.textContent=label;} return; }
+    try{
+      var blob=(await paperBlob(src,false)).blob;
+      /* 내려받기는 바깥 화면에서 (사파리에서도 파일 이름 그대로 저장되게) */
+      var url=URL.createObjectURL(blob), a=document.createElement('a');
+      a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){URL.revokeObjectURL(url);},60000);
+      toast('PDF를 저장했습니다 · '+name);
+    }catch(e){
+      var em=String(e&&e.message||e); toast(/^화면 확대/.test(em)?em:'PDF 저장 실패: '+em+' — 🖨 인쇄로 저장해 주세요');
+    }finally{
+      if(btn){btn.disabled=false;btn.textContent=label;}
+    }
+  };
+
+  /* 계약서 — 제목만 쪽 끝에 남거나 서명 표가 두 쪽으로 갈라지지 않게, 제목 + 내용을 한 덩어리로 묶음 (PDF 사본에만) */
+  function cKeep(paper){
+    function wrap(els){ var b=paper.ownerDocument.createElement('div'); b.className='c-keep'; els[0].parentNode.insertBefore(b,els[0]); els.forEach(function(e){b.appendChild(e);}); }
+    [].forEach.call(paper.querySelectorAll('.c-doc .box'),function(x){ var p=x.previousElementSibling; if(p&&/^(H5|P)$/.test(p.tagName))wrap([p,x]); });
+    var sg=paper.querySelector('.c-doc tr.c-sg'), tb=sg&&sg.closest('table'), h=tb&&tb.previousElementSibling;
+    if(tb)wrap([h&&h.tagName==='H5'?h:null,tb].filter(Boolean));
+  }
+  function zoomOK(){
     /* 🔴 11/17 — 사파리는 화면 확대(⌘+ / ⌘-)가 100%가 아니면 PDF 글자가 겹치고 크기가 틀어집니다
        (외주 견적서 ITM-WEB-26-0026 : 85% 상태에서 그림 폭 1350 · 글자 겹침). 만들기 전에 한 번 묻습니다. */
     var zr=(window.outerWidth&&window.innerWidth)?window.outerWidth/window.innerWidth:1;
     if(/Safari/.test(navigator.userAgent)&&!/Chrome|Chromium|Edg|CriOS/.test(navigator.userAgent)&&Math.abs(zr-1)>0.04){
       if(!confirm('사파리 화면 확대가 약 '+Math.round(zr*100)+'%로 보입니다.\n100%가 아니면 PDF 글자가 겹치거나 크기가 틀어집니다.\n\n[취소]를 누르고 ⌘0 (100%)으로 맞춘 뒤 다시 눌러 주세요.\n(사이드바를 열어 두어도 이렇게 보일 수 있습니다 — 그때는 [확인])')){
-        if(btn){btn.disabled=false;btn.textContent=label;} return;
+        return false;
       }
     }
+    return true;
+  }
+  /* 종이(견적서 · 계약서) → PDF. office=true 면 인투오피스에 넘길 서명란 자리도 함께 돌려줌 */
+  async function paperBlob(src,office){
+    var fr=null;
     try{
       fr=document.createElement('iframe');
       fr.setAttribute('aria-hidden','true'); fr.tabIndex=-1;
@@ -7982,6 +8165,7 @@
         var rest=[].slice.call(tr.children,1);        /* 첫 칸(번호) 말고 전부 비었을 때만 */
         if(rest.length&&rest.every(function(td){return !td.textContent.trim();}))tr.remove();
       });
+      cKeep(paper);
       /* 🔴 아래 여백은 0 — 몇 px 만 넘쳐도 html2pdf 가 «빈 쪽»을 하나 더 붙입니다 (위·아래 8mm 는 margin 이 맡음) */
       paper.style.cssText='max-width:none;width:794px;margin:0;padding:32px 46px 0;border-radius:0;box-shadow:none';
       /* PDF 도구를 빈 화면 안에 불러옵니다(이미 받은 파일이라 바로 뜸) · 글꼴 · 직인 그림이 다 뜬 뒤에 찍습니다 */
@@ -7991,25 +8175,113 @@
       /* 🔴 설정은 빈 화면 «안의» 배열로 넘깁니다 — 바깥 배열을 넘기면 도구가 배열로 못 알아봐 「Invalid margin array」 */
       var opt={
         margin:[8,0,8,0],                               /* 위·아래 8mm — 여러 쪽일 때 글이 종이 끝에 붙지 않게 */
-        filename:name,
+        filename:'계약서.pdf',
         image:{type:'jpeg',quality:0.97},
         html2canvas:{scale:2,backgroundColor:'#ffffff',useCORS:true,scrollX:0,scrollY:0,windowWidth:794},
         jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
         /* 표 한 줄·조항 한 칸·서명란이 쪽 경계에서 반으로 잘리지 않게 */
-        pagebreak:{mode:['css','legacy'],avoid:['tr','.p-h','.p-cols','.p-sum','.p-sec','.p-sign','.p-f','.c-doc h5','.c-doc li','.c-doc p','.c-doc .box']}
+        pagebreak:{mode:['css','legacy'],avoid:['tr','.p-h','.p-cols','.p-sum','.p-sec','.p-sign','.p-f','.c-doc h5','.c-doc li','.c-doc p','.c-doc .box','.c-keep']}
       };
-      var blob=await w.html2pdf().set(w.JSON.parse(JSON.stringify(opt))).from(paper).outputPdf('blob');
-      /* 내려받기는 바깥 화면에서 (사파리에서도 파일 이름 그대로 저장되게) */
-      var url=URL.createObjectURL(blob), a=document.createElement('a');
-      a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function(){URL.revokeObjectURL(url);},60000);
-      toast('PDF를 저장했습니다 · '+name);
-    }catch(e){
-      var em=String(e&&e.message||e); toast(/^화면 확대/.test(em)?em:'PDF 저장 실패: '+em+' — 🖨 인쇄로 저장해 주세요');
-    }finally{
-      if(fr)fr.remove();
-      if(btn){btn.disabled=false;btn.textContent=label;}
+      var marks=[];
+      if(office)ioPrep(paper);
+      var wk=w.html2pdf().set(w.JSON.parse(JSON.stringify(opt))).from(paper);
+      if(office)wk=wk.toContainer().then(function(){ marks=ioMarks(this.prop); });   /* 쪽 나눔이 끝난 자리에서 잼 */
+      var blob=await wk.outputPdf('blob');
+      /* 빈 화면이 사라지기 전에 바깥 화면의 파일로 옮겨 담음 (사라진 화면의 파일은 못 읽을 수 있음) */
+      var buf=await new Response(blob).arrayBuffer();
+      return {blob:new Blob([buf],{type:'application/pdf'}),buf:buf,marks:marks};
+    }finally{ if(fr)fr.remove(); }
+  }
+
+  /* ══════════ 계약서 → 인투오피스(전자서명) (2026-12-19 이은총 님 「연결 가능하면 바로」) ══════════
+     · 인투오피스는 서버가 따로인 다른 사이트입니다. 새 탭을 열고 «창끼리 직접»(postMessage) 파일을 건넵니다 — 중간 서버 · 주소줄에 아무것도 안 남음.
+     · 받는 주소(IO_ORIGIN)를 못박아 다른 사이트에는 절대 안 갑니다. 저쪽도 인투마케팅 주소에서 온 것만 받습니다.
+     · 🔴 여기서 고객에게 발송하지 않습니다. 인투오피스에서 사람이 「서명 요청 보내기」를 눌러야 알림톡이 나갑니다.
+     · 서명 기록(contract_signed_at)도 자동으로 안 바뀝니다 — 서명이 끝나면 「서명 받았다고 기록」을 누릅니다. */
+  var IO_ORIGIN='https://intoedu.github.io', IO_URL=IO_ORIGIN+'/into-office/?from=itm';
+  var OF=null;
+  function ioPrep(paper){                   /* 서명 표의 빈칸을 비워 두고(그 위에 칸이 놓임) 자리표를 붙임 */
+    var sg=paper.querySelector('tr.c-sg'); if(!sg)return;
+    [].forEach.call(sg.closest('table').rows,function(tr){
+      var k=tr.cells[0].textContent.trim();
+      if(tr===sg){ tr.cells[1].setAttribute('data-io','sig|0|서명'); tr.cells[2].setAttribute('data-io','sig|1|서명'); return; }
+      if(k==='날짜'){ [1,2].forEach(function(i){ var c=tr.cells[i];
+        if(/^20[\s\u00a0.]+$/.test(c.textContent.trim())){ c.innerHTML='&nbsp;'; c.setAttribute('data-io','date|'+(i-1)+'|날짜'); } }); return; }
+      if(/^(대표자|등록번호|주소|연락처)$/.test(k)&&tr.cells[2].querySelector('.c-blank')){
+        tr.cells[2].innerHTML='&nbsp;'; tr.cells[2].setAttribute('data-io',k+'|1|'+k); }
+    });
+    [].forEach.call(paper.querySelectorAll('td'),function(td){   /* 홈페이지 계약서 「중요 조항 설명 확인」 */
+      var m=/^☐\s*(설명을 듣고 이해했습니다)$/.exec(td.textContent.trim()); if(!m)return;
+      td.innerHTML='<span data-io="must|1|'+esc(td.parentNode.cells[0].textContent.trim())+' 설명 확인">☐</span> '+m[1]; });
+  }
+  function ioMarks(p){                      /* 자리표 → 쪽 · 비율(0~1) */
+    var box=p.container.getBoundingClientRect(), z=p.pageSize, mg=p.opt?p.opt.margin:[8,0,8,0];
+    mg=Array.isArray(mg)||(mg&&mg.length)?mg:[8,0,8,0];
+    var ph=box.width*z.inner.ratio, out=[], n=0;
+    function rat(x,y,w,h){ var pg=Math.floor((y+1)/ph);
+      return {page:pg+1,x:(mg[1]+x/box.width*z.inner.width)/z.width,y:(mg[0]+(y-pg*ph)/ph*z.inner.height)/z.height,
+              w:w/box.width*z.inner.width/z.width,h:h/ph*z.inner.height/z.height}; }
+    var IN={'대표자':['name',30,false,'letters'],'등록번호':['text',30,false,'mixed'],'주소':['address',120,true,'mixed'],'연락처':['text',80,true,'mixed']};
+    [].forEach.call(p.container.querySelectorAll('[data-io]'),function(el){
+      var a=el.getAttribute('data-io').split('|'), r=el.getBoundingClientRect(), x=r.left-box.left, y=r.top-box.top, w=r.width, h=r.height;
+      var f={id:'field_'+(++n),signerIdx:Number(a[1]),label:a[2]};
+      if(a[0]==='sig'){
+        var im=el.querySelector('img'), L=im?(im.getBoundingClientRect().right-box.left+8):x+8, W=Math.min(130,x+w-6-L);
+        f.type='signature'; f._r=rat(L,y+6,W,h-12);
+      }else if(a[0]==='date'){ f.type='date'; f._r=rat(x+6,y+3,Math.min(130,w-12),h-6); }
+      else if(a[0]==='must'){
+        var R=rat(x,y,w,h); f.type='input'; f.kind='choice'; f.mode='choice'; f.purpose=''; f.required=true; f.maxLen=100; f.multi=false; f._r=R;
+        f.opts=[{label:'설명을 듣고 이해했습니다',x:R.x,y:R.y,w:R.w,h:R.h,must:true}];
+      }else{ var d=IN[a[0]]; f.type='input'; f.kind=d[0]; f.maxLen=d[1]; f.required=d[2]; f.mode=d[3]; f.purpose=''; f._r=rat(x+6,y+3,w-12,h-6); }
+      f.page=f._r.page; delete f._r.page; out.push(f);
+    });
+    return out;
+  }
+  window.sendOffice=async function(btn){
+    if(!CURROW||!CURROW.quote){toast('먼저 견적서를 작성해 주세요');return;}
+    var r=CURROW,q=r.quote;
+    if(!holesOK()||!zoomOK())return;
+    var pf=profOf(q.from||guessProfile(r)); useProfile(pf.id);
+    var t=quoteTotals(q), web=cType(r)==='web', c=web?webCV(r,q,t):genCV(r,q), to=q.to||{};
+    var job=OF={row:r.id,name:pdfName('contract')};
+    $('of_meta').textContent=(r.quote_no||'')+' · '+(c['상호']||'');
+    $('of_title').value=((web?'홈페이지 제작 · 관리 계약서':cTitle(r))+' ('+(c['상호']||r.academy_name||'')+')').slice(0,100);
+    $('of_n0').value=(pf.owner||pf.company||'').slice(0,20); $('of_p0').value=pf.phone||'';
+    $('of_n1').value=(c['대표자']||to.manager||r.manager_name||c['상호']||'').slice(0,20); $('of_p1').value=to.phone||r.phone||'';
+    $('of_go').disabled=true; $('of_state').textContent='⏳ 계약서 PDF를 만드는 중입니다…';
+    $('officeModal').classList.add('open');
+    var tmp=document.createElement('div'); tmp.innerHTML=contractPaperHTML();
+    try{
+      var R=await paperBlob(tmp.firstElementChild,true), buf=R.buf;
+      if(OF!==job)return;
+      if(buf.byteLength>10*1024*1024)throw new Error('파일이 10MB를 넘습니다 — 계약서 PDF를 받아 직접 올려 주세요');
+      job.pdf=buf; job.fields=R.marks;
+      function cnt(f){return R.marks.filter(f).length;}
+      var ins=cnt(function(f){return f.type==='input'&&f.kind!=='choice';}), ck=cnt(function(f){return f.kind==='choice';});
+      $('of_state').textContent='✅ 준비됐습니다 — 서명란 '+cnt(function(f){return f.type==='signature';})+' · 날짜란 '+cnt(function(f){return f.type==='date';})
+        +(ins?' · 고객이 채울 빈칸 '+ins:'')+(ck?' · 설명 확인 체크 '+ck:'');
+      $('of_go').disabled=false;
+    }catch(e){ if(OF===job)$('of_state').textContent='⚠️ '+String(e&&e.message||e); }
+  };
+  window.officeClose=function(){ if(OF&&OF.stop)OF.stop(); OF=null; $('officeModal').classList.remove('open'); };
+  window.officeOpen=function(){
+    var job=OF; if(!job||!job.pdf)return;
+    var sg=[0,1].map(function(i){return {name:$('of_n'+i).value.trim(),phone:$('of_p'+i).value.trim()};});
+    if(job.stop)job.stop();
+    var win=window.open(IO_URL,'_blank');           /* 🔴 noopener 를 넣으면 두 창이 이야기를 못 합니다 */
+    if(!win){toast('새 탭이 막혔습니다 — 브라우저에서 팝업을 허용하고 다시 눌러 주세요');return;}
+    $('of_state').textContent='⏳ 인투오피스를 여는 중입니다…'; $('of_go').disabled=true;
+    function on(e){
+      if(e.origin!==IO_ORIGIN||e.source!==win||!e.data)return;
+      if(e.data.type==='itm-ready')
+        win.postMessage({type:'itm-contract',v:1,title:$('of_title').value.trim(),fileName:job.name,signers:sg,fields:job.fields,pdf:job.pdf},IO_ORIGIN);
+      if(e.data.type==='itm-got'){ end(); toast('인투오피스로 넘겼습니다 — 그 탭에서 확인하고 「서명 요청 보내기」를 누르세요'); if(OF===job)officeClose(); }
+      if(e.data.type==='itm-bad'){ end(); fail('인투오피스가 받지 못했습니다 : '+String(e.data.why||'')); }
     }
+    function fail(m){ if(OF===job){$('of_state').textContent='⚠️ '+m; $('of_go').disabled=false;} }
+    var tm=setTimeout(function(){ end(); fail('인투오피스가 답하지 않습니다. 다시 누르거나, 계약서 PDF를 받아 직접 올려 주세요.'); },45000);
+    function end(){ clearTimeout(tm); window.removeEventListener('message',on); job.stop=null; }
+    job.stop=end; window.addEventListener('message',on);
   };
 
   var PAPER_TITLE_PREV=null;
@@ -8031,6 +8303,7 @@
     PAPER_MODE=m;
     $('paper_t').textContent=m==='contract'?'계약서 미리보기':'견적서 미리보기';
     document.querySelectorAll('#paperModal .q-only').forEach(function(b){b.classList.toggle('hide',m==='contract');});
+    document.querySelectorAll('#paperModal .c-only').forEach(function(b){b.classList.toggle('hide',m!=='contract');});
   }
   window.savePaperPdf=function(btn){ return savePdf(btn,PAPER_MODE); };
   window.previewContract=function(){
