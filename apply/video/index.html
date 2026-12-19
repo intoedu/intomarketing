@@ -333,6 +333,8 @@
   <div class="ic">✅</div>
   <h2>신청이 접수되었습니다</h2>
   <p>담당자 배정 후 <b>1~2영업일 안에</b> 연락합니다.</p>
+  <!-- 2026-12-18 — 적은 내용을 고객용 PDF 신청서 그대로 채워 내려받습니다(sheet.js). 접수되면 저절로 한 번 받고, 이 단추로 다시 받습니다. -->
+  <p style="margin:16px 0"><button class="btn" id="sheetBtn" type="button" onclick="IMVideoSheet.download(this)">📄 신청서 PDF 받기</button></p>
   <div class="box">
     <b>자료를 보내실 곳</b><br>
     촬영 소스·로고·대본은 <a href="mailto:info@intomarketing.co.kr">info@intomarketing.co.kr</a> 로 보내 주십시오.<br>
@@ -356,6 +358,7 @@
 <script src="../content-sub.js"></script>
 <script src="../form.js"></script>
 <script src="/authbar.js"></script>
+<script src="sheet.js"></script>
 <script>
 /* 2026-12-18 — 수량(정기 주 ○회 / 단기 ○건)을 한 칸으로 모아 저장 · 「기타」를 고르면 적는 칸을 보입니다 */
 (function(){
