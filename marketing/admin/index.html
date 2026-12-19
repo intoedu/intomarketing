@@ -1805,9 +1805,24 @@
     <div class="fld"><label for="pj_memo">메모 (브랜드 · 사이트 등)</label><textarea class="inp" id="pj_memo"></textarea></div>
   </div>
   <div class="sheet-f">
-    <button class="btn btn-ghost hide" type="button" id="pj_del" onclick="pjDelete()" style="color:var(--bad)">프로젝트 삭제</button>
+    <button class="btn btn-ghost hide" type="button" id="pj_del" onclick="pjRmOpen(document.getElementById('pj_id').value)" style="color:var(--bad)">🗑 프로젝트 제거</button>
     <button class="btn btn-ghost" type="button" style="margin-left:auto" onclick="closeModal('pjModal')">닫기</button>
     <button class="btn btn-primary" type="button" onclick="pjSave()">저장</button>
+  </div>
+</div></div>
+
+<!-- 외부 : 프로젝트 제거 (2026-12-19 이은총 님) — 무엇이 지워지는지 보여 주고 이름을 적어야 지움 -->
+<div class="modal" id="pjRmModal"><div class="sheet" style="max-width:480px">
+  <div class="sheet-h"><div><h3>프로젝트 제거</h3><div class="meta" id="pr_meta"></div></div>
+    <button class="x" type="button" onclick="closeModal('pjRmModal')">✕</button></div>
+  <div class="sheet-b">
+    <input type="hidden" id="pr_id">
+    <div id="pr_body" style="line-height:1.7"></div>
+    <div class="fld" id="pr_ask" style="margin-top:14px"><label for="pr_name">확인을 위해 <b id="pr_word"></b> 를 똑같이 적어 주십시오</label><input class="inp" id="pr_name" autocomplete="off" oninput="pjRmChk()"></div>
+  </div>
+  <div class="sheet-f">
+    <button class="btn btn-ghost" type="button" style="margin-left:auto" onclick="closeModal('pjRmModal')">닫기</button>
+    <button class="btn btn-primary" type="button" id="pr_go" onclick="pjRmGo()" style="background:var(--bad);border-color:var(--bad)" disabled>제거</button>
   </div>
 </div></div>
 
@@ -2423,6 +2438,7 @@
     }).join('')+(EXT.err?'<p class="side-note">불러오기 실패 : '+esc(EXT.err)+'</p>':'')
       +(hid.length?'<button class="navb add" type="button" onclick="pjHidToggle()">'+(XSHOWHID?'▴ 빈 프로젝트 접기':'▾ 숨긴 빈 프로젝트 '+hid.length+'곳 보기')+'</button>':'')
       +'<button class="navb add" type="button" onclick="pjOpen()">＋ 프로젝트 추가</button>'
+      +(ME&&ME.role==='owner'&&onOk&&AXIS==='co'&&PJ&&pjOf(PJ)?'<button class="navb add" type="button" style="color:var(--bad)" onclick="pjRmOpen(\''+PJ+'\')">🗑 「'+esc(pjOf(PJ).short_name||pjOf(PJ).name)+'」 프로젝트 제거</button>':'')
       +'<button class="navb co'+(XQALL&&onOk?' on':'')+'" type="button" onclick="xqAll()">'+ico('quote')+'<span class="nm">외주 견적서</span><span class="cnt">'+EXT.quotes.length+'</span></button>'
       +'<button class="navb add" type="button" onclick="openFee(\'ext\')">'+ico('coins')+'외부 관리비 대장</button>';
     $('navOutWork').innerHTML=XTEAMS.filter(function(t){return t[0]!=='manage';}).map(function(t){
@@ -2487,7 +2503,8 @@
     $('extSub').innerHTML=(p.status?'<span class="pj-st'+(p.status==='종료'?' end':'')+'">'+esc(p.status)+'</span>':'')
       +(p.client_person?'<span class="mi">의뢰고객 <b>'+esc(p.client_person)+'</b></span>':'<span class="mi">의뢰고객 미입력</span>')
       +(p.partner?'<span class="mi">함께 <b>'+esc(p.partner)+'</b></span>':'');
-    $('extAct').innerHTML='<button class="btn btn-ghost" type="button" onclick="pjOpen(\''+p.id+'\')">✏️ 프로젝트 정보</button>';
+    $('extAct').innerHTML='<button class="btn btn-ghost" type="button" onclick="pjOpen(\''+p.id+'\')">✏️ 프로젝트 정보</button>'
+      +(ME.role==='owner'?' <button class="btn btn-ghost" type="button" style="color:var(--bad)" onclick="pjRmOpen(\''+p.id+'\')">🗑 프로젝트 제거</button>':'');
     var XOPEN={org:1,job:1,quote:1,time:1,todo:1,done:1,num:1};   /* 열린 탭 — 단계마다 하나씩 엽니다 */
     if(!XOPEN[XTAB])XTAB='org';
     var tname={}; XTABS.forEach(function(t){tname[t[0]]=t[1];});
@@ -5044,12 +5061,60 @@
     if(SCOPE!=='out'||AXIS!=='co'){SCOPE='out';AXIS='co';}
     showScope(); toast(id?'저장했습니다':'프로젝트를 만들었습니다');
   };
-  window.pjDelete=async function(){
-    var id=$('pj_id').value, p=pjOf(id); if(!p)return;
-    if(!confirm('「'+p.name+'」 프로젝트를 지울까요?\n조직도 · 의뢰 연결도 같이 지워집니다. 연결된 내부 의뢰 자체는 그대로 남습니다.'))return;
-    var r=await sb.from('ext_projects').delete().eq('id',id).select();
-    if(r.error||!(r.data||[]).length){toast('삭제 실패: '+dbMsg(r.error,'최고관리자만 지울 수 있습니다'));return;}
-    closeModal('pjModal'); PJ=null; await xReload(); renderList(); toast('지웠습니다');
+  /* 프로젝트 제거 (2026-12-19 이은총 님) — 최고관리자만(DB 정책 ext_projects_del 과 같음).
+     🔴 입금 기록 · 외주 견적서가 있으면 막음 — DB 도 막지만(RESTRICT) 이유를 먼저 보여 줌. 작업 · 조직도 · 회차 · 보고 · 파일은 같이 지워짐(CASCADE).
+     연결된 내부 의뢰는 연결만 끊기고 남음. 여는 순간과 누르는 순간 두 번 새로 불러와 셈. */
+  function pjRmInfo(p){
+    var js=EXT.jobs.filter(function(j){return j.project_id===p.id;}), has={}; js.forEach(function(j){has[j.id]=1;});
+    var of=function(a){return a.filter(function(x){return has[x.job_id];});};
+    return {jobs:js,members:EXT.members.filter(function(m){return m.project_id===p.id;}).length,links:EXT.links.filter(function(l){return l.project_id===p.id;}).length,
+      eps:of(EXT.eps).length,subs:of(EXT.subs).length,reps:of(EXT.reps).length,files:of(EXT.files).filter(function(f){return !f.deleted_at;}),
+      pays:of(EXT.pays).length,quotes:EXT.quotes.filter(function(q){return q.project_id===p.id;}).length};
+  }
+  async function pjRmFresh(id){
+    await loadExt();
+    if(EXT.err||EXT.quotesErr){toast('자료를 다 불러오지 못해 제거할 수 없습니다: '+(EXT.err||EXT.quotesErr));return null;}
+    var p=pjOf(id); if(!p){toast('이미 없는 프로젝트입니다');closeModal('pjRmModal');await xReload();renderList();return null;}
+    return p;
+  }
+  function pjRmDraw(p){
+    var n=pjRmInfo(p), stop=n.pays||n.quotes, li=function(k,v){return v?'<li>'+k+' <b>'+v+'</b></li>':'';};
+    $('pr_meta').textContent=pjLabel(p); $('pr_word').textContent='「'+(p.short_name||p.name)+'」';
+    $('pr_body').innerHTML=stop
+      ?'<b style="color:var(--bad)">이 프로젝트는 제거할 수 없습니다.</b><ul style="margin:8px 0;padding-left:20px">'+li('입금 기록',n.pays&&n.pays+'건')+li('외주 견적서',n.quotes&&n.quotes+'건')+'</ul>'
+        +(n.pays?'입금 기록은 매출 계산에 쓰이므로 남겨 두어야 합니다. 끝난 프로젝트라면 「✏️ 프로젝트 정보」에서 상태를 「종료」로 바꿔 주십시오.':'외주 견적서를 먼저 지우면 제거할 수 있습니다.')
+      :'<b>아래 내용이 함께 지워지며 되살릴 수 없습니다.</b><ul style="margin:8px 0;padding-left:20px"><li>프로젝트 정보 · 메모</li>'
+        +li('작업',n.jobs.length&&n.jobs.length+'개')+(n.jobs.length?'<li class="muted" style="list-style:none;font-size:.86rem">'+n.jobs.map(function(j){return esc(j.title);}).join(' · ')+'</li>':'')
+        +li('조직도 사람',n.members&&n.members+'명')+li('회차',n.eps&&n.eps+'개')+li('세부 항목',n.subs&&n.subs+'개')+li('보고',n.reps&&n.reps+'건')+li('올린 파일',n.files.length&&n.files.length+'개')+'</ul>'
+        +(n.links?'연결된 내부 의뢰 '+n.links+'건은 연결만 끊기고 그대로 남습니다.':'');
+    $('pr_ask').classList.toggle('hide',!!stop); $('pr_go').classList.toggle('hide',!!stop);
+    return stop?null:n;
+  }
+  window.pjRmChk=function(){
+    var p=pjOf($('pr_id').value), v=$('pr_name').value.replace(/[「」]/g,'').trim();
+    $('pr_go').disabled=!(p&&v&&(v===String(p.short_name||'').trim()||v===p.name.trim()));
+  };
+  window.pjRmOpen=async function(id){
+    if(ME.role!=='owner'){toast('최고관리자만 제거할 수 있습니다');return;}
+    var p=await pjRmFresh(id); if(!p)return;
+    closeModal('pjModal'); $('pr_id').value=p.id; $('pr_name').value=''; pjRmDraw(p); pjRmChk();
+    $('pjRmModal').classList.add('open');
+  };
+  window.pjRmGo=async function(){
+    var id=$('pr_id').value, btn=$('pr_go'); if(btn.disabled)return; btn.disabled=true;
+    try{
+      var old=$('pr_body').innerHTML, p=await pjRmFresh(id); if(!p)return;
+      var n=pjRmDraw(p); if(!n)return;
+      if($('pr_body').innerHTML!==old){$('pr_name').value='';toast('그사이 내용이 바뀌었습니다. 다시 확인해 주십시오');return;}
+      var r=await sb.from('ext_projects').delete().eq('id',id).select();
+      if(r.error||!(r.data||[]).length){toast('제거 실패: '+dbMsg(r.error,'최고관리자만 제거할 수 있습니다'));return;}
+      /* 기록을 먼저 지우고 파일을 지움 — 거꾸로 하면 제거가 막혔을 때 파일만 사라짐 */
+      var paths=n.files.map(function(f){return f.path;}), left=[];
+      for(var i=0;i<paths.length;i+=100){var part=paths.slice(i,i+100),d=await sb.storage.from('ext-files').remove(part);
+        var gone=(d.data||[]).map(function(x){return x.name;}); left=left.concat(d.error?part:await stillThere(part.filter(function(x){return gone.indexOf(x)<0;})));}
+      closeModal('pjRmModal'); if(PJ===id)PJ=null; await xReload(); renderList();
+      toast('「'+p.name+'」 프로젝트를 제거했습니다'+(left.length?' — 파일 '+left.length+'개는 저장 칸에 남았습니다':''));
+    }finally{pjRmChk();}
   };
   window.pjLink=async function(){
     var rid=$('pjReqSel').value; if(!rid||!PJ){toast('연결할 의뢰를 골라 주세요');return;}
