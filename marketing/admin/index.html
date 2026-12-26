@@ -3297,7 +3297,11 @@
     else renderExt();
     if($('jbModal').classList.contains('open'))jbEpRender();}   /* 작업 창 회차 칸도 새로 (11/16) */
   function jobSubs(jid){return EXT.subs.filter(function(x){return x.job_id===jid;}).sort(function(a,b){return ((a.no==null?999:a.no)-(b.no==null?999:b.no))||a.sort-b.sort;});}
-  function jobEps(jid){return EXT.eps.filter(function(x){return x.job_id===jid;}).sort(function(a,b){return a.sort-b.sort;});}
+  /* 회차 순서 = 날짜(YYMMDD) 순 (2026-12-26 이은총 님 「누락된 것 추가했는데 날짜별로」) — 화면 순서만 · 저장된 sort 는 그대로.
+     번호(1. 2. …)는 이 순서로 다시 매겨집니다. 날짜가 같으면 넣은 순서 · 날짜가 없거나 틀린 꼴이면 맨 뒤. */
+  function epDay(e){return /^\d{6}$/.test(e.ymd||'')?e.ymd:'999999';}
+  function jobEps(jid){return EXT.eps.filter(function(x){return x.job_id===jid;}).sort(function(a,b){
+    var x=epDay(a), y=epDay(b); return x<y?-1:x>y?1:((a.sort||0)-(b.sort||0))||String(a.created_at||'').localeCompare(String(b.created_at||''));});}
   function yymmdd(){return kstToday().slice(2).replace(/-/g,'');}
   /* 작업 카드 한 장 — 할 일 탭 · 내 할 일 공용. o.mineOnly = 내 할 일, o.showPj = 프로젝트 이름 표시
      🔴 11/13 이은총 님 「추가한 것들 삭제할 수 있게 · 작업 완료된 것들 표시되게」 — 내 할 일에서도 끝난 세부 · 회차를 흐리게 보여 주고,
