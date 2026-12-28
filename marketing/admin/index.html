@@ -1137,7 +1137,7 @@
     <!-- 경영 현황 · 관리비 대장 모아보기 (2026-11-02 이은총 님 · 외주 7단계) — 경영 현황은 최고관리자 · 관리자 · 외주 총괄만 -->
     <div class="side-sep"></div>
     <button class="navb hide" id="navBoss" type="button" onclick="openBoss()"><svg class="ni" aria-hidden="true"><use href="#i-chart"/></svg>경영 현황</button>
-    <button class="navb" id="navFee" type="button" onclick="openFee('all')"><svg class="ni" aria-hidden="true"><use href="#i-coins"/></svg>관리비 대장 모아보기</button>
+    <button class="navb" id="navFee" type="button" onclick="openFee('all')"><svg class="ni" aria-hidden="true"><use href="#i-coins"/></svg>관리비 대장</button>
     <div class="side-sep"></div>
     <button class="navb hide" data-nav="staff" id="navStaff" type="button"><svg class="ni" aria-hidden="true"><use href="#i-users"/></svg>관리자 목록 <span class="cnt" id="c-staff">0</span></button>
     <button class="navb hide" data-nav="site" id="navSite" type="button"><svg class="ni" aria-hidden="true"><use href="#i-page"/></svg>홈페이지 정보 · 푸터</button>
@@ -1206,7 +1206,7 @@
         <div class="lg-act">
           <button class="btn btn-primary" type="button" onclick="lgNew()">＋ 추가</button>
           <button class="btn btn-ghost" type="button" onclick="lgImport()">견적서에서 불러오기 <span class="lg-badge hide" id="lgImpN"></span></button>
-          <button class="btn btn-ghost" type="button" onclick="openFee('all')">💰 내부 · 외부 모아보기</button>
+          <button class="btn btn-ghost" type="button" onclick="openFee('all')">💰 관리비 대장 (내부 · 외부)</button>
           <span class="lg-nav"><button class="btn btn-ghost" type="button" title="이전 달들" onclick="lgShift(-1)">‹</button>
             <span id="lgRange"></span><button class="btn btn-ghost" type="button" title="다음 달들" onclick="lgShift(1)">›</button></span>
         </div>
@@ -1422,7 +1422,7 @@
       <div id="bossBody"></div>
     </section>
     <section id="viewFee" class="hide">
-      <div class="head"><div><h1>관리비 대장 모아보기</h1><p>내부(홈페이지 · SNS 관리비 대장)와 외부(외주 월정액)를 한 표에서 봅니다. 칸을 누르면 그 대장에 바로 저장됩니다.</p></div></div>
+      <div class="head"><div><h1>관리비 대장</h1><p>내부(홈페이지 · SNS 관리비 대장)와 외부(외주 월정액)를 한 표에서 봅니다. 위 「전체 · 홈페이지 · SNS · 외부」로 걸러 봅니다. 칸을 누르면 그 대장에 바로 저장됩니다.</p></div></div>
       <div id="feeAllBody"></div>
     </section>
     <section id="viewMy" class="hide">
@@ -2553,9 +2553,9 @@
     }).join('')+(EXT.err?'<p class="side-note">불러오기 실패 : '+esc(EXT.err)+'</p>':'')
       +(hid.length?'<button class="navb add" type="button" onclick="pjHidToggle()">'+(XSHOWHID?'▴ 빈 프로젝트 접기':'▾ 숨긴 빈 프로젝트 '+hid.length+'곳 보기')+'</button>':'')
       +'<button class="navb add" type="button" onclick="pjOpen()">＋ 프로젝트 추가</button>'
-      +(ME&&ME.role==='owner'&&onOk&&AXIS==='co'&&PJ&&pjOf(PJ)?'<button class="navb add" type="button" style="color:var(--bad)" onclick="pjRmOpen(\''+PJ+'\')">🗑 「'+esc(pjOf(PJ).short_name||pjOf(PJ).name)+'」 프로젝트 제거</button>':'')
+      /* 「🗑 프로젝트 제거」는 프로젝트 정보 창(pj_del) 한 곳에만 둡니다 (12/28 P1 · 연락판 나-1228-3) — 왼쪽 메뉴 · 프로젝트 머리의 같은 단추는 뺌. 권한 · 확인 절차(pjRmOpen · pjRmGo)는 그대로 */
       +'<button class="navb co'+(XQALL&&onOk?' on':'')+'" type="button" onclick="xqAll()">'+ico('quote')+'<span class="nm">외주 견적서</span><span class="cnt">'+EXT.quotes.length+'</span></button>'
-      +'<button class="navb add" type="button" onclick="openFee(\'ext\')">'+ico('coins')+'외부 관리비 대장</button>';
+      ;   /* 「외부 관리비 대장」 단추는 뺌 (12/28 P1 · 연락판 나-1228-3) — 같은 화면(openFee)이 왼쪽 아래 「관리비 대장」에 있고 그 안 「외부」 칸으로 걸러 봅니다 */
     $('navOutWork').innerHTML=XTEAMS.filter(function(t){return t[0]!=='manage';}).map(function(t){
       var n={}; EXT.members.forEach(function(x){if(x.team===t[0])n[x.project_id]=1;});
       return '<button class="navb co'+(XTEAM===t[0]&&onOk?' on':'')+'" type="button" data-xt="'+t[0]+'">'
@@ -2618,8 +2618,7 @@
     $('extSub').innerHTML=(p.status?'<span class="pj-st'+(p.status==='종료'?' end':'')+'">'+esc(p.status)+'</span>':'')
       +(p.client_person?'<span class="mi">의뢰고객 <b>'+esc(p.client_person)+'</b></span>':'<span class="mi">의뢰고객 미입력</span>')
       +(p.partner?'<span class="mi">함께 <b>'+esc(p.partner)+'</b></span>':'');
-    $('extAct').innerHTML='<button class="btn btn-ghost" type="button" onclick="pjOpen(\''+p.id+'\')">✏️ 프로젝트 정보</button>'
-      +(ME.role==='owner'?' <button class="btn btn-ghost" type="button" style="color:var(--bad)" onclick="pjRmOpen(\''+p.id+'\')">🗑 프로젝트 제거</button>':'');
+    $('extAct').innerHTML='<button class="btn btn-ghost" type="button" title="'+(ME.role==='owner'?'이름 · 상태 고치기 · 프로젝트 제거':'이름 · 상태 고치기')+'" onclick="pjOpen(\''+p.id+'\')">✏️ 프로젝트 정보</button>';   /* 제거 단추는 이 창 안 (12/28 P1 · 연락판 나-1228-3) */
     var XOPEN={org:1,job:1,quote:1,time:1,todo:1,done:1,num:1};   /* 열린 탭 — 단계마다 하나씩 엽니다 */
     if(!XOPEN[XTAB])XTAB='org';
     var tname={}; XTABS.forEach(function(t){tname[t[0]]=t[1];});
@@ -2735,7 +2734,8 @@
     var live=js.filter(function(j){return j.status!=='완료'&&j.status!=='중단';}).length;
     return '<div class="sec-h"><h3>🧩 작업 구조</h3><span class="muted">무슨 일을 누가 맡아 언제까지 하는지 · 작업 '+js.length+'개 · 진행 중 '+live+'개</span></div>'
       +'<p class="muted" style="font-size:.82rem;margin:-6px 0 14px">작업을 누르면 금액 · 상태 · 담당자 · 포함 항목을 고칩니다. 기한은 작업 창 안에서 넣고, 「타임라인」 탭에서 모아 봅니다.</p>'
-      +xqHTML(pid)
+      +(function(n){return '<p class="muted" style="font-size:.82rem;margin:-6px 0 14px">📋 이 프로젝트의 외주 견적서 <b>'+n+'장</b> — 목록 · 새로 만들기는 '
+        +'<button type="button" style="background:none;border:0;padding:0;font:inherit;cursor:pointer;color:var(--accent-ink);font-weight:700;text-decoration:underline" onclick="xTab(\'quote\')">「견적서」 탭 →</button> · 작업 줄의 📋 단추로 그 작업이 든 견적서를 엽니다.</p>';   /* 단추라서 Tab · Enter · 스페이스로도 열림 */})(xqOf(pid).length)   /* 같은 목록이 「견적서」 탭에 있어 여기서는 뺌 (12/28 P1 · 연락판 나-1228-3) */
       +['web','sns','design','video','blog'].filter(function(t){return t!=='blog'||pjJobs(pid,'blog').length||pjMembers(pid,'blog').length;})
         .map(function(t){return jobTeamHTML(pid,t);}).join('');
   }
@@ -2964,8 +2964,7 @@
       +'<b class="muted" style="font-weight:600;font-size:.84rem">'+(x.quote_issued_at?'발행 '+fdate(x.quote_issued_at)+' · ':'')+(xqAmt(q)||'금액 없음')+'</b>'
       +'<span class="acts"><button class="btn btn-ghost" type="button" onclick="xqdEdit()">✏️ 편집</button>'
       +'<button class="btn btn-primary" type="button" onclick="xqdPdf(this)">💾 PDF 받기</button>'
-      +'<button class="btn btn-ghost" type="button" onclick="xqdView()">📄 미리보기</button>'
-      +'<button class="btn btn-ghost" type="button" onclick="xqdView()">✉️ 메일 보내기</button></span></div>'
+      +'<button class="btn btn-ghost" type="button" title="미리보기 창에서 PDF · Gmail · 메일 앱으로 보냅니다" onclick="xqdView()">📄 미리보기 · ✉️ 메일</button></span></div>'   /* 같은 창(xqdView)이라 하나로 (12/28 P1 · 연락판 나-1228-3) */
       +fdDetailHTML(t,false)   /* 첫 달 관리비 할인 (11/28) */
       +'<div style="margin-top:10px">'+stRow('📤','보냄',x.sent_at,'sent','보냈다고 기록')+stRow('✍️','서명',x.signed_at,'sign','서명 받았다고 기록')+'</div>'
       +xqdCBox(x)
@@ -4079,7 +4078,8 @@
     h+=settleHTML(pid,all);
     h+='<div class="card ext-card"><h3>☑️ 미입금 전체 '+owe.length+'건 <span class="muted" style="font-weight:600;font-size:.8rem">— 아직 안 끝난 단건 포함 · 기간 상관없이</span></h3>'
       +(owe.length?owe.map(function(l){return payLineHTML(l.j,l,{title:1,payer:1});}).join(''):'<div class="muted" style="font-size:.85rem">받을 돈이 모두 들어왔습니다.</div>')+'</div>';
-    h+='<div class="card ext-card"><h3>작업별 입금</h3>';
+    /* 「작업별 입금」은 기본 접힘 (12/28 P1 · 연락판 나-1228-3) — 위 정산 · 미입금 전체와 같은 줄을 작업마다 다시 보여 주는 칸. 단추 · 기능은 그대로, 펼침은 입금 표시 뒤에도 유지(NUMJ_OPEN) */
+    h+='<details class="card ext-card hlp-d"'+(window.NUMJ_OPEN?' open':'')+' ontoggle="window.NUMJ_OPEN=this.open"><summary><h3 style="margin:0">작업별 입금 <span class="muted" style="font-weight:600;font-size:.8rem">— 작업 '+js.length+'개 · 줄 '+all.length+'개 · 작업마다 모든 회차 · 달</span></h3><span class="hlp-tg"></span></summary>';
     ['web','sns','design','video','blog'].forEach(function(t){
       pjJobs(pid,t).forEach(function(j){
         var L=payLines(j);
@@ -4088,7 +4088,7 @@
           +(L.length?L.map(function(l){return payLineHTML(j,l);}).join(''):'<div class="muted" style="font-size:.8rem">아직 회차가 없습니다.</div>')+'</div>';
       });
     });
-    h+='</div>';
+    h+='</details>';
     return h;
   }
 
@@ -4428,7 +4428,7 @@
     var h='<div class="num-cards" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">'
       +card('🏠 내부 의뢰 · 잔액',wonS(si.due),si.n+'건 · 미입금 '+si.none+' · 청구 '+wonS(si.total)+' · 기입금 '+wonS(si.paid)+(si.noAmt?'<br><b style="color:#B45309">금액 칸 빈 '+si.noAmt+'건(합계에서 빠짐)</b>':''))
       +card('🤝 외부 작업 · 잔액',wonS(sx.due),sx.n+'줄 · 미입금 '+sx.none+' · 부분 입금 '+sx.part+' · 청구 '+wonS(sx.total)+' · 기입금 '+wonS(sx.paid))+'</div>'
-      +'<p class="muted" style="font-size:.78rem;margin:-4px 0 12px;line-height:1.6">내부 · 외부 금액은 따로 셉니다(합치지 않음). 홈페이지 관리비 대장은 여기 넣지 않습니다(「💰 관리비 대장 모아보기」에서 따로). '
+      +'<p class="muted" style="font-size:.78rem;margin:-4px 0 12px;line-height:1.6">내부 · 외부 금액은 따로 셉니다(합치지 않음). 홈페이지 관리비 대장은 여기 넣지 않습니다(왼쪽 「💰 관리비 대장」에서 따로). '
       +'블로그 센터 미입금 주문 '+FIN.blog.length+'건'+(FIN.blog.length?' · '+wonS(bs):'')+' — 입금 처리는 블로그 센터에서 합니다.</p>';
     if(FIN.tableOk===false)h+='<div class="card" style="border-color:#FCA5A5;background:#FEF2F2;font-size:.84rem">⚠ 처리 기록 표(fin_bank_txns)를 읽지 못했습니다 — 목록 · 미리 보기는 되지만 «처리»는 막아 둡니다(같은 입금을 두 번 반영하지 않으려고).</div>';
     h+='<div class="card ext-card"><h3>입금 대기 목록 <span class="muted" style="font-weight:600;font-size:.8rem">— 통장에서 직접 확인한 줄만 체크 → 입금일 · 입금액 확인 → 미리 보기 → 최종 확인</span></h3>'
@@ -6840,8 +6840,7 @@
         +'<span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">'
         +'<button class="btn btn-ghost" style="padding:7px 13px" type="button" onclick="openQuote()">✏️ 편집</button>'
         +'<button class="btn btn-primary" style="padding:7px 13px" type="button" onclick="savePdf(this)">💾 PDF 받기</button>'
-        +'<button class="btn btn-ghost" style="padding:7px 13px" type="button" onclick="previewQuote()">📄 미리보기</button>'
-        +'<button class="btn btn-ghost" style="padding:7px 13px" type="button" onclick="previewQuote()">✉️ 메일 보내기</button>'
+        +'<button class="btn btn-ghost" style="padding:7px 13px" type="button" title="미리보기 창에서 PDF · Gmail · 메일 앱으로 보냅니다" onclick="previewQuote()">📄 미리보기 · ✉️ 메일</button>'   /* 두 단추가 같은 창(previewQuote)이라 하나로 (12/28 P1 · 연락판 나-1228-3) */
         +'<button class="btn btn-ghost" style="padding:7px 13px" type="button" onclick="payLink(this)">🔗 '
           +(r.quote_key?'결제 링크 복사':'결제 링크 만들기')+'</button></span>'
         +(function(t){return fdDetailHTML(t,webPay(r,t));})(quoteTotals(r.quote))   /* 첫 달 관리비 할인 (11/28) */
