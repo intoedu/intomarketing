@@ -86,6 +86,13 @@
   .navgrp{display:flex;flex-direction:column;gap:6px}
   .navgrp .navb.co{font-size:.86rem;padding:8px 12px;font-weight:700}
   .navgrp .navb.co span.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* 관리 메뉴 묶음 (12/28 P2 · 연락판 나-1228-4) — 기존 .navb 모양 그대로 + 펼침 표시 ▾ · 하위는 왼쪽 선으로 들여 씀 */
+  .navb.adm-h .cnt{margin-left:auto}
+  .navb.adm-h .adm-car{margin-left:auto;font-size:.7rem;opacity:.85;transition:transform .15s}
+  .navb.adm-h .cnt:not(.hide)+.adm-car{margin-left:6px}
+  .navb.adm-h[aria-expanded="true"] .adm-car{transform:rotate(180deg)}
+  .navb.adm-h.has-on{color:var(--accent);font-weight:700}
+  .adm-sub{margin:2px 0 0 12px;padding-left:8px;border-left:2px solid var(--line)}
   .side-note{font-size:.8rem;color:var(--muted);line-height:1.55;padding:6px 10px}
   .navb.add{font-size:.82rem;color:var(--accent);padding:7px 12px}
   /* 외부 — 조직도 (팀 색 = 카톡방 썸네일 색 · 외주작업관리 설명서 3-1) */
@@ -936,6 +943,7 @@
     .navb{width:auto}
     .side-sep{display:none}
     .navgrp{flex-direction:row;flex-wrap:wrap}
+    .adm-sub{margin:0;padding-left:6px}
     .seg{width:100%}
     .mn-sub{width:auto;padding:10px 8px}
     .side-foot{margin:0 0 0 auto;border:0;padding:0;display:flex;gap:6px;align-items:center}
@@ -1136,13 +1144,18 @@
     <button class="navb hide" id="navBlog" type="button" onclick="window.open(BLOG_URL,'_blank')"><svg class="ni" aria-hidden="true"><use href="#i-doc"/></svg>블로그 센터 ↗</button>
     <!-- 경영 현황 · 관리비 대장 모아보기 (2026-11-02 이은총 님 · 외주 7단계) — 경영 현황은 최고관리자 · 관리자 · 외주 총괄만 -->
     <div class="side-sep"></div>
+    <!-- 관리 메뉴 (12/28 P2 · 연락판 나-1228-4) — 아래 여섯 메뉴를 한 묶음으로. 기본 접힘 · 누르면 펼침 · 하위 화면을 보는 중이면 펼침.
+         🔴 위치와 접기만 바꿈 — 하위 단추의 보이기(hide)는 기존 권한 코드(can · canBoss · manage_staff)가 그대로 정하고 admSync 는 읽기만 합니다.
+         보이는 하위 메뉴가 하나도 없으면 묶음 단추도 숨김. 빨간 알림(승인 대기 · 실장 신청)은 접혀 있을 때 묶음 단추에 모아 보입니다. -->
+    <button class="navb adm-h hide" id="navAdm" type="button" aria-expanded="false" aria-controls="navAdmSub" onclick="admToggle()"><svg class="ni" aria-hidden="true"><use href="#i-docset"/></svg>관리 메뉴<span class="cnt alert hide" id="c-adm"></span><span class="adm-car" aria-hidden="true">▼</span></button>
+    <div class="navgrp adm-sub hide" id="navAdmSub" role="group" aria-label="관리 메뉴">
     <button class="navb hide" id="navBoss" type="button" onclick="openBoss()"><svg class="ni" aria-hidden="true"><use href="#i-chart"/></svg>경영 현황</button>
     <button class="navb" id="navFee" type="button" onclick="openFee('all')"><svg class="ni" aria-hidden="true"><use href="#i-coins"/></svg>관리비 대장</button>
-    <div class="side-sep"></div>
     <button class="navb hide" data-nav="staff" id="navStaff" type="button"><svg class="ni" aria-hidden="true"><use href="#i-users"/></svg>관리자 목록 <span class="cnt" id="c-staff">0</span></button>
     <button class="navb hide" data-nav="site" id="navSite" type="button"><svg class="ni" aria-hidden="true"><use href="#i-page"/></svg>홈페이지 정보 · 푸터</button>
     <button class="navb hide" data-nav="partner" id="navPartner" type="button"><svg class="ni" aria-hidden="true"><use href="#i-card"/></svg>영업실장 <span class="cnt" id="c-partner">0</span></button>
     <button class="navb hide" data-nav="set" id="navSet" type="button"><svg class="ni" aria-hidden="true"><use href="#i-docset"/></svg>견적서 설정</button>
+    </div>
     <button class="navb" data-nav="links" type="button"><svg class="ni" aria-hidden="true"><use href="#i-link"/></svg>주소 모음</button>
     <button class="navb hide" data-nav="pf" id="navPf" type="button"><svg class="ni" aria-hidden="true"><use href="#i-box"/></svg>결과물.Zip</button>
     <!-- 업무 매뉴얼 (2026-10-19 매뉴얼 창 요청 · 이은총 님) — 직원 전원. 누르면 바로 새 탭.
@@ -2381,6 +2394,31 @@
     });
     sel.innerHTML=h;
   }
+
+  /* ---------- 관리 메뉴 묶음 (12/28 P2 · 연락판 나-1228-4) ----------
+     권한 함수 · 보이기 코드는 건드리지 않고, 하위 단추에 붙은 hide · on · 빨간 숫자(.cnt.alert)를 읽어서 묶음 단추만 맞춤.
+     펼침 = 사용자가 누른 상태(ADM_OPEN). 하위 화면이 새로 열리면 펼침으로 바꿈(보는 동안 접어 두고 싶으면 다시 누르면 됨).
+     🔴 «새로 열림» = 칠해진 하위 메뉴가 «바뀜»(ADM_ONID). 접어 둔 채 다른 하위 화면으로 옮겨도 펼침 — 같은 화면을 다시 그리는 것(새로고침)은 그대로 둠 (P2 배포 전 재검증) */
+  var ADM_IDS=['navBoss','navFee','navStaff','navSite','navPartner','navSet'], ADM_OPEN=false, ADM_ONID='';
+  function admSync(){
+    var h=$('navAdm'), sub=$('navAdmSub'); if(!h||!sub)return;
+    var shown=ADM_IDS.map(function(id){return $(id);}).filter(function(b){return b&&!b.classList.contains('hide');});
+    var onB=shown.filter(function(b){return b.classList.contains('on');})[0], onKid=!!onB, onId=onB?onB.id:'';
+    if(onId&&onId!==ADM_ONID)ADM_OPEN=true; ADM_ONID=onId;
+    var open=ADM_OPEN&&shown.length>0;
+    h.classList.toggle('hide',!shown.length); sub.classList.toggle('hide',!open);
+    if(h.getAttribute('aria-expanded')!==String(open))h.setAttribute('aria-expanded',String(open));
+    h.classList.toggle('has-on',onKid&&!open);
+    var al=[]; shown.forEach(function(b){var c=b.querySelector('.cnt.alert'); if(c&&c.textContent.trim())al.push({n:+((c.textContent.match(/\d+/)||['0'])[0]),t:b.textContent.replace(/\s+/g,' ').trim()});});
+    var n=al.reduce(function(a,x){return a+x.n;},0), c=$('c-adm'), show=!open&&al.length>0, txt=show?String(n):'';
+    if(c.textContent!==txt)c.textContent=txt; c.classList.toggle('hide',!show);
+    var tip=show?('알림 — '+al.map(function(x){return x.t;}).join(' · ')):'';
+    if((c.getAttribute('title')||'')!==tip){if(tip){c.setAttribute('title',tip);c.setAttribute('aria-label',tip);}else{c.removeAttribute('title');c.removeAttribute('aria-label');}}
+  }
+  window.admToggle=function(){var sub=$('navAdmSub'); ADM_OPEN=!!(sub&&sub.classList.contains('hide')); admSync();};
+  (function(){var mo=new MutationObserver(admSync);
+    ADM_IDS.forEach(function(id){var b=$(id); if(b)mo.observe(b,{attributes:true,attributeFilter:['class'],subtree:true,childList:true,characterData:true});});
+    admSync();})();
 
   /* ---------- 리스트 ---------- */
   document.querySelectorAll('.navb[data-nav]').forEach(function(b){
@@ -4917,7 +4955,7 @@
   function myCount(){$('navBoss').classList.toggle('hide',!canBoss());var L=myLists(),n=L.mgr.length+L.mine.length+L.inner.length;var c=$('c-my');if(c){c.textContent=n;c.classList.toggle('alert',L.mgr.length>0);}}
   window.openMy=function(){
     document.querySelectorAll('.navb[data-nav],#navCo .navb,#navOut .navb,#navOutWork .navb').forEach(function(x){x.classList.remove('on');});
-    $('navMy').classList.add('on');
+    $('navMy').classList.add('on'); offSpecial();   /* 경영 현황 · 관리비 대장 칠도 지움 — 전에는 두 메뉴가 같이 칠해져 있었음 (12/28 P2 · 연락판 나-1228-4) */
     ['viewList','viewStaff','viewSet','viewLinks','viewPf','viewSite','viewPartner','viewExt','viewBoss','viewFee'].forEach(function(v){$(v).classList.add('hide');});
     $('viewMy').classList.remove('hide'); renderMy();
   };
