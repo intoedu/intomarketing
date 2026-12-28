@@ -619,6 +619,13 @@
   .ntc .ntc-b{padding:0 16px 14px;font-size:.88rem;line-height:1.7}
   .ntc .ntc-b p{margin:0 0 8px}
   .ntc .ntc-b p:last-child{margin:0}
+  /* 접어 두는 도움말 (12/28 P0 · 연락판 나-1228-2) — 긴 안내는 기본 접힘 · 펼치기/접기 글자는 직원 공지와 같은 모양 · 색은 기존 변수만 */
+  .hlp-d>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .hlp-d>summary::-webkit-details-marker{display:none}
+  .hlp-d>summary .hlp-tg{margin-left:auto;font-size:.78rem;font-weight:700;color:var(--muted);white-space:nowrap}
+  .hlp-d>summary .hlp-tg:after{content:'펼치기 ▼'}
+  .hlp-d[open]>summary .hlp-tg:after{content:'접기 ▲'}
+  .hlp-d[open]>summary{margin-bottom:10px}
   .head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
   .head h1{font-size:1.5rem;font-weight:800}
   .head p{color:var(--muted);font-size:.88rem;margin-top:4px}
@@ -1041,7 +1048,7 @@
     <!-- 로그인/가입 -->
     <div id="gAuth">
       <h2>직원 로그인</h2>
-      <p class="sub">ESC 내부 직원용 페이지입니다. 처음이시면 계정을 만든 뒤 승인을 요청해 주세요.</p>
+      <p class="sub">인투마케팅 직원용 페이지입니다. 처음이시면 계정을 만든 뒤 승인을 요청해 주세요.</p>
       <div class="tabs">
         <button class="tab on" id="tabLogin" type="button" onclick="switchTab('login')">로그인</button>
         <button class="tab" id="tabJoin" type="button" onclick="switchTab('join')">계정 만들기</button>
@@ -1166,7 +1173,8 @@
     <!-- 직원 공지 (2026-11-24 이은총 님 · 연락판 나-1124-3) — 어드민에 로그인한 직원만 봅니다(#app 은 승인된 직원에게만 열림).
          모든 화면 맨 위 · 「접기」는 이 화면에서만(저장 안 함). 문구는 이은총 님 확정 문안 그대로 — 고치지 말 것.
          11/24 나-1124-7 : 이은총 님 고른 문안으로 «반영 안내»로 바꿈(프로젝트 화면 · 사이드바 · 할 일 탭 · 검색) · 날짜는 쓰지 않음. -->
-    <details class="ntc" id="staffNotice" open>
+    <!-- 12/28 P0 (나-1228-2 · 이은총 님 승인) : 기본 «접힘»으로 바꿈 · 공지 문구는 그대로 -->
+    <details class="ntc" id="staffNotice">
       <summary>📢 의뢰 관리 어드민 화면 정돈 안내<span class="ntc-tg"></span></summary>
       <div class="ntc-b">
         <p>어드민 「외부 → 프로젝트별 → 프로젝트 상세」 화면을 보기 편하게 정돈했습니다. 「외부 → 업무별」 화면도 같은 화면 구성 요소를 사용해 함께 바뀌었습니다.</p>
@@ -1282,48 +1290,67 @@
         <button class="pill" id="stTabOk" type="button" onclick="staffTab('ok')">승인된 직원</button>
       </div>
       <div class="qbox" style="margin-bottom:14px;display:block;line-height:1.75">
-        <b>블로그 센터에 들어오게 하려면</b> — 승인한 뒤 그 직원 줄에서 체크하세요.<br>
+        <!-- 12/28 P0 : 첫 줄(꼭 할 일)은 늘 보이고, 자세한 설명은 접어 둠 -->
+        <details class="hlp-d"><summary><span><b>블로그 센터에 들어오게 하려면</b> — 승인한 뒤 그 직원 줄에서 체크하세요.</span><span class="hlp-tg"></span></summary>
         · <b>「블로그 센터 운영 (전체)」</b> — 최고관리자와 <b>똑같은 블로그 화면</b>이 열립니다 (1 블로거 관리 ~ 8 정산)<br>
         · <b>「블로그 원고 검수만」</b> — 원고 검수·진행 현황 세 개만 보입니다<br>
         · 직분을 <b>「최고관리자」</b>로 바꾸면 <b>체크 없이도 전부</b> 열립니다 (의뢰 삭제·직원 승인까지)<br>
         <span class="muted" style="font-size:.82rem">글을 쓰는 블로거 신청은 여기가 아니라 블로그 센터의 「1 블로거 관리」에 들어옵니다.</span>
+        </details>
       </div>
       <div class="card" id="staffWrap"></div>
       <div class="empty hide" id="staffEmpty"></div>
 
-      <!-- 권한 정리표 (2026-09-29) — 어느 칸이 무엇을 여는지 헷갈려서 화면 아래에 붙였습니다 -->
-      <div class="card" style="margin-top:18px;line-height:1.7">
-        <h3 style="margin:0 0 4px;font-size:1rem">권한 정리 — 어떤 칸이 무엇을 여나</h3>
-        <p class="muted" style="margin:0 0 12px;font-size:.85rem">
+      <!-- 권한 정리표 (2026-09-29) — 어느 칸이 무엇을 여는지 헷갈려서 화면 아래에 붙였습니다
+           12/28 P0 (나-1228-2) : 기본 «접힘» · 실제 코드와 다른 설명 고침(메뉴 네 개 · 체크 여섯 칸 · 관리자 차이 · 의뢰 삭제 줄).
+           🔴 글만 고쳤습니다 — 권한 함수(can · canBoss · canFin · canPay · canOrg) · DB 규칙은 그대로. 서버 규칙은 확인한 것만 적음. -->
+      <!-- 중요 경고는 접지 않고 늘 보이게 둠 (원래 표 아래 문단에서 옮김 · 문구 그대로) -->
+      <p class="muted" style="margin:18px 0 0;font-size:.85rem;line-height:1.7">
+          ⚠️ <b>[권한 해제]</b>는 그 계정의 <b>모든 접근을 막는 것</b>입니다(로그인해도 아무것도 안 열림).
+          계정과 기록은 지워지지 않지만 <b>이 목록에서 사라져 화면으로는 되돌릴 수 없습니다</b> — 잠깐 쉬게 하려는 것이면
+          체크만 꺼 주세요.</p>
+      <details class="card hlp-d" id="permGuide" style="margin-top:12px;line-height:1.7">
+        <summary><b style="font-size:1rem">권한 정리표 — 어떤 칸이 무엇을 여나 · 직분별 차이</b><span class="hlp-tg"></span></summary>
+        <p class="muted" style="margin:0 0 6px;font-size:.85rem">
           체크는 <b>켜는 것만</b> 합니다. 끄면 그 기능만 닫히고 계정은 그대로 남습니다.</p>
+        <p class="muted" style="margin:0 0 12px;font-size:.82rem">
+          이 표는 <b>이 어드민 화면에서 무엇이 보이고 눌리는지</b>를 적은 것입니다(2026-12-28 코드 기준).
+          서버에서 따로 막는지는 기능마다 다릅니다.</p>
         <div style="overflow-x:auto">
         <table style="min-width:640px">
           <thead><tr><th>체크 칸</th><th>켜면 되는 것</th><th>끄면</th></tr></thead>
           <tbody>
             <tr><td><b>의뢰 관리 (문의·견적)</b></td>
-                <td>홈페이지로 들어온 <b>문의·의뢰</b>를 보고 고칩니다(상태·담당자·메모·금액·견적).</td>
-                <td>왼쪽 의뢰 메뉴가 사라집니다. 서버에서도 안 읽힙니다.</td></tr>
+                <td>홈페이지로 들어온 <b>문의·의뢰</b>를 보고 고칩니다(상태·담당자·메모·금액·견적).
+                    <b>외부(외주) 프로젝트 · 검색 · 내 할 일 · 결과물.Zip</b>도 이 칸이 있어야 보입니다.</td>
+                <td>왼쪽 의뢰 메뉴와 <b>내부 · 외부 전환 · 검색 · 내 할 일 · 결과물.Zip</b>이 사라집니다.
+                    홈페이지 의뢰 내용은 서버에서도 읽히지 않습니다.</td></tr>
             <tr><td><b>홈페이지 게시판 관리</b></td>
-                <td>홈페이지 <b>공지사항</b>을 새로 쓰고 고칩니다.</td>
-                <td>공지를 읽기만 합니다.</td></tr>
+                <td>이 어드민 화면에서는 이 체크로 열리는 메뉴 · 단추가 없습니다.
+                    <span class="muted" style="font-size:.82rem">어디에 쓰이는지(서버 · 다른 관리 화면)는 아직 확인하지 않았습니다.</span></td>
+                <td>이 어드민 화면에서는 달라지는 것이 없습니다.</td></tr>
             <tr><td><b>직원 승인·권한 관리</b></td>
-                <td>이 화면(관리자 목록)과 <b>견적서 설정 · 홈페이지 정보 · 푸터</b>가 열립니다.
-                    새 직원 승인 · 직분 변경 · 권한 체크 · 소속 변경까지 합니다.</td>
-                <td>왼쪽 메뉴에서 그 세 개가 사라집니다. 의뢰 관리는 그대로 봅니다.</td></tr>
+                <td>이 화면(관리자 목록)과 <b>견적서 설정 · 홈페이지 정보 · 푸터 · 영업실장</b>이 열립니다.
+                    새 직원 승인 · 직분 변경 · 권한 체크 · 소속 변경 · 비밀번호 초기화까지 합니다.</td>
+                <td>왼쪽 메뉴에서 그 네 개가 사라집니다. 의뢰 관리는 그대로 봅니다.</td></tr>
             <tr><td><b>블로그 센터 운영 (전체)</b></td>
                 <td>블로그 센터의 <b>1 블로거 관리 ~ 8 정산</b> 전부. 주문·입금·배정·검수·정산·알림 보내기.</td>
                 <td>블로그 센터가 아예 안 열립니다(아래 검수만 있으면 검수 화면만).</td></tr>
             <tr><td><b>블로그 원고 검수만</b></td>
                 <td>블로그 센터에서 <b>원고 검수 · 올라왔는지 확인 · 진행 현황 · 내 검수 수당</b>만.</td>
                 <td>검수 화면이 닫힙니다.</td></tr>
+            <tr><td><b>의뢰 삭제 (블로그 주문 포함)</b></td>
+                <td>의뢰 목록 줄과 의뢰 상세의 <b>🗑 삭제</b> 단추로 의뢰를 지웁니다.
+                    블로그 센터에 걸린 <b>주문 · 글도 함께 지워지고 되돌릴 수 없습니다</b>.</td>
+                <td>삭제 단추가 보이지 않습니다.</td></tr>
           </tbody>
         </table>
         </div>
 
         <h3 style="margin:20px 0 4px;font-size:1rem">직원 · 관리자 · 최고관리자</h3>
         <p class="muted" style="margin:0 0 12px;font-size:.85rem">
-          <b>직원과 관리자는 할 수 있는 일이 같습니다</b> — 실제 권한은 위 체크 네 칸이 정합니다.
-          이름표는 「누가 책임자인지」 보이게 하는 용도입니다. 최고관리자만 다릅니다.</p>
+          <b>기본 권한은 위 체크 여섯 칸이 정합니다.</b> 관리자는 직원과 같고 아래 몇 가지가 더 열립니다.
+          최고관리자는 체크 없이 전부 열립니다.</p>
         <div style="overflow-x:auto">
         <table style="min-width:640px">
           <thead><tr><th>직분</th><th>기본 권한</th><th>이 직분만 되는 것</th></tr></thead>
@@ -1333,25 +1360,30 @@
                 <td>-</td></tr>
             <tr><td><span class="badge b-admin">관리자</span></td>
                 <td>체크한 것만 (직원과 같음)</td>
-                <td>-</td></tr>
+                <td>· <b>경영 현황</b> · 그 안의 <b>재정 관리</b>(입금 처리 · 입금 요청 · 재정 내보내기)<br>
+                    · 의뢰 목록의 <b>마감기한</b> 카드<br>
+                    · 외부 프로젝트 <b>조직도</b> 고치기<br>
+                    <span class="muted" style="font-size:.82rem">의뢰 · 외부 자료를 보려면 「의뢰 관리」 체크가 따로 있어야 합니다.</span></td></tr>
             <tr><td><span class="badge b-owner">최고관리자</span></td>
                 <td><b>체크 없이 전부</b> (그래서 체크칸이 잠겨 보입니다)</td>
                 <td>· 의뢰 삭제 · 블로그 주문 삭제 (직원도 「의뢰 삭제」 체크를 받으면 가능)<br>
                     · 원고를 <b>낸 뒤</b>의 글 회수(그 글 원고료는 지급)<br>
-                    · 최고관리자 지정 · 다른 최고관리자 계정 수정</td></tr>
+                    · 최고관리자 지정 · 다른 최고관리자 계정 수정<br>
+                    · 외부 <b>프로젝트 · 작업 삭제</b> · 업무 매뉴얼 새 파일 올리기</td></tr>
           </tbody>
         </table>
         </div>
+        <p class="muted" style="margin:10px 0 0;font-size:.85rem">
+          <b>외부 프로젝트 관리자</b> — 직분과 따로, 외부 프로젝트 조직도에서 <b>총괄 팀</b>이거나 역할이 <b>「관리자」</b>인 직원은
+          경영 현황(재정 관리 빼고)이 보이고, 그 프로젝트의 <b>입금 표시 · 작업 옮기기 · 조직도 고치기 · 컨펌 통과/수정 요청</b>을 할 수 있습니다.</p>
 
         <p class="muted" style="margin:14px 0 0;font-size:.85rem">
           <b>승인된 계정은 이 어드민에 들어올 수 있습니다.</b> 무엇이 보이는지는 위 체크가 정합니다 —
           <b>의뢰 관리</b>를 끄면 문의·견적이 안 보입니다(2026-09-29부터).<br>
-          <b>[권한 해제]</b>는 그 계정의 <b>모든 접근을 막는 것</b>입니다(로그인해도 아무것도 안 열림).
-          계정과 기록은 지워지지 않지만 <b>이 목록에서 사라져 화면으로는 되돌릴 수 없습니다</b> — 잠깐 쉬게 하려는 것이면
-          체크만 꺼 주세요.<br>
+          [권한 해제] 안내는 이 표 위에 늘 보이게 옮겨 두었습니다.<br>
           본인 계정과, 최고관리자가 아닌 사람이 보는 최고관리자 줄은 잠겨 있습니다(실수로 자기 권한을 잃지 않게).
         </p>
-      </div>
+      </details>
     </section>
 
     <!-- 1대1 상담 —
@@ -1418,9 +1450,12 @@
       <div class="pills" id="pfTabs" style="margin-bottom:16px"></div>
       <div id="pfWrap"><div class="muted">불러오는 중…</div></div>
       <div class="qbox" style="display:block;line-height:1.75;margin-top:16px">
+        <!-- 12/28 P0 : 나누는 기준 설명은 접어 둠 -->
+        <details class="hlp-d"><summary><span><b>「최종」 · 「중간 컨펌」 나누는 기준</b></span><span class="hlp-tg"></span></summary>
         <b>최종</b> = 「📎 결과물 올리기」로 올린 링크 · 대표님 컨펌까지 통과한 보고 · 「최종 제출 · 완료」 회차 · 완료된 의뢰의 사이트 주소 · 블로그 센터 발행 글<br>
         <b>중간 컨펌</b> = 그 밖의 보고(확인 전 · 통과(대표님 확인 전) · 수정 요청) · 아직 안 끝난 회차 · 완료 전 의뢰의 사이트 주소<br>
         <span class="muted">외부 프로젝트와 연결 안 된 의뢰 · 블로그 주문은 따로 한 묶음입니다. 시스템 밖(바탕화면 · 드라이브)에만 있는 원본 파일은 여기 나오지 않습니다. 결과물 링크가 없는 의뢰는 넣지 않습니다.</span>
+        </details>
       </div>
     </section>
 
@@ -1430,10 +1465,12 @@
         <p>영업실장 신청 · 명단 · 커미션 기준입니다.</p></div></div>
       <!-- 2026-10-30 — 「먼저 신청 → 우리가 수락」으로 바꿈 (이은총 님 제안 · 행정 창). 전용 링크는 10/20에 없앴습니다. -->
       <div class="qbox" style="display:block;line-height:1.75;margin-bottom:14px">
-        <b>쓰는 법</b> — 실장님께 <a href="https://intomarketing.co.kr/partner/" target="_blank" style="color:var(--accent);font-weight:700">intomarketing.co.kr/partner/</a> 주소만 보내세요.<br>
+        <!-- 12/28 P0 : 첫 줄(꼭 할 일)은 늘 보이고, 자세한 설명은 접어 둠 -->
+        <details class="hlp-d"><summary><span><b>쓰는 법</b> — 실장님께 <a href="https://intomarketing.co.kr/partner/" target="_blank" style="color:var(--accent);font-weight:700">intomarketing.co.kr/partner/</a> 주소만 보내세요.</span><span class="hlp-tg"></span></summary>
         실장님이 계정을 만들고 <b>성함 · 휴대전화로 신청</b>하면 아래 <b>「실장 신청」</b>에 뜹니다. 계약서를 확인하고 <b>[수락]</b>을 누르면 바로 현황이 보입니다.<br>
         고객이 신청서 맨 끝 「담당 영업실장」 칸에 실장님 성함을 적으면 자동으로 연결됩니다. 못 붙은 건은 의뢰 상세의 「영업실장」에서 직접 고르시면 됩니다.<br>
         <span class="muted" style="font-size:.82rem">[+ 영업실장 추가]로 이메일을 미리 넣어 두는 예전 방식도 그대로 됩니다(그 이메일로 가입하면 자동 연결).</span>
+        </details>
       </div>
       <div class="card hide" id="ptAppWrap" style="padding:20px;margin-bottom:16px"></div>
       <!-- 커미션 기준 — 🔴 여기에 적은 글이 실장 화면에 그대로 뜨고, 계약서 제7조에 따라 «계약의 일부»가 됩니다 -->
@@ -6116,7 +6153,7 @@
       var st=normStatus(r.status);
       h+='<tr onclick="openDetail(\''+r.id+'\')">'
        +'<td class="num tnum">'+(i+1)+'</td>'
-       +'<td><span class="nm">'+esc(r.academy_name||'-')+'</span>'+(r.is_premium?' <span class="badge b-prem">프리미엄</span>':'')
+       +'<td><span class="nm">'+esc(r.academy_name||'-')+'</span>'   /* 「프리미엄」 배지 숨김 (12/28 P0) — ESC 회원 표시 · 인투마케팅엔 회원제 없음. is_premium 자료와 블로그 가격 계산(BLOG_SALE.premium)은 그대로 */
              +linkedPj(r.id).map(function(p){return ' <span class="badge" style="background:#FBE7A1;color:#6B4E00" title="외부 프로젝트에 연결됨">🔗 '+esc(p.short_name||p.name)+'</span>';}).join('')+'<span class="sub">'+esc(r.manager_name||'')+(r.phone?' · '+esc(r.phone):'')+'</span></td>'
        +'<td>'+(COKEY?'<span class="badge" style="background:var(--surface-2);color:var(--ink)">'+esc(AREAS[groupOf(r)])+'</span> ':'')   /* 업체별 보기 : 어느 팀 건인지 */
              +(r.work_type?esc(r.work_type):'<span class="muted">-</span>')
@@ -6537,7 +6574,7 @@
     var bo=(bs.data&&bs.data.order_id)?bs.data:null;
 
     var q='아래 의뢰를 완전히 삭제할까요? 되돌릴 수 없습니다.\n\n'
-      +'· 학원: '+(CURROW.academy_name||'-')+'\n'
+      +'· 업체: '+(CURROW.academy_name||'-')+'\n'
       +'· 영역: '+(AREAS[groupOf(CURROW)]||'')+'\n'
       +'· 접수: '+fdatetime(CURROW.created_at)
       +(bo?'\n\n⚠️ 블로그 센터의 주문도 함께 지워집니다.\n'
