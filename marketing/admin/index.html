@@ -2193,6 +2193,12 @@
   /* 인투마케팅의 지원 항목. requests.kind 를 이 여섯으로 «묶어서» 보여줍니다.
      🔴 모르는 종류는 반드시 '기타' 로 떨어지게 두세요 —
         어느 묶음에도 안 들어가면 의뢰가 화면에서 «사라집니다». */
+  /* ── 본문 화면 목록 한 곳 (12/28 P4-A A0 · 연락판 나-1228-6) ──
+     전에는 «화면을 모두 숨기는 목록»이 여섯 곳에 따로 적혀 있었고, 그중 두 곳은 일부가 빠져 있었습니다
+     (외부 화면 열기 · 외부 프로젝트 / 팀 누르기). 그래서 외부에서 주소 모음 · 결과물.Zip · 관리 화면을 보다가 프로젝트를 누르면 두 화면이 겹쳐 보였습니다.
+     🔴 화면(section)을 새로 만들면 이 목록에만 더하면 됩니다. 화면을 보이는 일은 각 자리에서 그대로 합니다. */
+  var VIEWS=['viewList','viewStaff','viewSet','viewLinks','viewPf','viewSite','viewPartner','viewExt','viewMy','viewBoss','viewFee'];
+  function hideViews(){VIEWS.forEach(function(v){var e=$(v); if(e)e.classList.add('hide');});}
   var AREAS={web:'홈페이지 제작',sns:'SNS 채널',design:'그래픽 디자인',
              video:'영상 제작',blog:'블로그 · 리뷰',etc:'기타'};
   var KINDS_OF={web:['홈페이지','앱','프로그램'],sns:['SNS'],design:['디자인'],
@@ -2428,7 +2434,7 @@
       b.classList.add('on');
       document.querySelectorAll('#navCo .navb').forEach(function(x){x.classList.remove('on');});
       $('navMy').classList.remove('on');offSpecial();
-      ['viewList','viewStaff','viewSet','viewLinks','viewPf','viewSite','viewPartner','viewExt','viewMy','viewBoss','viewFee'].forEach(function(v){$(v).classList.add('hide');});
+      hideViews();
       if(k==='staff'){$('viewStaff').classList.remove('hide');renderStaff();return;}
       if(k==='site'){$('viewSite').classList.remove('hide');fillSite();return;}
       if(k==='partner'){$('viewPartner').classList.remove('hide');renderPartners();loadPartnerRules();return;}
@@ -2482,7 +2488,7 @@
     COKEY=k;
     document.querySelectorAll('.navb[data-nav],#navCo .navb').forEach(function(x){x.classList.remove('on');});
     var b=document.querySelector('#navCo .navb[data-co="'+CSS.escape(k)+'"]'); if(b)b.classList.add('on'); $('navMy').classList.remove('on');offSpecial();
-    ['viewList','viewStaff','viewSet','viewLinks','viewPf','viewSite','viewPartner','viewExt','viewMy','viewBoss','viewFee'].forEach(function(v){$(v).classList.add('hide');});
+    hideViews();
     $('viewList').classList.remove('hide');
     $('listTitle').textContent=(CO[k]?CO[k].name:'')+' — 업체별';
     $('listSub').textContent='이 업체가 신청한 의뢰를 팀 구분 없이 모았습니다. 줄을 누르면 원래 팀의 상세가 열립니다.';
@@ -2502,7 +2508,7 @@
     if(SCOPE==='out'){
       COKEY=null;
       document.querySelectorAll('.navb[data-nav],#navCo .navb').forEach(function(x){x.classList.remove('on');});
-      ['viewList','viewStaff','viewSet','viewLinks','viewPf','viewSite','viewPartner','viewMy','viewBoss','viewFee'].forEach(function(v){$(v).classList.add('hide');});
+      hideViews();
       $('viewExt').classList.remove('hide'); $('navMy').classList.remove('on');offSpecial();
       if(AXIS==='co'&&!PJ&&EXT.projects.length){var pv=EXT.projects.filter(pjShown);PJ=(pv[0]||EXT.projects[0]).id;}   /* 처음엔 목록에 보이는 프로젝트부터 (11/20) */
       renderExtNav(); renderExt();
@@ -2601,7 +2607,7 @@
     }).join('');
   }
   /* 내 할 일 · 경영 현황 · 관리비 대장을 보다가 프로젝트 · 팀을 누르면 외부 화면으로 돌아옴 (11/2 점검) */
-  function toExt(){['viewMy','viewBoss','viewFee'].forEach(function(v){$(v).classList.add('hide');});$('viewExt').classList.remove('hide');$('navMy').classList.remove('on');offSpecial();}
+  function toExt(){hideViews();$('viewExt').classList.remove('hide');$('navMy').classList.remove('on');offSpecial();}
   $('navOut').addEventListener('click',function(e){var b=e.target.closest('.navb[data-pj]');if(!b)return;PJ=b.getAttribute('data-pj');XQALL=false;toExt();renderExtNav();renderExt();});
   $('navOutWork').addEventListener('click',function(e){var b=e.target.closest('.navb[data-xt]');if(!b)return;XTEAM=b.getAttribute('data-xt');toExt();renderExtNav();renderExt();});
 
@@ -4140,7 +4146,7 @@
   function openSpecial(id,btn){
     document.querySelectorAll('.navb[data-nav],#navCo .navb,#navOut .navb,#navOutWork .navb').forEach(function(x){x.classList.remove('on');});
     $('navMy').classList.remove('on'); offSpecial(); if(btn)$(btn).classList.add('on');
-    ['viewList','viewStaff','viewSet','viewLinks','viewPf','viewSite','viewPartner','viewExt','viewMy','viewBoss','viewFee'].forEach(function(v){$(v).classList.add('hide');});
+    hideViews();
     $(id).classList.remove('hide');
   }
   function inRows(){var seen={},out=[];Object.keys(DATA).forEach(function(g){(DATA[g]||[]).forEach(function(r){if(seen[r.id])return;seen[r.id]=1;out.push(r);});});return out;}
@@ -4956,7 +4962,7 @@
   window.openMy=function(){
     document.querySelectorAll('.navb[data-nav],#navCo .navb,#navOut .navb,#navOutWork .navb').forEach(function(x){x.classList.remove('on');});
     $('navMy').classList.add('on'); offSpecial();   /* 경영 현황 · 관리비 대장 칠도 지움 — 전에는 두 메뉴가 같이 칠해져 있었음 (12/28 P2 · 연락판 나-1228-4) */
-    ['viewList','viewStaff','viewSet','viewLinks','viewPf','viewSite','viewPartner','viewExt','viewBoss','viewFee'].forEach(function(v){$(v).classList.add('hide');});
+    hideViews();
     $('viewMy').classList.remove('hide'); renderMy();
   };
   window.renderMy=function(){
