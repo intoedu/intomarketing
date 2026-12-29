@@ -144,6 +144,34 @@
   .fl-st.s1{background:#EEF2F8;color:#4A5B78}.fl-st.s2{background:#E5F0FF;color:#2D5BB8}.fl-st.s3{background:#EEE8FB;color:#5B3FA8}.fl-st.s4{background:#FCE6E3;color:#B4433A}.fl-st.s5{background:#E4F4EA;color:#2E7A4B}.fl-st.s6{background:#F1F1F1;color:#7A7A7A}
   .fl-dd{font-size:.8rem}.fl-dd .over{color:var(--bad);font-weight:800}.fl-dd .chk{color:#5B3FA8;font-weight:800}.fl-dd .soon{color:#B5530A;font-weight:800}
   .fl-more{font-size:.7rem;font-weight:700;color:var(--muted);border:1px dashed var(--line);border-radius:5px;padding:0 5px;margin-left:4px}
+  /* 팀별 투두리스트 · 통합 달력 (12/29 P4-A A4) */
+  .tv-tabs{display:flex;gap:6px;margin-bottom:10px}
+  .tv-sec{border:1px solid var(--line);border-radius:14px;background:var(--surface);margin-bottom:12px;overflow:hidden}
+  .tv-sec>h3{display:flex;align-items:center;gap:8px;padding:9px 14px;font-size:.92rem;font-weight:800;border-bottom:1px solid var(--line)}
+  .tv-sec>h3 .n{font-size:.76rem;font-weight:700;opacity:.75}
+  .tv-w{border-top:1px solid var(--line);padding:8px 14px 6px}.tv-w:first-of-type{border-top:0}
+  .tv-wh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%;background:none;border:0;padding:2px 0 6px;font:inherit;font-size:.86rem;text-align:left;cursor:pointer;color:inherit}
+  .tv-wh:hover b,.tv-wh:focus-visible b{text-decoration:underline}
+  .tv-wh .pg{margin-left:auto;font-size:.76rem;color:var(--muted);white-space:nowrap}
+  .tv-it{display:grid;grid-template-columns:22px minmax(0,1fr) 170px 120px;gap:8px;align-items:center;padding:5px 0 5px 4px;font-size:.85rem;border-top:1px dashed var(--line)}
+  .tv-it input{width:17px;height:17px;cursor:pointer;accent-color:var(--ink)}
+  .tv-it.done .tx{text-decoration:line-through;color:var(--muted)}
+  .tv-it .tv-dd{font-size:.78rem;color:var(--muted)}.tv-it .tv-dd.late{color:var(--bad);font-weight:800}.tv-it .tv-dd.soon{color:#B5530A;font-weight:800}
+  .tv-chip{border-radius:999px;padding:4px 11px;font:inherit;font-size:.8rem;font-weight:800;cursor:pointer;border:1.5px solid transparent}
+  .tv-chip.on{border-color:var(--ink)}
+  .cal-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}.cal-top b{font-size:1.02rem;min-width:110px;text-align:center}
+  .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+  .cal .wd{font-size:.74rem;font-weight:800;color:var(--muted);text-align:center;padding:6px 0;border-bottom:1px solid var(--line);background:var(--surface-2)}
+  .cal .dy{min-height:92px;border:0;border-top:1px solid var(--line);border-left:1px solid var(--line);padding:4px;cursor:pointer;background:none;font:inherit;text-align:left;color:inherit;display:flex;flex-direction:column;gap:2px;min-width:0}
+  .cal .dy:nth-child(7n+1){border-left:0}
+  .cal .dy.out{opacity:.45}.cal .dy.sel{outline:2px solid var(--ink);outline-offset:-2px}
+  .cal .dy .d{font-size:.76rem;font-weight:800}.cal .dy.today .d{background:var(--ink);color:#fff;border-radius:999px;padding:0 6px;align-self:flex-start}
+  .cal-ev{display:block;font-size:.7rem;font-weight:700;border-radius:5px;padding:1px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cal-ev.late{box-shadow:inset 3px 0 0 var(--bad)}.cal-ev.chk{box-shadow:inset 3px 0 0 #6D4FB8}
+  .tv-it.pend{opacity:.6}.cal-ev.dn{opacity:.5;text-decoration:line-through}
+  .cal-more{font-size:.68rem;color:var(--muted);font-weight:700}
+  @media(max-width:860px){.tv-it{grid-template-columns:22px 1fr}.tv-it .tv-dd,.tv-it .hm-who{grid-column:2}
+    .cal .dy{min-height:52px;padding:3px}.cal-ev{font-size:0;padding:0;height:5px;border-radius:3px}.cal-more{font-size:.6rem}}
   @media(max-width:860px){.fl-it{grid-template-columns:86px 1fr}.fl-it .fl-dd,.fl-it .hm-who{grid-column:2}.fl-bar .inp{flex:1 1 140px}}
   @media(max-width:860px){.hm-num{min-width:110px}.hm-num .v{font-size:1.3rem}.hm-it{grid-template-columns:86px 1fr}.hm-it .hm-who,.hm-it .lb{grid-column:2}.hm-2{grid-template-columns:1fr}.hm-tbl{font-size:.8rem}.hm-tbl th,.hm-tbl td{padding:6px 3px}}
   /* 내부 | 외부 · 업무별 | 업체별 전환 (2026-11-02 이은총 님) */
@@ -1190,7 +1218,7 @@
     <!-- 내부 | 외부 (2026-11-02 이은총 님) — 내부 = 우리 홈페이지 신청서로 들어온 일 · 외부 = 카톡 · 대표님 요청으로 들어온 외주 일(고객사별).
          둘 다 「업무별」(팀) · 「업체별」(같은 업체가 여러 팀에 신청한 것을 한데) 두 가지로 봅니다. 의뢰 권한(requests)이 없으면 전환 단추를 숨깁니다. -->
     <!-- 사이드바 차례 (12/28 P4-A A1 · 연락판 나-1228-7) — 홈 · 업무 진행 현황 · 팀별 투두리스트 · 내 페이지 · 자료실 · 블로그 센터 · 관리 메뉴.
-         🔴 아직 만들지 않은 화면(팀별 투두리스트)은 단추를 두지 않음 — A4 에서 그 화면과 함께 넣음. 홈은 A2(12/28)에서 넣음. 단추의 보이기 조건 · 하는 일은 그대로이고 자리만 옮김. -->
+         홈은 A2(12/28) · 통합 조회는 A3 · 팀별 투두리스트는 A4(12/29)에서 넣음. 단추의 보이기 조건 · 하는 일은 그대로이고 자리만 옮김. -->
     <button class="navb" id="navHome" type="button" onclick="openHome()"><svg class="ni" aria-hidden="true"><use href="#i-chart"/></svg>홈</button>   <!-- 12/28 A2 — 모든 직원 · 첫 화면 -->
     <div class="side-lbl" id="lblWork">업무 진행 현황</div>
     <!-- 통합 조회 (12/29 P4-A A3) — 내부 의뢰 + 외부 작업을 한 목록에서. 조회만 · 의뢰 관리 권한(requests)이 있어야 보임. 아래 내부 | 외부 화면은 그대로 -->
@@ -1217,6 +1245,8 @@
     <div class="navgrp hide" id="navOut"></div>
     <div class="navgrp hide" id="navOutWork"></div>
     <div class="side-sep"></div>
+    <!-- 팀별 투두리스트 (12/29 P4-A A4) — 내부 할 일 + 외부 세부 항목을 팀별 체크리스트 · 통합 달력으로. 체크는 기존 저장 함수(saveField · subToggle) 그대로 · 의뢰 관리 권한(requests)이 있어야 보임 -->
+    <button class="navb hide" id="navTodo" type="button" onclick="openTodoV()"><svg class="ni" aria-hidden="true"><use href="#i-todo"/></svg>팀별 투두리스트</button>
     <!-- 내 페이지 (옛 이름 「내 할 일」 · 2026-11-02 이은총 님 · 12/28 A1 이름만 바꿈) — 로그인한 사람에게 배정된 외주 작업 · 컨펌 기다리는 일 · 내부 의뢰. 보이기 조건(requests) 그대로 -->
     <button class="navb" id="navMy" type="button" onclick="openMy()"><svg class="ni" aria-hidden="true"><use href="#i-todo"/></svg>내 페이지 <span class="cnt" id="c-my">0</span></button>
     <!-- 자료실 (12/28 A1) — 주소 모음 · 결과물.Zip · 업무 매뉴얼을 한 묶음으로. 관리 메뉴와 같은 접기(navGroup) · 기본 접힘 · 하위 화면을 보는 중이면 펼침. 하위 단추의 보이기 조건은 그대로 -->
@@ -1292,6 +1322,11 @@
     <section id="viewHome" class="hide">
       <div class="head"><div><h1>홈</h1><p id="homeSub">불러오는 중…</p></div></div>
       <div id="homeBody"></div>
+    </section>
+    <!-- 팀별 투두리스트 · 통합 달력 (12/29 P4-A A4) -->
+    <section id="viewTodo" class="hide">
+      <div class="head"><div><h1>팀별 투두리스트</h1><p id="todoSub">팀별 세부 업무와 마감을 봅니다.</p></div></div>
+      <div id="todoBody"></div>
     </section>
     <!-- 업무 진행 현황 · 통합 조회 (12/29 P4-A A3) -->
     <section id="viewFlow" class="hide">
@@ -2298,8 +2333,8 @@
      전에는 «화면을 모두 숨기는 목록»이 여섯 곳에 따로 적혀 있었고, 그중 두 곳은 일부가 빠져 있었습니다
      (외부 화면 열기 · 외부 프로젝트 / 팀 누르기). 그래서 외부에서 주소 모음 · 결과물.Zip · 관리 화면을 보다가 프로젝트를 누르면 두 화면이 겹쳐 보였습니다.
      🔴 화면(section)을 새로 만들면 이 목록에만 더하면 됩니다. 화면을 보이는 일은 각 자리에서 그대로 합니다. */
-  var VIEWS=['viewHome','viewFlow','viewList','viewStaff','viewSet','viewLinks','viewPf','viewSite','viewPartner','viewExt','viewMy','viewBoss','viewFee'];
-  function hideViews(){VIEWS.forEach(function(v){var e=$(v); if(e)e.classList.add('hide');}); ['navHome','navFlow'].forEach(function(id){var nh=$(id); if(nh)nh.classList.remove('on');});}   /* 홈 단추 칠은 화면을 바꿀 때마다 지움 (12/28 A2) */
+  var VIEWS=['viewHome','viewFlow','viewTodo','viewList','viewStaff','viewSet','viewLinks','viewPf','viewSite','viewPartner','viewExt','viewMy','viewBoss','viewFee'];
+  function hideViews(){VIEWS.forEach(function(v){var e=$(v); if(e)e.classList.add('hide');}); ['navHome','navFlow','navTodo'].forEach(function(id){var nh=$(id); if(nh)nh.classList.remove('on');});}   /* 홈 단추 칠은 화면을 바꿀 때마다 지움 (12/28 A2) */
   var AREAS={web:'홈페이지 제작',sns:'SNS 채널',design:'그래픽 디자인',
              video:'영상 제작',blog:'블로그 · 리뷰',etc:'기타'};
   var KINDS_OF={web:['홈페이지','앱','프로그램'],sns:['SNS'],design:['디자인'],
@@ -2432,7 +2467,7 @@
     if(me.role==='owner'||can('manage_staff')){$('navStaff').classList.remove('hide');$('navSet').classList.remove('hide');$('navSite').classList.remove('hide');$('navPartner').classList.remove('hide');}
     mnLoad();   /* 업무 매뉴얼 날짜 — 직원 전원 */
     if(can('requests'))$('navPf').classList.remove('hide');
-    if(can('requests')){$('navSearch').classList.remove('hide');$('navFlow').classList.remove('hide');}   /* 검색 — 외부 자료 · 의뢰를 읽을 수 있는 직원만 (11/24 나-1124-6) */   /* 결과물.Zip — 의뢰 관리 권한이 있는 직원만 (11/19) */
+    if(can('requests')){$('navSearch').classList.remove('hide');$('navFlow').classList.remove('hide');$('navTodo').classList.remove('hide');}   /* 검색 — 외부 자료 · 의뢰를 읽을 수 있는 직원만 (11/24 나-1124-6) */   /* 결과물.Zip — 의뢰 관리 권한이 있는 직원만 (11/19) */
     if(can('blog_admin')||can('blog_review'))$('navBlog').classList.remove('hide');
     /* 의뢰 관리 권한이 없으면 문의·견적을 아예 안 보여 줍니다 (2026-09-29).
        서버(RLS)도 같은 규칙이라 화면을 억지로 열어도 내용이 안 옵니다. */
@@ -5115,7 +5150,7 @@
   var HTEAMS=[['video','영상'],['design','디자인'],['sns','SNS'],['blog','블로그'],['web','웹사이트'],['etc','총괄 · 기타']];
   var HSTAGES=['접수','업무 진행','컨펌','피드백','완료','단계 밖'];
   var HCAT={over:['마감 지남','over'],chk:['확인 필요','chk'],soon:['48시간 안','soon']};
-  function homeRefresh(){var v=$('viewHome'); if(v&&!v.classList.contains('hide'))renderHome(); var f=$('viewFlow'); if(f&&!f.classList.contains('hide'))renderFlow();}   /* 저장 뒤 홈 · 통합 조회 다시 그림 */
+  function homeRefresh(){var v=$('viewHome'); if(v&&!v.classList.contains('hide'))renderHome(); var f=$('viewFlow'); if(f&&!f.classList.contains('hide'))renderFlow(); var t=$('viewTodo'); if(t&&!t.classList.contains('hide'))renderTodoV();}   /* 저장 뒤 홈 · 통합 조회 다시 그림 */
   function hName(id){var x=STAFF.filter(function(s){return s.id===id;})[0]; return x?(x.name||'이름 없음'):(HOME_STAFF_ERR?'담당자 확인 안 됨':'(지운 계정)');}   /* 이메일은 쓰지 않음 · 직원 목록을 못 불러왔으면 «미배정»으로 보이지 않게 */
   function hTeamCol(t){var c=XCOL[t==='etc'?'manage':t]||XCOL.manage;return 'background:'+c[1]+';color:'+c[2];}
   function hTeamName(t){for(var i=0;i<HTEAMS.length;i++)if(HTEAMS[i][0]===t)return HTEAMS[i][1];return t;}
@@ -5421,6 +5456,192 @@
         +(list.length>FL_MAX?'<div class="hm-note" style="padding:8px 6px">앞 '+FL_MAX+'건만 보입니다 — 조건을 좁혀 주세요.</div>':'')
         :'<div class="hm-empty" style="padding:14px 6px">조건에 맞는 업무가 없습니다.</div>')+'</div>'
       +'<div class="hm-note">외부 프로젝트에 연결된 의뢰는 「연결」 줄로 한 번만 셉니다 · 금액은 표시하지 않습니다.</div>';
+  }
+
+  /* ─────────────────────────────────────────────
+     팀별 투두리스트 · 통합 달력 (12/29 P4-A A4 · 설계 5장)
+     · 항목 = 내부 의뢰의 할 일(requests.todos) + 외부 작업의 세부 항목(ext_subtasks) · 팀 색 = XCOL
+     · 체크 = 기존 저장 길 그대로 : 내부 → saveField('todos') (열린 의뢰 CURROW 를 그 의뢰로 맞춘 뒤 · 다른 의뢰 창이 열려 있으면 막음)
+                                   외부 → subToggle(세부 항목 id)
+     · 저장 뒤 savePatch · xReload → homeRefresh 가 이 화면도 다시 그림 · 달력은 읽기만(누르면 원래 창)
+     ───────────────────────────────────────────── */
+  var TV={tab:'list',team:'',who:'',done:false,q:'',ym:null,day:null};
+  /* 체크 저장 줄 (12/29 A4 보완) — 체크는 줄을 서서 하나씩 저장 · 저장할 때마다 서버에서 최신 할 일을 다시 읽어 그 항목만 바꿈
+     · TV_PEND = 저장을 기다리는 항목(같은 항목을 또 누르면 막음) · 저장 중에는 체크 칸 말고 다른 곳 누름을 막음(열린 의뢰 CURROW 가 바뀌지 않게) */
+  var TVQ=[], TV_RUN=false, TV_PEND={}, TVIDX={};
+  function tvKey(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+  function tvBundleAt(d){var ks=DKIND.filter(function(k){return d[k[0]+'_at'];}); if(!ks.length)return null; var k=ks[ks.length-1];
+    return {at:d[k[0]+'_at'],set:d[k[0]+'_time_set'],label:(d.label?d.label.replace(/\s*\(.*\)$/,'')+' · ':'')+k[1]};}
+  function tvDueTxt(pt){if(!pt)return ''; var k=kst(pt.at); return esc(pt.label)+' · '+(+k.d.slice(5,7))+'/'+(+k.d.slice(8,10))+'('+k.wd+')'+(pt.set?' '+k.t:'');}
+  function tvDueCls(pt,done){if(!pt||done)return ''; var a=Date.parse(pt.at), now=Date.now(); return a<now?' late':a<=now+H48?' soon':'';}
+  function tvPk(m){return m.staff_id?'s:'+m.staff_id:'n:'+m.person_name;}
+  function tvMem(id){return EXT.members.filter(function(m){return m.id===id;})[0]||null;}
+  function tvNames(ms){return ms.map(function(m){return m.person_name;}).join(' · ');}
+  /* 일 묶음 전부(항목 없는 일 포함) — 체크리스트와 달력이 같은 목록 · 같은 담당 · 같은 찾기 기준을 씀
+     담당 : 내부 = 의뢰 담당(할 일에 담당 칸 없음) · 외부 세부 항목 = 세부 항목 담당(없으면 작업 담당) · 외부 마감 = 작업 담당 + 그 묶음 세부 항목 담당 */
+  function tvAll(){
+    if(!can('requests'))return [];
+    var out=[];
+    hReqs().forEach(function(r){var td=Array.isArray(r.todos)?r.todos:[];
+      var who=r.assignee_id?hName(r.assignee_id):'담당자 미배정', pk=r.assignee_id?['s:'+r.assignee_id]:[];
+      out.push({key:'r:'+r.id,kind:'in',r:r,live:inLive(r),team:hTeamOfReq(r),tag:'내부',title:r.academy_name||'(이름 없음)',sub:(AREAS[groupOf(r)]||'')+' · '+normStatus(r.status),
+        who:who,wpks:pk,pnames:pk.length?[[pk[0],who]]:[],open:"openDetail('"+r.id+"')",
+        items:td.map(function(t,i){var pt=/^\d{4}-\d{2}-\d{2}$/.test(t.due||'')?{at:t.due+'T20:00:00+09:00',set:false,label:'할 일 기한'}:null;
+          return {kind:'in',rid:r.id,i:i,raw:t.t||'',t:t.t||'',done:!!t.done,due:pt,who:who+' (의뢰 담당)',pks:pk,pend:'r:'+r.id+':'+i};})});});
+    EXT.jobs.forEach(function(j){var p=pjOf(j.project_id); if(!p)return;
+      var jm=(j.member_ids||[]).map(tvMem).filter(Boolean), ds=jobDues(j.id), pn={};
+      jm.forEach(function(m){pn[tvPk(m)]=m.person_name;});
+      var items=jobSubs(j.id).map(function(x){var d=ds.filter(function(y){return y.id===x.deadline_id;})[0], m=x.member_id?tvMem(x.member_id):null, ms=m?[m]:jm;
+        ms.forEach(function(y){pn[tvPk(y)]=y.person_name;});
+        return {kind:'out',id:x.id,jid:j.id,did:x.deadline_id||null,t:(x.no==null?'':x.no+'. ')+(x.title||''),done:!!x.done,due:d?tvBundleAt(d):null,who:tvNames(ms)||'담당 미정',pks:ms.map(tvPk),pend:'s:'+x.id};});
+      out.push({key:'j:'+j.id,kind:'out',j:j,live:jobActive(j)&&p.status!=='종료',team:hTeamOfJob(j),tag:'외부',title:j.title,sub:(p.short_name||p.name)+(p.status==='종료'?' (종료)':'')+' · '+j.status,
+        who:tvNames(jm)||'담당 미정',wpks:jm.map(tvPk),pnames:Object.keys(pn).map(function(k){return [k,pn[k]];}),open:"jbOpen('"+j.id+"')",items:items,dues:ds});});
+    return out;
+  }
+  function tvWhoHit(ks){if(!TV.who)return true; if(TV.who==='me')return !!ME&&ks.indexOf('s:'+ME.id)>=0; if(TV.who==='none')return !ks.length; return ks.indexOf(TV.who)>=0;}
+  /* 찾기 — 일 머리(업체 · 작업 이름 · 담당)가 맞으면 그 일 전부 · 아니면 글이 맞는 항목 · 마감만 (체크리스트 · 달력 같은 기준) */
+  function tvHas(t){return !TV.q||String(t||'').toLowerCase().indexOf(TV.q.toLowerCase())>=0;}
+  function tvHeadHit(w){return tvHas([w.title,w.sub,w.who].join(' '));}
+  function tvItHit(w,it){return tvHeadHit(w)||tvHas(it.t+' '+it.who);}
+  function tvWorkPass(w){return (w.live||TV.done)&&(!TV.team||w.team===TV.team);}
+  function tvItemPass(it){if(TV_PEND[it.pend]!=null)return tvWhoHit(it.pks); return (TV.done||!it.done)&&tvWhoHit(it.pks);}
+  /* 저장 중에는 체크 칸 말고 다른 곳을 누르지 못하게 — 의뢰 상세 · 견적 창이 열리며 CURROW 가 바뀌는 것을 막음 */
+  function tvGuard(e){var t=e.target; if(t&&t.closest&&t.closest('#tvRes .tv-it input[type=checkbox]'))return; e.stopPropagation(); e.preventDefault(); toast('체크를 저장하는 중입니다 — 잠시만 기다려 주세요');}
+  window.tvToggle=function(pend,el){
+    var it=TVIDX[pend], v=!!el.checked;
+    if(!it){el.checked=!v; return;}
+    if(TV_PEND[pend]!=null){el.checked=TV_PEND[pend]; return;}   /* 같은 항목 저장 중 = 두 번 보내지 않음 */
+    if(it.kind==='in'&&$('detail').classList.contains('open')){el.checked=!v; toast('열려 있는 의뢰 창을 먼저 닫아 주세요'); return;}
+    TV_PEND[pend]=v; el.disabled=true; var row=el.closest('.tv-it'); if(row)row.classList.add('pend');
+    TVQ.push({pend:pend,kind:it.kind,rid:it.rid,i:it.i,t:it.raw,sid:it.id,jid:it.jid,v:v});
+    if(!TV_RUN)tvRun();
+  };
+  async function tvRun(){
+    var prev=CURROW; TV_RUN=true; document.addEventListener('click',tvGuard,true);
+    try{
+      while(TVQ.length){var q=TVQ.shift(), ok=false;
+        try{ok=q.kind==='in'?await tvSaveIn(q):await tvSaveOut(q);}catch(e){toast('저장 실패: '+((e&&e.message)||e));}
+        delete TV_PEND[q.pend];
+        if(!ok)renderTodoV();   /* 실패하면 저장된 값으로 되돌려 보임 */
+      }
+    }finally{
+      CURROW=$('detail').classList.contains('open')?CURROW:prev; TV_RUN=false; document.removeEventListener('click',tvGuard,true); renderTodoV();
+    }
+  }
+  /* 내부 할 일 — 최신 할 일을 서버에서 다시 읽고 → 그 항목(번호 + 글이 같은 것)만 바꿔 → 기존 saveField('todos') 로 저장 */
+  async function tvSaveIn(q){
+    if($('detail').classList.contains('open')){toast('의뢰 창이 열려 있어 저장하지 않았습니다');return false;}
+    var r=hReqById(q.rid); if(!r){toast('의뢰를 찾지 못했습니다');return false;}
+    var lt=await sb.from('requests').select('id,todos').eq('id',q.rid).maybeSingle();
+    if(lt.error||!lt.data||lt.data.id!==q.rid){toast('할 일을 다시 불러오지 못해 저장하지 않았습니다'+(lt.error?' : '+lt.error.message:''));return false;}
+    var td=Array.isArray(lt.data.todos)?lt.data.todos:[], k=(td[q.i]&&(td[q.i].t||'')===q.t)?q.i:-1;
+    if(k<0){var hit=[]; td.forEach(function(x,ix){if((x.t||'')===q.t)hit.push(ix);}); if(hit.length===1)k=hit[0];}
+    if(k<0){toast('「'+q.t+'」 할 일을 찾지 못했습니다 — 목록이 바뀌어 저장하지 않았습니다');return false;}
+    var nt=td.slice(); nt[k]=Object.assign({},nt[k],{done:q.v});
+    if($('detail').classList.contains('open')){toast('의뢰 창이 열려 있어 저장하지 않았습니다');return false;}
+    CURROW=Object.assign({},r,{todos:td}); await saveField('todos',nt);   /* toggleTodo 와 같은 저장 길 */
+    var af=hReqById(q.rid); return !!(af&&Array.isArray(af.todos)&&af.todos[k]&&!!af.todos[k].done===q.v&&(af.todos[k].t||'')===q.t);
+  }
+  /* 외부 세부 항목 — 기존 subToggle 그대로(행 하나만 바꿈 · 안에서 xReload) */
+  async function tvSaveOut(q){
+    var x=EXT.subs.filter(function(y){return y.id===q.sid;})[0];
+    if(!x||x.job_id!==q.jid){toast('세부 항목이 바뀌어 저장하지 않았습니다');return false;}
+    if(!!x.done===q.v)return true;
+    await subToggle(q.sid,q.v);
+    var y=EXT.subs.filter(function(z){return z.id===q.sid;})[0]; return !!(y&&!!y.done===q.v);
+  }
+  window.openTodoV=function(){
+    hideViews(); document.querySelectorAll('aside .navb.on').forEach(function(x){x.classList.remove('on');}); offSpecial();
+    $('navTodo').classList.add('on'); $('viewTodo').classList.remove('hide'); renderTodoV();
+  };
+  window.tvSet=function(k,v){TV[k]=(k==='tab'||k==='done')?v:(TV[k]===v?'':v); renderTodoV();};
+  window.tvIn=function(k,el){TV[k]=k==='q'?el.value.trim():el.value; tvBody();};
+  window.tvMonth=function(n){var d=TV.ym||new Date(); TV.ym=n===0?null:new Date(d.getFullYear(),d.getMonth()+n,1); TV.day=null; tvBody();};
+  window.tvDay=function(k){TV.day=k; tvBody();};
+  window.renderTodoV=function(){
+    var b=$('todoBody'); if(!b)return;
+    if(!can('requests')){$('todoSub').textContent='의뢰 관리 권한이 있는 분께 보입니다.'; b.innerHTML=''; return;}
+    $('todoSub').textContent='팀별 세부 업무와 마감을 봅니다. 체크하면 바로 저장됩니다.';
+    if(HOME_LOAD!=='ok'){b.innerHTML='<div class="hm-box hm-empty">'+(HOME_LOAD==='err'?'⚠ 업무 자료를 불러오지 못했습니다. 왼쪽 아래 「새로고침」을 눌러 주세요.':'불러오는 중…')+'</div>'; return;}
+    var ae=document.activeElement, keepQ=ae&&ae.id==='tvQ';
+    var W=tvAll(), ppl={}; W.forEach(function(w){(w.pnames||[]).forEach(function(x){if(!ppl[x[0]])ppl[x[0]]=x[1];});});
+    if(TV.who&&TV.who!=='me'&&TV.who!=='none'&&!ppl[TV.who])TV.who='';
+    var opt=function(v,t,sel){return '<option value="'+esc(v)+'"'+(sel?' selected':'')+'>'+esc(t)+'</option>';};
+    var pk=Object.keys(ppl).sort(function(a,c){return ppl[a].localeCompare(ppl[c],'ko');});
+    b.innerHTML=(EXT.err?'<div class="hm-warn">⚠ 외부 작업 자료 일부를 불러오지 못했습니다. 외부 항목이 빠져 있을 수 있습니다 — 「새로고침」을 눌러 주세요.</div>':'')
+      +'<div class="tv-tabs"><button type="button" class="fl-chip'+(TV.tab==='list'?' on':'')+'" onclick="tvSet(\'tab\',\'list\')">✅ 체크리스트</button><button type="button" class="fl-chip'+(TV.tab==='cal'?' on':'')+'" onclick="tvSet(\'tab\',\'cal\')">🗓 통합 달력</button></div>'
+      +'<div class="fl-chips"><button type="button" class="fl-chip'+(TV.team?'':' on')+'" onclick="tvSet(\'team\',\'\')">전체 팀</button>'
+      +HTEAMS.map(function(t){return '<button type="button" class="tv-chip'+(TV.team===t[0]?' on':'')+'" style="'+hTeamCol(t[0])+'" onclick="tvSet(\'team\',\''+t[0]+'\')">'+esc(t[1])+'</button>';}).join('')+'</div>'
+      +'<div class="fl-bar"><input class="inp" type="search" id="tvQ" placeholder="업체 · 작업 · 할 일 찾기" aria-label="찾기" value="'+esc(TV.q)+'" oninput="tvIn(\'q\',this)">'
+      +'<select class="inp" aria-label="담당자" onchange="tvIn(\'who\',this)">'+opt('','담당자 · 전체',!TV.who)+opt('me','나',TV.who==='me')+opt('none','담당 없음',TV.who==='none')+pk.map(function(k){return opt(k,ppl[k],TV.who===k);}).join('')+'</select>'
+      +'<label class="hm-x" style="display:inline-flex;gap:5px;align-items:center;padding:5px 10px"><input type="checkbox"'+(TV.done?' checked':'')+' onchange="tvSet(\'done\',this.checked)">끝난 것도 보기</label></div>'
+      +'<div id="tvRes"></div>';
+    tvBody();
+    if(keepQ){var q=$('tvQ'); q.focus(); q.setSelectionRange(q.value.length,q.value.length);}
+  };
+  function tvBody(){var R=$('tvRes'); if(!R)return; var W=tvAll().filter(tvWorkPass); R.innerHTML=TV.tab==='cal'?tvCal(W):tvList(W);}
+  function tvList(W){
+    var h=''; TVIDX={};
+    HTEAMS.forEach(function(t){
+      if(TV.team&&TV.team!==t[0])return;
+      var ws=W.filter(function(w){return w.team===t[0]&&w.items.length;}).map(function(w){return {w:w,its:w.items.filter(function(it){return tvItemPass(it)&&tvItHit(w,it);})};}).filter(function(x){return x.its.length;});
+      ws.sort(function(a,b){var f=function(x){var d=x.its.filter(function(i){return !i.done&&i.due;}).map(function(i){return Date.parse(i.due.at);}); return d.length?Math.min.apply(null,d):9e15;}; return f(a)-f(b);});
+      var nOpen=ws.reduce(function(a,x){return a+x.its.filter(function(i){return !i.done;}).length;},0);
+      h+='<div class="tv-sec"><h3 style="'+hTeamCol(t[0])+'">'+esc(t[1])+'<span class="n">남은 항목 '+nOpen+'</span></h3>';
+      if(!ws.length)h+='<div class="hm-empty" style="padding:10px 14px">'+(TV.done?'항목이 없습니다.':'남은 항목이 없습니다.')+'</div>';
+      ws.forEach(function(x){var w=x.w, dn=w.items.filter(function(i){return i.done;}).length;
+        h+='<div class="tv-w"><button type="button" class="tv-wh" onclick="'+w.open+'"><span class="hm-tag">'+esc(w.tag)+'</span><b>'+esc(w.title)+'</b><span class="muted">'+esc(w.sub)+'</span><span class="pg">'+dn+' / '+w.items.length+' 끝 · '+esc(w.who)+'</span></button>'
+          +x.its.map(function(it){TVIDX[it.pend]=it; var pv=TV_PEND[it.pend], ck=pv!=null?pv:it.done;
+            return '<div class="tv-it'+(ck?' done':'')+(pv!=null?' pend':'')+'"><input type="checkbox" aria-label="'+esc(it.t)+' 끝냄"'+(ck?' checked':'')+(pv!=null?' disabled':'')+' onchange="tvToggle(\''+it.pend+'\',this)">'
+            +'<span class="tx">'+esc(it.t)+(pv!=null?' <span class="muted" style="font-size:.74rem">저장 중…</span>':'')+'</span><span class="tv-dd'+tvDueCls(it.due,ck)+'">'+(it.due?tvDueTxt(it.due):'기한 없음')+'</span><span class="hm-who">'+esc(it.who)+'</span></div>';}).join('')+'</div>';});
+      h+='</div>';});
+    return h+'<div class="hm-note">내부 할 일은 담당자 칸이 따로 없어 의뢰 담당자를 보여 줍니다 · 외부 세부 항목은 그 항목 담당(없으면 작업 담당) · 기한은 연결된 기한 묶음의 마감입니다 · 제목을 누르면 원래 창이 열립니다.</div>';
+  }
+  /* 달력 사건 — 체크리스트와 같은 tvAll · 같은 담당 · 같은 찾기 기준
+     지난 마감 갈래는 홈과 같음 : 내부 최종 마감 · 할 일 기한 · 외부 묶음의 마지막 단계 = 마감 지남 / 내부 앞 단계 · 외부 묶음의 앞 단계 = 확인 필요 */
+  function tvEvents(W){
+    var ev=[], now=Date.now();
+    W.forEach(function(w){
+      var add=function(e){if(!tvWhoHit(e.pks))return; if(!(tvHeadHit(w)||tvHas(e.label)||(e.its||[]).some(function(it){return tvHas(it.t+' '+it.who);})))return; e.team=w.team; e.title=w.title; e.tag=e.tag||w.tag; e.open=w.open; ev.push(e);};
+      if(w.kind==='in'){var r=w.r, du=r.due_stages||{}, lab={}; stageSet(r).dues.forEach(function(d){lab[d.k]=d.l;});
+        var fo=/^\d{4}-\d{2}-\d{2}$/.test(du.done||'')&&Date.parse(du.done+'T20:00:00+09:00')<now;
+        Object.keys(du).forEach(function(k){var v=du[k]; if(k==='blog_start'||!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return;
+          add({d:v,at:v+'T20:00:00+09:00',set:false,label:lab[k]||('예전 : '+(OLD_DUE_LABEL[k]||k)),dn:!w.live,last:k==='done',cov:k!=='done'&&fo,pks:w.wpks,who:w.who});});
+        w.items.forEach(function(it){if(!it.due||(it.done&&!TV.done))return;
+          add({d:it.due.at.slice(0,10),at:it.due.at,set:false,label:'할 일 · '+it.t,tag:'할 일',dn:it.done,last:true,todo:true,pks:it.pks,who:w.who,its:[it]});});
+      }else{
+        (w.dues||[]).forEach(function(d){if(d.done&&!TV.done)return;
+          var ks=DKIND.filter(function(k){return d[k[0]+'_at'];}), last=ks[ks.length-1], pk=w.wpks.slice(), nm=w.who==='담당 미정'?[]:[w.who], bi=w.items.filter(function(it){return it.did===d.id;});
+          bi.forEach(function(it){it.pks.forEach(function(k){if(pk.indexOf(k)<0){pk.push(k); if(nm.indexOf(it.who)<0)nm.push(it.who);}});});
+          var lastOver=!!last&&Date.parse(d[last[0]+'_at'])<now;
+          ks.forEach(function(k){var a=d[k[0]+'_at'];
+            add({d:kst(a).d,at:a,set:d[k[0]+'_time_set'],label:k[1]+(d.label?' · '+d.label:''),dn:!!d.done||!w.live,last:k===last,cov:k!==last&&lastOver,pks:pk,who:nm.join(' · ')||'담당 미정',its:bi});});});
+      }});
+    ev.forEach(function(e){var a=Date.parse(e.at); e.cat=e.dn?'dn':a>=now?(a<=now+H48?'soon':'up'):e.last?'over':e.cov?'cov':'chk';});
+    ev.sort(function(a,b){return Date.parse(a.at)-Date.parse(b.at);});
+    return ev;
+  }
+  function tvCal(W){
+    var base=TV.ym||new Date(), y=base.getFullYear(), m=base.getMonth(), first=new Date(y,m,1), start=new Date(y,m,1-first.getDay());
+    var today=kst(new Date().toISOString()).d, ev=tvEvents(W), by={}; ev.forEach(function(e){(by[e.d]=by[e.d]||[]).push(e);});
+    var sel=TV.day||(today.slice(0,7)===tvKey(first).slice(0,7)?today:tvKey(first)), mk=tvKey(first).slice(0,7), mev=ev.filter(function(e){return e.d.slice(0,7)===mk;});
+    var h='<div class="cal-top"><button type="button" class="hm-x" onclick="tvMonth(-1)" aria-label="지난달">◀</button><b>'+y+'년 '+(m+1)+'월</b><button type="button" class="hm-x" onclick="tvMonth(1)" aria-label="다음 달">▶</button><button type="button" class="hm-x" onclick="tvMonth(0)">이번 달</button>'
+      +'<span class="muted" style="font-size:.78rem;margin-left:auto">이달 마감 '+mev.length+'건 · 지남 '+mev.filter(function(e){return e.cat==='over';}).length+' · 확인 필요 '+mev.filter(function(e){return e.cat==='chk';}).length+'</span></div><div class="cal">'
+      +['일','월','화','수','목','금','토'].map(function(x){return '<div class="wd">'+x+'</div>';}).join('');
+    for(var i=0;i<42;i++){var dt=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i), k=tvKey(dt), es=by[k]||[];
+      if(i===35&&dt.getMonth()!==m)break;
+      h+='<button type="button" class="dy'+(dt.getMonth()!==m?' out':'')+(k===today?' today':'')+(k===sel?' sel':'')+'" onclick="tvDay(\''+k+'\')" aria-label="'+(dt.getMonth()+1)+'월 '+dt.getDate()+'일 마감 '+es.length+'건"><span class="d">'+dt.getDate()+'</span>'
+        +es.slice(0,3).map(function(e){return '<span class="cal-ev'+(e.cat==='over'?' late':e.cat==='chk'?' chk':'')+(e.cat==='dn'?' dn':'')+'" style="'+hTeamCol(e.team)+'" title="'+esc(e.title+' · '+e.label)+'">'+esc(e.title)+'</span>';}).join('')
+        +(es.length>3?'<span class="cal-more">+'+(es.length-3)+'</span>':'')+'</button>';}
+    h+='</div>';
+    var sk=kst(sel+'T12:00:00+09:00'), list=by[sel]||[];
+    var lt={over:function(e){return ['over',hLeft(e.at)];},chk:function(){return ['chk','확인 필요'];},cov:function(){return ['','지남 · 마감에 포함'];},soon:function(e){return ['soon',hLeft(e.at)];},up:function(e){return ['',hLeft(e.at)];},dn:function(){return ['','끝남'];}};
+    h+='<div class="hm-sec" style="margin-top:12px"><h2>'+(+sel.slice(5,7))+'월 '+(+sel.slice(8,10))+'일('+sk.wd+')<span>'+list.length+'건 · 줄을 누르면 원래 창</span></h2><div class="hm-box cal-list" style="padding:4px 10px">'
+      +(list.length?list.map(function(e){var L=lt[e.cat](e); return '<button type="button" class="hm-it" onclick="'+e.open+'"><span class="hm-left '+L[0]+'">'+L[1]+'</span>'
+        +'<span><span class="hm-tm" style="'+hTeamCol(e.team)+'">'+esc(hTeamName(e.team))+'</span><span class="hm-tag">'+esc(e.tag)+'</span><b>'+esc(e.title)+'</b></span>'
+        +'<span class="lb" style="font-size:.8rem">'+esc(e.label)+(e.set?' · '+kst(e.at).t:'')+(e.cat==='chk'?' 지남':e.cat==='cov'?' · 같은 묶음 최종 마감이 지나 홈에서는 「마감 지남」 한 건으로 셉니다':'')+'</span><span class="hm-who">'+esc(e.who)+'</span></button>';}).join('')
+        :'<div class="hm-empty" style="padding:12px 6px">이날 마감이 없습니다.</div>')+'</div></div>';
+    return h+'<div class="hm-note">빨간 줄 = 마감 지남(최종 마감 · 할 일 기한이 지났는데 끝나지 않음) · 보라 줄 = 확인 필요(앞 단계 마감이 지났는데 끝났는지 기록 없음 · 홈과 같은 기준) · 흐린 글씨 = 끝난 것 · 담당 · 찾기 기준은 체크리스트와 같습니다.</div>';
   }
 
   /* 작업 창의 기한 묶음 한 줄 */
