@@ -12,12 +12,11 @@
    🔴 영상 · 휴대폰 · 지도 · 대화 모형은 CSS 로 그린 예시 그림입니다. 실제 계정 · 숫자(팔로워 · 조회수)를 넣지 마세요.
       성과 숫자(○배 · ○%)는 근거 자료 없이 쓰지 않습니다.
 
-   🔴 내용 · 금액은 메인 index.html 의 <section id="v-sns"> 와 같은 값 (SNS 채널팀 최종 매뉴얼 · 2026-10-12).
-      금액을 바꾸면 메인 #v-sns · /apply/sns/ · /apply/content-sub.js · 이 파일(표 + 맨 아래 SNS · PICK 값)도 같이 바꾸십시오.
-      금액은 매뉴얼의 부가세 포함 값 그대로입니다. 1.1 을 곱하지 마세요.
+   🔴 가격은 공개하지 않습니다(2026-12-29). 이 파일에는 금액 · 할인율 · 계산기를 다시 넣지 마십시오.
+      가격은 내부 가격 PDF 로만 관리하고, 화면에는 「가격은 상담 후 안내합니다」만 둡니다.
+      내용(항목 이름 · 포함 범위)은 메인 index.html 의 <section id="v-sns"> 와 맞춥니다 (SNS 채널팀 최종 매뉴얼 · 2026-10-12).
    🔴 다시 넣지 마세요 — 「계정을 만들어 드립니다」 「댓글에 답해 드립니다」 「방문해서 도와드립니다」.
       「계정 개설은 제공하지 않습니다 · 포함하지 않습니다」라고도 적지 마세요 — 이용약관이 아직 「채널 개설」입니다.
-   🔴 「골라 보세요」 합계는 묶음 할인가가 아니라 «개별 금액을 더한 값»입니다. 할인처럼 보이게 바꾸지 마세요.
    🔴 로고 — 인스타그램 = 공식 글리프 모양(단색) · 카카오톡 = 앱 아이콘 그대로 (simple-icons 13.21.0 경로).
       네이버(블로그 · 플레이스)는 네이버 브랜드 가이드의 「자기 상품 · 서비스 광고 목적 사용 금지」 때문에 로고를 쓰지 않습니다.
 
@@ -31,12 +30,12 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <title>SNS 채널 · 지도 · 상담 · 인투마케팅</title>
-<meta name="description" content="인투마케팅 SNS 채널 — 네이버 · 구글 · 카카오맵 · 티맵 지도 등록과 디자인 세팅, 네이버 톡톡 · 카카오톡 채널 상담 연결과 자동응답, 블로그 · 인스타그램 · 유튜브 세팅과 매월 업로드까지 한 회사에서. 계정은 고객 소유 · 모든 작업 원격 진행 (부가세 포함 가격 공개).">
+<meta name="description" content="인투마케팅 SNS 채널 — 네이버 · 구글 · 카카오맵 · 티맵 지도 등록과 디자인 세팅, 네이버 톡톡 · 카카오톡 채널 상담 연결과 자동응답, 블로그 · 인스타그램 · 유튜브 세팅과 매월 업로드까지 한 회사에서. 계정은 고객 소유 · 모든 작업 원격 진행 · 가격은 상담 후 안내.">
 <link rel="canonical" href="https://intomarketing.co.kr/sns/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="인투마케팅">
 <meta property="og:title" content="SNS 채널 · 지도 · 상담 · 인투마케팅">
-<meta property="og:description" content="SNS로 알리고, 지도에서 찾고, 상담으로 이어지게 — 지도 4곳 385,000원 · 상담 채널 110,000원 · 블로그 + 인스타 495,000원 (부가세 포함)">
+<meta property="og:description" content="SNS로 알리고, 지도에서 찾고, 상담으로 이어지게 — 지도 4곳 등록 · 상담 채널 연결 · 블로그 + 인스타 세팅 · 가격은 상담 후 안내">
 <meta property="og:url" content="https://intomarketing.co.kr/sns/">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:image" content="https://intomarketing.co.kr/og-main.png">
@@ -285,6 +284,7 @@ header{position:sticky;top:0;z-index:60;background:rgba(18,41,77,.94);
 .opt:active{transform:scale(.96)}
 .opt[aria-pressed="true"]{border-color:transparent;background:var(--oc);color:var(--ot)}
 .opt .ck{display:inline-block;width:1.2em}
+span.opt{display:inline-flex;align-items:center;cursor:default;border-color:transparent;background:var(--oc);color:var(--ot)}   /* 12/29 가격 비공개 — 누르는 단추 대신 이름표 */
 .pick .r{flex:0 1 340px}
 .pick .r small{display:block;font-size:var(--t-sm);color:#B9B5C9}
 .pick .sum{display:flex;align-items:baseline;gap:8px}
@@ -328,29 +328,6 @@ header{position:sticky;top:0;z-index:60;background:rgba(18,41,77,.94);
 .pnote{margin-top:14px;font-size:var(--t-base);color:var(--muted);line-height:1.85;max-width:84ch}
 .pnote b{color:var(--ink)}
 .pnote a{color:var(--sns-ink);font-weight:700;text-decoration:underline;text-underline-offset:3px}
-/* 정기 콘텐츠 계산기 — 인스타그램 1채널 기준 */
-.calc{margin-top:20px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);border-radius:28px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px var(--line)}
-.calc-in{padding:clamp(24px,3vw,40px)}
-.calc-in h3{font-size:clamp(18px,1.8vw,22px);font-weight:800;letter-spacing:-.02em}
-.calc-in .cs{margin-top:4px;color:var(--muted);font-size:var(--t-sm)}
-.field{margin-top:26px}
-.field label,.field .lb{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:var(--t-base)}
-.field output{color:var(--sns-ink);font-size:clamp(22px,2.2vw,28px);font-weight:800;font-variant-numeric:tabular-nums}
-.field input[type=range]{width:100%;margin-top:10px;accent-color:var(--sns);height:28px;cursor:pointer}
-.ticks{display:flex;justify-content:space-between;font-size:var(--t-xs);color:var(--muted);font-weight:600}
-.seg{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
-.seg button{min-width:48px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #D7D2E3;background:#fff;color:var(--ink);font-weight:700;cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--sns-ink);border-color:var(--sns-ink);color:#fff}
-.calc-out{padding:clamp(24px,3vw,40px);background:var(--ink);color:#fff;display:flex;flex-direction:column}
-.calc-out small{color:#CFCBE0;font-size:var(--t-sm);font-weight:700}
-.calc-out .tot{margin-top:6px;font-size:clamp(40px,4.4vw,58px);font-weight:800;letter-spacing:-.04em;line-height:1.1;font-variant-numeric:tabular-nums}
-.calc-out .tot i{font-style:normal;font-size:.4em;font-weight:700;margin-left:4px}
-.calc-out dl{margin:22px 0 0;display:grid;gap:8px;font-size:var(--t-base)}
-.calc-out dl div{display:flex;justify-content:space-between;gap:12px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.16)}
-.calc-out dt{color:#DCD8EA}
-.calc-out dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.calc-out .cn{margin-top:auto;padding-top:18px;color:#CFCBE0;font-size:var(--t-sm);line-height:1.6}
-
 /* ══════════ 7. 안내 · 환불 ══════════ */
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .kc{padding:26px 28px}
@@ -414,7 +391,7 @@ footer .cr{margin-top:12px;color:#6D8CB8;font-size:var(--t-xs)}
   .link{grid-template-columns:minmax(0,1fr)}
   .conn{height:44px}.conn svg{transform:rotate(90deg)}
   .g3,.g2{grid-template-columns:minmax(0,1fr)}
-  .calc,.ctabox{grid-template-columns:minmax(0,1fr)}
+  .ctabox{grid-template-columns:minmax(0,1fr)}
   .hero-under .btns{margin-left:0}
 }
 @media(max-width:640px){
@@ -551,8 +528,8 @@ footer .cr{margin-top:12px;color:#6D8CB8;font-size:var(--t-xs)}
     </div>
 
     <div class="hero-under">
-      <div class="chips"><span class="chip c-map">지도 4곳 385,000원</span><span class="chip c-chat">상담 채널 110,000원</span><span class="chip c-sns">블로그 + 인스타 495,000원</span></div>
-      <small>부가세 포함 · 계정은 고객 소유 · 모든 작업 원격</small>
+      <div class="chips"><span class="chip c-map">지도 4곳 등록 · 세팅</span><span class="chip c-chat">상담 채널 연결</span><span class="chip c-sns">블로그 + 인스타 세팅</span></div>
+      <small>가격은 상담 후 안내 · 계정은 고객 소유 · 모든 작업 원격</small>
       <div class="btns"><a class="btn btn-ink" href="/apply/sns/">SNS 채널 신청<span class="arr" aria-hidden="true">→</span></a><a class="btn btn-line" href="#works">작업 사례 보기</a></div>
     </div>
   </div>
@@ -575,19 +552,19 @@ footer .cr{margin-top:12px;color:#6D8CB8;font-size:var(--t-xs)}
 <!-- ══════════ 3. 세 갈래 자세히 — 지도 · 상담 먼저, 진하게 ══════════ -->
 <section class="sec" id="detail" aria-labelledby="detail-h">
   <div class="w">
-    <h2 class="sr" id="detail-h">지도 세팅 · 상담 채널 · SNS 채널 금액</h2>
+    <h2 class="sr" id="detail-h">지도 세팅 · 상담 채널 · SNS 채널 안내</h2>
     <div class="g3">
       <div class="pc pc-map rv">
         <span class="k">지도 세팅</span>
         <h3>등록 + 디자인 세팅<br>따로 고를 수 있습니다</h3>
         <div class="rows">
-          <div><span>네이버 지도</span><b>66,000 / 88,000</b></div>
-          <div><span>구글 지도</span><b>66,000 / 66,000</b></div>
-          <div><span>카카오맵</span><b>55,000 / 55,000</b></div>
-          <div><span>티맵</span><b>33,000 / 22,000</b></div>
+          <div><span>네이버 지도</span><b>등록 · 디자인 세팅</b></div>
+          <div><span>구글 지도</span><b>등록 · 디자인 세팅</b></div>
+          <div><span>카카오맵</span><b>등록 · 디자인 세팅</b></div>
+          <div><span>티맵</span><b>등록 · 디자인 세팅</b></div>
         </div>
-        <div class="tot"><span>4곳 전체</span><s>451,000</s><b>385,000</b></div>
-        <span class="nt">금액: 등록 / 디자인 세팅 · 이미 등록된 지도는 디자인 세팅만</span>
+        <div class="tot"><b>상담 후 안내</b></div>
+        <span class="nt">등록과 디자인 세팅은 따로 고를 수 있습니다 · 이미 등록된 지도는 디자인 세팅만</span>
       </div>
       <div class="pc pc-chat rv">
         <span class="k">상담 채널</span>
@@ -597,42 +574,42 @@ footer .cr{margin-top:12px;color:#6D8CB8;font-size:var(--t-xs)}
           <div><b>자동응답</b> · 자주 받는 질문에 먼저 답하게</div>
           <div><b>교육</b> · 사용 방법 1시간 (원격)</div>
         </div>
-        <div class="tot"><b>110,000</b><span style="font-weight:700">원 · 1회</span></div>
+        <div class="tot"><b>상담 후 안내</b></div>
         <span class="nt">실제 고객 응대는 현장에서 직접 하십니다</span>
       </div>
       <div class="pc pc-sns rv">
         <span class="k">SNS 채널</span>
         <h3>세팅부터<br>매달 업로드까지</h3>
         <div class="rows">
-          <div><span>네이버 블로그 <small style="color:var(--muted)">홈페이지형</small></span><b>330,000</b></div>
-          <div><span>인스타그램</span><b>220,000</b></div>
-          <div><span>블로그 + 인스타 묶음</span><b style="color:var(--sns-ink)">495,000</b></div>
-          <div><span>유튜브</span><b>231,000</b></div>
+          <div><span>네이버 블로그 <small style="color:var(--muted)">홈페이지형</small></span><b>세팅</b></div>
+          <div><span>인스타그램</span><b>세팅</b></div>
+          <div><span>블로그 + 인스타</span><b style="color:var(--sns-ink)">함께 세팅</b></div>
+          <div><span>유튜브</span><b>세팅</b></div>
         </div>
-        <div style="margin-top:auto;font-size:var(--t-base);color:var(--muted)">정기 콘텐츠 <b style="color:var(--ink)">월 132,000원 + 건당 금액</b> · <a href="#monthly" style="color:var(--sns-ink);font-weight:700;text-decoration:underline;text-underline-offset:3px">자세히</a></div>
+        <div style="margin-top:auto;font-size:var(--t-base);color:var(--muted)">정기 콘텐츠 <b style="color:var(--ink)">매월 업로드</b> · <a href="#monthly" style="color:var(--sns-ink);font-weight:700;text-decoration:underline;text-underline-offset:3px">자세히</a></div>
       </div>
     </div>
-    <p class="allnote rv">모든 금액 부가세 포함 · 단위 원 · 모든 작업 원격 진행 · 계정은 고객 소유 · 플랫폼 심사 기간은 작업 기한에서 제외 · 최종 금액은 견적서로 안내</p>
+    <p class="allnote rv">가격은 상담 후 견적서로 안내 · 모든 작업 원격 진행 · 계정은 고객 소유 · 플랫폼 심사 기간은 작업 기한에서 제외</p>
   </div>
 </section>
 
-<!-- ══════════ 4. 골라서 합계 — 🔴 묶음 할인가가 아니라 개별 금액의 합 ══════════ -->
+<!-- ══════════ 4. 고를 수 있는 것 — 12/29 가격 비공개로 합계 계산을 뺐습니다 ══════════ -->
 <section class="sec" id="pick" aria-labelledby="pick-h">
   <div class="w">
     <div class="pick rv">
       <div class="l">
-        <h2 id="pick-h">필요한 것을 골라 보세요</h2>
-        <div class="opts" id="opts">
-          <button class="opt" type="button" data-k="map" aria-pressed="true" style="--oc:var(--map);--ot:#fff"><span class="ck" aria-hidden="true">✓</span>지도 4곳 385,000</button>
-          <button class="opt" type="button" data-k="chat" aria-pressed="true" style="--oc:var(--chat);--ot:var(--ink)"><span class="ck" aria-hidden="true">✓</span>상담 채널 110,000</button>
-          <button class="opt" type="button" data-k="sns" aria-pressed="false" style="--oc:var(--sns);--ot:#fff"><span class="ck" aria-hidden="true">+</span>블로그 + 인스타 495,000</button>
+        <h2 id="pick-h">필요한 것만 고르시면 됩니다</h2>
+        <div class="opts">
+          <span class="opt" style="--oc:var(--map);--ot:#fff">지도 4곳 등록 · 세팅</span>
+          <span class="opt" style="--oc:var(--chat);--ot:var(--ink)">상담 채널 연결</span>
+          <span class="opt" style="--oc:var(--sns);--ot:#fff">블로그 + 인스타 세팅</span>
         </div>
         <p class="what">지도 = 4곳 등록 + 디자인 세팅 · 상담 = 네이버 톡톡 · 카카오톡 채널 연결 · SNS = 블로그 + 인스타 세팅 묶음</p>
       </div>
-      <div class="r" aria-live="polite">
-        <small>개별 금액 합계</small>
-        <p class="sum"><b id="pick-sum">495,000</b><span>원</span></p>
-        <small>묶음 할인가가 아닌 단순 합계입니다 · 최종 금액은 견적서로 안내</small>
+      <div class="r">
+        <small>가격 안내</small>
+        <p class="what" style="margin-top:8px;color:#fff;font-size:var(--t-base);line-height:1.7">가격은 상담 후 안내합니다. 필요한 항목과 일정을 정리해 견적서로 보내 드립니다. 상담과 견적은 무료입니다.</p>
+        <p style="margin-top:18px"><a class="btn btn-line" href="/#contact">상담 문의</a></p>
       </div>
     </div>
   </div>
@@ -661,7 +638,7 @@ footer .cr{margin-top:12px;color:#6D8CB8;font-size:var(--t-xs)}
   </div>
 </section>
 
-<!-- ══════════ 6. 정기 콘텐츠 + 비용 표 — 🔴 금액은 메인 #v-sns 와 같은 값 ══════════ -->
+<!-- ══════════ 6. 정기 콘텐츠 + 항목 표 — 🔴 12/29부터 금액은 싣지 않습니다(내부 가격 PDF) ══════════ -->
 <section class="sec" id="monthly" aria-labelledby="monthly-h">
   <div class="w">
     <p class="eyebrow rv"><span class="chip c-sns">SNS · 정기 콘텐츠</span></p>
@@ -676,69 +653,39 @@ footer .cr{margin-top:12px;color:#6D8CB8;font-size:var(--t-xs)}
       <li class="rv"><span class="no">06</span><br><span class="when">다음 달 5영업일 안</span><h3>월간 리포트</h3><p>성과를 정리하고 다음 달 계획을 제안합니다.</p></li>
     </ol>
 
-    <h3 class="ph3 rv"><b>정기 콘텐츠</b> — 월 결제 금액 <small>단위 원</small></h3>
-    <p class="pnote rv" style="margin-top:0;margin-bottom:14px"><b>월 금액 = 기본 운영비 + (건당 금액 × 건수) + 영상 제작비</b>입니다. 묶음 상품이 아니며, 업로드 건수에 따라 합산합니다.</p>
-    <div class="ptw rv" role="region" aria-label="정기 콘텐츠 금액표" tabindex="0">
+    <h3 class="ph3 rv"><b>정기 콘텐츠</b> — 맡길 수 있는 항목</h3>
+    <p class="pnote rv" style="margin-top:0;margin-bottom:14px">월 금액은 <b>기본 운영에 업로드 건수와 영상 제작 여부</b>를 더해 정합니다. 묶음 상품이 아닙니다.</p>
+    <div class="ptw rv" role="region" aria-label="정기 콘텐츠 항목" tabindex="0">
       <table class="ptab">
-        <thead><tr><th scope="col">항목</th><th scope="col" class="r">금액</th></tr></thead>
+        <thead><tr><th scope="col">항목</th><th scope="col" class="r">기준</th></tr></thead>
         <tbody>
-          <tr class="best"><th scope="row">기본 운영비 <span class="sm">채널 1개</span></th><td class="r">월 132,000</td></tr>
-          <tr><th scope="row">채널 추가마다</th><td class="r">월 +44,000</td></tr>
-          <tr><th scope="row">인스타 디자인 제작</th><td class="r">장당 10,000</td></tr>
-          <tr><th scope="row">인스타 업로드 · 기획 <span class="sm">월 건수에 따라 건당 금액이 달라집니다</span></th>
-              <td class="r"><span class="tier">건당 22,000<small>월 1 ~ 7건</small></span><span class="tier">16,500<small>월 8 ~ 11건</small></span><span class="tier">11,000<small>월 12건 이상</small></span></td></tr>
-          <tr><th scope="row">블로그 글 <span class="sm">고객 공식 블로그에 작성 · 발행. 이미지 제작은 장당 10,000 별도</span></th><td class="r">건당 77,000</td></tr>
-          <tr><th scope="row">쇼츠 · 릴스 업로드 관리</th><td class="r">편당 11,000</td></tr>
-          <tr><th scope="row">유튜브 롱폼 업로드 관리</th><td class="r">편당 33,000</td></tr>
-          <tr><th scope="row">유튜브 채널 관리</th><td class="r">월 66,000</td></tr>
+          <tr class="best"><th scope="row">기본 운영비 <span class="sm">채널 1개</span></th><td class="r">월 단위</td></tr>
+          <tr><th scope="row">채널 추가마다</th><td class="r">채널마다 추가</td></tr>
+          <tr><th scope="row">인스타 디자인 제작</th><td class="r">장 단위</td></tr>
+          <tr><th scope="row">인스타 업로드 · 기획</th><td class="r">건 단위</td></tr>
+          <tr><th scope="row">블로그 글 <span class="sm">고객 공식 블로그에 작성 · 발행. 이미지 제작은 별도</span></th><td class="r">건 단위</td></tr>
+          <tr><th scope="row">쇼츠 · 릴스 업로드 관리</th><td class="r">편 단위</td></tr>
+          <tr><th scope="row">유튜브 롱폼 업로드 관리</th><td class="r">편 단위</td></tr>
+          <tr><th scope="row">유튜브 채널 관리</th><td class="r">월 단위</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="pnote rv">예) 인스타 게시물 1건당 3장 기준 — 월 4건 <b>340,000</b> · 월 8건 <b>504,000</b> · 월 12건 <b>624,000</b> (기본 운영비 132,000 + (디자인 30,000 + 업로드 건당 금액) × 건수). 영상 포함 시 영상 제작비는 <a href="/#video">영상 가격표</a>를 따릅니다.</p>
+    <p class="pnote rv"><b>가격은 상담 후 안내합니다.</b> 필요한 항목과 일정을 정리해 견적서로 보내 드립니다. 상담과 견적은 무료입니다. 영상을 포함하면 영상 제작비가 더해집니다(<a href="/#video">영상 제작 안내</a>).</p>
+    <p class="rv" style="margin-top:18px"><a class="btn btn-line" href="/#contact">상담 문의</a></p>
 
-    <!-- 계산기 — 인스타그램 1채널 · 정기 콘텐츠만. 값은 아래 <script> 의 SNS 에서 읽습니다 -->
-    <div class="calc rv" id="calc" role="group" aria-labelledby="calc-h">
-      <div class="calc-in">
-        <h3 id="calc-h">인스타그램 정기 콘텐츠 — 월 금액 계산</h3>
-        <p class="cs">채널 1개 · 장기 계약 할인 전 · 부가세 포함</p>
-        <div class="field">
-          <label for="c-n">한 달 게시물 수 <output id="o-n" for="c-n">4건</output></label>
-          <input type="range" id="c-n" min="1" max="20" step="1" value="4">
-          <div class="ticks" aria-hidden="true"><span>1건</span><span>8건</span><span>12건</span><span>20건</span></div>
-        </div>
-        <div class="field">
-          <span class="lb" id="l-p">게시물 1건당 장수 <output id="o-p">3장</output></span>
-          <div class="seg" role="group" aria-labelledby="l-p" id="c-p">
-            <button type="button" data-v="1" aria-pressed="false">1장</button><button type="button" data-v="2" aria-pressed="false">2장</button><button type="button" data-v="3" aria-pressed="true">3장</button><button type="button" data-v="5" aria-pressed="false">5장</button><button type="button" data-v="10" aria-pressed="false">10장</button>
-          </div>
-        </div>
-      </div>
-      <div class="calc-out" aria-live="polite">
-        <small>예상 월 금액</small>
-        <p class="tot"><span id="r-tot">340,000</span><i>원</i></p>
-        <dl>
-          <div><dt>기본 운영비</dt><dd id="r-base">132,000</dd></div>
-          <div><dt>디자인 <span id="r-dq">3장 × 4건</span></dt><dd id="r-des">120,000</dd></div>
-          <div><dt>업로드 · 기획 <span id="r-uq">22,000 × 4건</span></dt><dd id="r-up">88,000</dd></div>
-        </dl>
-        <p class="cn">블로그 글 · 영상 · 채널 추가는 빠진 예시입니다. 최종 금액은 견적서로 안내합니다.</p>
-      </div>
-    </div>
-
-    <h3 class="ph3 rv"><b>추가 금액 · 할인</b></h3>
-    <div class="ptw rv" role="region" aria-label="추가 금액과 할인" tabindex="0">
+    <h3 class="ph3 rv"><b>추가 작업 기준</b></h3>
+    <div class="ptw rv" role="region" aria-label="추가 작업 기준" tabindex="0">
       <table class="ptab">
         <thead><tr><th scope="col">항목</th><th scope="col">기준</th></tr></thead>
         <tbody>
-          <tr><th scope="row">계획표에 없는 추가 건</th><td>인스타 — 디자인 장당 10,000 + 업로드 22,000 · 블로그 건당 77,000 · 영상은 영상 가격표</td></tr>
-          <tr><th scope="row">지점 추가</th><td>지점당 해당 항목의 70%</td></tr>
-          <tr><th scope="row">세팅안 추가 수정</th><td>회당 33,000 (포함된 수정 1회 이후)</td></tr>
-          <tr><th scope="row">장기 계약 할인</th><td>정기 콘텐츠 3개월 10% · 6개월 20% (일시불 선결제)</td></tr>
-          <tr><th scope="row">세팅비 할인</th><td>정기 콘텐츠 3개월 이상 계약 시 메인 세팅비 165,000 할인 (중도 해지 시 할인분 공제)</td></tr>
+          <tr><th scope="row">계획표에 없는 추가 건</th><td>인스타 · 블로그 · 영상 모두 건마다 따로 견적서로 안내합니다</td></tr>
+          <tr><th scope="row">지점 추가</th><td>지점마다 따로 견적서로 안내합니다</td></tr>
+          <tr><th scope="row">세팅안 추가 수정</th><td>포함된 수정 1회 이후에는 회당 추가 비용이 있습니다 (상담 때 안내)</td></tr>
+          <tr><th scope="row">장기 계약</th><td>계약 기간에 따라 할인합니다. 자세한 조건은 상담 때 안내합니다.</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="pnote rv">모든 금액은 <b>부가세 포함</b>입니다. 세팅은 작업 전 전액, 정기 콘텐츠는 매월 결제일에 선결제합니다. 채널 세팅에는 채널 점검과 원격 교육(30분 ~ 1시간)이 포함됩니다. <a href="/payment/">결제 시점과 환불 기준 보기 →</a></p>
+    <p class="pnote rv">견적서의 금액은 <b>부가세 포함</b>입니다. 세팅은 작업 전 전액, 정기 콘텐츠는 매월 결제일에 선결제합니다. 채널 세팅에는 채널 점검과 원격 교육(30분 ~ 1시간)이 포함됩니다. <a href="/payment/">결제 시점과 환불 기준 보기 →</a></p>
   </div>
 </section>
 
@@ -812,27 +759,8 @@ footer .cr{margin-top:12px;color:#6D8CB8;font-size:var(--t-xs)}
 </footer>
 
 <script>
-/* ══════════════════════════════════════════════════════════════
-   💰 금액 — 🔴 메인 #v-sns 표 · /apply/sns/ · /apply/content-sub.js 와 같은 값 (부가세 포함 · 1.1 곱하지 않음)
-   ══════════════════════════════════════════════════════════════ */
-const SNS = {
-  base: 132000,                 // 정기 콘텐츠 기본 운영비 (채널 1개, 월)
-  design: 10000,                // 인스타 디자인 제작 (장당)
-  upload: [                     // 인스타 업로드 · 기획 (건당) — 월 건수 구간
-    { min: 12, won: 11000 },
-    { min: 8,  won: 16500 },
-    { min: 1,  won: 22000 }
-  ]
-};
-const PICK = {                  // 「골라 보세요」 — 개별 금액 (합계는 단순 덧셈 · 묶음 할인 아님)
-  map: 385000,                  // 지도 4곳 등록 + 디자인 세팅 (4곳 전체가)
-  chat: 110000,                 // 상담 채널 (네이버 톡톡 · 카카오톡 채널)
-  sns: 495000                   // 블로그 + 인스타그램 세팅 묶음
-};
-
 (function(){
   'use strict';
-  var won = function(n){ return Number(n).toLocaleString('ko-KR'); };
   var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
 
   /* ── 첫 화면 영상 일시정지 ── */
@@ -842,49 +770,6 @@ const PICK = {                  // 「골라 보세요」 — 개별 금액 (합
     pause.textContent = on ? '재생' : '일시정지';
     pause.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
-
-  /* ── 골라서 합계 ── */
-  var opts = $$('#opts .opt');
-  var pickSum = function(){
-    var t = 0;
-    opts.forEach(function(b){
-      var on = b.getAttribute('aria-pressed') === 'true';
-      b.querySelector('.ck').textContent = on ? '✓' : '+';
-      if(on) t += PICK[b.dataset.k];
-    });
-    document.getElementById('pick-sum').textContent = won(t);
-  };
-  opts.forEach(function(b){ b.addEventListener('click', function(){
-    b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); pickSum();
-  }); });
-  pickSum();
-
-  /* ── 정기 콘텐츠 계산기 ── */
-  var nIn = document.getElementById('c-n'), pBox = document.getElementById('c-p');
-  if(nIn && pBox){
-    var pages = 3;
-    var calc = function(){
-      var n = +nIn.value;
-      var per = SNS.upload.filter(function(t){ return n >= t.min; })[0].won;
-      var des = SNS.design * pages * n, up = per * n;
-      document.getElementById('o-n').textContent = n + '건';
-      document.getElementById('o-p').textContent = pages + '장';
-      document.getElementById('r-base').textContent = won(SNS.base);
-      document.getElementById('r-dq').textContent = pages + '장 × ' + n + '건';
-      document.getElementById('r-des').textContent = won(des);
-      document.getElementById('r-uq').textContent = won(per) + ' × ' + n + '건';
-      document.getElementById('r-up').textContent = won(up);
-      document.getElementById('r-tot').textContent = won(SNS.base + des + up);
-    };
-    nIn.addEventListener('input', calc);
-    pBox.addEventListener('click', function(e){
-      var b = e.target.closest('button'); if(!b) return;
-      pages = +b.dataset.v;
-      $$('button', pBox).forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-      calc();
-    });
-    calc();
-  }
 
   /* ── 손전화 메뉴 ── */
   var burger = document.getElementById('burger'), sheet = document.getElementById('msheet');

@@ -2,10 +2,10 @@
 <html lang="ko" class="no-js">
 <!-- ══════════════════════════════════════════════════════════════
    영상 세부페이지 ( intomarketing.co.kr/video/ )   2026-11-11 첫 판 · 9번 창
-   모양 = 영상팀이 준 참고 사이트(어두운 바탕 · 세로로 좁은 큰 영어 글씨 · 둥근 큰 카드 · 흐르는 띠) 느낌. 글 = 메인 #v-video 의 문구 · 금액에서만 가져옴
+   모양 = 영상팀이 준 참고 사이트(어두운 바탕 · 세로로 좁은 큰 영어 글씨 · 둥근 큰 카드 · 흐르는 띠) 느낌. 글 = 메인 #v-video 의 문구에서 가져옴
    🔴 영상 작업물은 사내용이라 비공개 — 카드의 화면 칸은 CSS 그림만. 공개 가능한 영상을 받으면 .media 안을 바꿀 것
-   🔴 금액은 메인 #v-video 와 같은 값(60초 기준 · 부가세 포함). 메인을 고치면 여기도
-   🔴 가격 표 전체 · 옵션 · 결제는 메인 /#video 에 있음(「가격 자세히 보기」)
+   🔴 가격은 공개하지 않습니다(2026-12-29 대표 결정) — 화면에는 「상담 후 안내」만. 금액은 내부 가격 PDF 에만 둡니다.
+      저장소가 공개라 주석 · 메타 태그에도 금액을 다시 넣지 마십시오
    🔴 머리말 · 손전화 메뉴 · 하단은 메인 index.html 복사본(디자인 세부페이지에서 가져옴). 사업자 정보 블록 · 「ESC 학원지원」 줄 · 인투오피스 줄을 지우지 마십시오
    🔴 기한 약속(「○영업일 안에」)을 넣지 마십시오
    🔴 이 파일은 처음 한 번만 조립 도구로 만들었습니다. 이제부터는 이 파일을 직접 고치십시오
@@ -53,7 +53,7 @@
   --bg:#0B0C0F; --card:#14161B; --card-2:#0F1014; --cl:#23262D;
   --ink:#ECEAE6; --muted:#A3A4AB; --pill:#25272E; --pill-ink:#C9CAD0;
   --peach:#F2D9CB; --peach-2:#B9978A;       /* 큰 글씨 그라데이션 (참고 사이트의 은색 → 살구색) */
-  --up:#A6E36B;                              /* 가격 줄 화살표 · REC 점 옆 강조 */
+  --up:#A6E36B;                              /* PRICE 줄 화살표 · REC 점 옆 강조 */
   --cw:1160px; --gut:clamp(20px,4vw,32px);
 }
 *{box-sizing:border-box}
@@ -334,7 +334,7 @@ footer .cr{color:#6C727A}
          현장 촬영부터 진행하거나, 보유하신 원본으로 <b>편집만</b> 진행할 수 있습니다.</p>
       <div class="acts">
         <a class="btn btn-w" href="/apply/video/">영상 의뢰서 쓰기 →</a>
-        <a class="btn btn-line" href="/#video">가격 자세히 보기</a>
+        <a class="btn btn-line" href="/#video">자세히 보기</a>
       </div>
     </div>
     <!-- 오른쪽 그림 — 카메라 화면 모양(그림 파일 없이 CSS 로만). 실제 작업물이 아닙니다 -->
@@ -355,7 +355,7 @@ footer .cr{color:#6C727A}
 <!-- ══════════ 만드는 영상 — 카드 ══════════
      🔴 영상 작업물은 사내용이라 비공개입니다(포트폴리오 게재 규칙). 카드의 화면 칸은 CSS 그림만 둡니다.
         영상팀이 «공개해도 되는» 영상을 주면 각 .media 안의 그림을 그 영상(또는 썸네일)로 바꾸십시오.
-     🔴 금액은 메인 #v-video 표와 같은 값(60초 기준 · 부가세 포함). 메인을 고치면 여기도. -->
+     🔴 가격은 공개하지 않습니다 — 「상담 후 안내」만 둡니다(금액은 내부 가격 PDF). -->
 <section class="sec" id="works">
   <div class="w">
     <h2 class="big">WHAT WE MAKE</h2>
@@ -369,7 +369,7 @@ footer .cr{color:#6C727A}
           <h3><span class="en">SHORT-FORM</span>숏폼</h3>
           <p class="pills"><span>세로형</span><span>릴스</span><span>쇼츠</span><span>틱톡</span></p>
           <p class="desc">릴스 · 쇼츠 · 틱톡용 세로형 단편 영상입니다. 한 편에 하나의 메시지만 담는 것을 원칙으로 합니다.</p>
-          <p class="price"><span class="pl">PRICE</span><span><b>25,000</b>원 편집만</span><span><b>155,000</b>원 기획 + 촬영 + 편집</span></p>
+          <p class="price"><span class="pl">PRICE</span><span>상담 후 안내</span></p>
         </div>
         <a class="go" href="/apply/video/" aria-label="숏폼 의뢰하기">→</a>
       </div>
@@ -383,7 +383,7 @@ footer .cr{color:#6C727A}
           <h3><span class="en">PROMO SKETCH</span>홍보 스케치</h3>
           <p class="pills"><span>가로형</span><span>현장 촬영</span><span>짐벌 · 드론 선택</span></p>
           <p class="desc">현장 분위기를 담는 영상입니다. 매장 · 공간 소개나 행사 기록에 씁니다.</p>
-          <p class="price"><span class="pl">PRICE</span><span><b>150,000</b>원 편집만</span><span><b>530,000</b>원 기획 + 촬영 + 편집</span></p>
+          <p class="price"><span class="pl">PRICE</span><span>상담 후 안내</span></p>
         </div>
         <a class="go" href="/apply/video/" aria-label="홍보 스케치 의뢰하기">→</a>
       </div>
@@ -397,7 +397,7 @@ footer .cr{color:#6C727A}
           <h3><span class="en">INTERVIEW</span>홍보 인터뷰</h3>
           <p class="pills"><span>사람이 말하는 영상</span><span>출연자 1명 기준</span><span>인터뷰 추가 가능</span></p>
           <p class="desc">사람이 직접 말하는 영상입니다. 대본 구성부터 촬영 · 편집까지 수행합니다.</p>
-          <p class="price"><span class="pl">PRICE</span><span><b>200,000</b>원 편집만</span><span><b>600,000</b>원 기획 + 촬영 + 편집</span></p>
+          <p class="price"><span class="pl">PRICE</span><span>상담 후 안내</span></p>
         </div>
         <a class="go" href="/apply/video/" aria-label="홍보 인터뷰 의뢰하기">→</a>
       </div>
@@ -411,15 +411,18 @@ footer .cr{color:#6C727A}
           <h3><span class="en">EXPLAINER</span>정보전달 영상</h3>
           <p class="pills"><span>설명</span><span>강의</span><span>안내</span><span>챕터 구성</span></p>
           <p class="desc">설명 · 강의 · 안내처럼 내용을 전하는 영상입니다. 여러 차례 촬영한 소스를 한 편으로 구성하는 것도 포함합니다.</p>
-          <p class="price"><span class="pl">PRICE</span><span><b>200,000</b>원 편집만</span><span><b>600,000</b>원 기획 + 촬영 + 편집</span></p>
+          <p class="price"><span class="pl">PRICE</span><span>상담 후 안내</span></p>
         </div>
         <a class="go" href="/apply/video/" aria-label="정보전달 영상 의뢰하기">→</a>
       </div>
     </article>
 
-    <p class="note">금액은 <b>60초 기준 · 부가세 포함</b>이며, 선택한 작업(기획 · 촬영 · 편집)만 합산합니다.
-       60초를 넘으면 60초마다 합계의 50%를 더합니다. 촬영은 1회 120분 기준입니다.
-       강의 영상 · 촬영만 의뢰 · 옵션은 <a href="/#video">가격 자세히 보기</a>에서 확인하실 수 있습니다.</p>
+    <p class="note">기획 · 촬영 · 편집 중 필요한 작업만 골라 의뢰하실 수 있습니다. 촬영은 1회 120분 기준입니다.
+       강의 영상 · 촬영만 의뢰 · 옵션도 상담 때 함께 안내합니다.<br>
+       <b>가격은 상담 후 안내합니다.</b> 필요한 항목과 일정을 정리해 견적서로 보내 드립니다. 상담과 견적은 무료입니다.</p>
+    <div class="acts">
+      <a class="btn btn-line" href="/#contact">상담 문의</a>
+    </div>
   </div>
 </section>
 
@@ -437,26 +440,26 @@ footer .cr{color:#6C727A}
   </div>
 </section>
 
-<!-- ══════════ 추천 패키지 — 🔴 메인 #v-video 「추천 패키지」 표와 같은 값. 기한 약속(영업일)은 여기 넣지 않음 ══════════ -->
+<!-- ══════════ 추천 패키지 — 🔴 구성만 보여 주고 가격은 「상담 후 안내」. 기한 약속(영업일)은 여기 넣지 않음 ══════════ -->
 <section class="sec">
   <div class="w">
     <h2 class="big">PACKAGES</h2>
-    <p class="sub">자주 선택되는 구성 — 개별 항목 합계와 같은 금액입니다</p>
+    <p class="sub">자주 선택되는 구성입니다</p>
     <div class="pk">
       <div class="pkc">
         <p class="pkn">STANDARD</p>
-        <p class="pkp"><b>630,000</b>원</p>
+        <p class="pkp">상담 후 안내</p>
         <p class="pkd">첫 제작 · 매장 · 공간 소개 홍보영상</p>
         <ul><li>기획</li><li>촬영 120분 · 짐벌</li><li>본편 60초</li><li>숏폼(30초) 1편</li><li>수정 1회</li></ul>
       </div>
       <div class="pkc hi">
         <p class="pkn">PREMIUM</p>
-        <p class="pkp"><b>1,045,000</b>원</p>
+        <p class="pkp">상담 후 안내</p>
         <p class="pkd">광고 활용 · 외관 · 주변까지 촬영하는 구성</p>
         <ul><li>기획 + 콘티</li><li>촬영 240분 · 짐벌 · 드론</li><li>모션그래픽</li><li>본편 1분 30초</li><li>숏폼(30초) 2편</li><li>수정 2회</li></ul>
       </div>
     </div>
-    <p class="note">부가세 포함입니다. 편집만 필요하거나 예산이 정해진 경우 별도 구성으로 조정합니다.</p>
+    <p class="note">가격은 상담 후 안내합니다. 편집만 필요하거나 예산이 정해진 경우 별도 구성으로 조정합니다.</p>
   </div>
 </section>
 
