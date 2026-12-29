@@ -129,6 +129,22 @@
   .hm-org .r>em{font-style:normal;font-size:.74rem;font-weight:800;color:var(--muted);min-width:70px}
   .hm-org .p{border:1px solid var(--line);border-radius:8px;padding:2px 8px;background:var(--surface-2)}
   .hm-org .p i{font-style:normal;font-size:.7rem;color:var(--muted);margin-left:4px}
+  /* 업무 진행 현황 · 통합 조회 (12/29 P4-A A3) */
+  .fl-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+  .fl-bar .inp{width:auto;padding:7px 10px;font-size:.84rem;border-radius:9px}
+  .fl-bar input.inp{flex:1 1 200px;min-width:160px}
+  .fl-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .fl-chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 11px;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer;color:var(--ink)}
+  .fl-chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .fl-chip .n{font-weight:600;opacity:.7;margin-left:3px;font-variant-numeric:tabular-nums}
+  .fl-sum{font-size:.8rem;color:var(--muted);margin:4px 0 6px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .fl-it{display:grid;grid-template-columns:96px minmax(0,1fr) 190px 130px;gap:10px;align-items:center;padding:9px 6px;border-top:1px solid var(--line);font-size:.86rem;cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;color:inherit;font-family:inherit}
+  .fl-it:hover,.fl-it:focus-visible{background:var(--surface-2)}
+  .fl-st{font-size:.76rem;font-weight:800;border-radius:999px;padding:2px 8px;text-align:center;white-space:nowrap;background:var(--surface-2);color:var(--ink)}
+  .fl-st.s1{background:#EEF2F8;color:#4A5B78}.fl-st.s2{background:#E5F0FF;color:#2D5BB8}.fl-st.s3{background:#EEE8FB;color:#5B3FA8}.fl-st.s4{background:#FCE6E3;color:#B4433A}.fl-st.s5{background:#E4F4EA;color:#2E7A4B}.fl-st.s6{background:#F1F1F1;color:#7A7A7A}
+  .fl-dd{font-size:.8rem}.fl-dd .over{color:var(--bad);font-weight:800}.fl-dd .chk{color:#5B3FA8;font-weight:800}.fl-dd .soon{color:#B5530A;font-weight:800}
+  .fl-more{font-size:.7rem;font-weight:700;color:var(--muted);border:1px dashed var(--line);border-radius:5px;padding:0 5px;margin-left:4px}
+  @media(max-width:860px){.fl-it{grid-template-columns:86px 1fr}.fl-it .fl-dd,.fl-it .hm-who{grid-column:2}.fl-bar .inp{flex:1 1 140px}}
   @media(max-width:860px){.hm-num{min-width:110px}.hm-num .v{font-size:1.3rem}.hm-it{grid-template-columns:86px 1fr}.hm-it .hm-who,.hm-it .lb{grid-column:2}.hm-2{grid-template-columns:1fr}.hm-tbl{font-size:.8rem}.hm-tbl th,.hm-tbl td{padding:6px 3px}}
   /* 내부 | 외부 · 업무별 | 업체별 전환 (2026-11-02 이은총 님) */
   .side{overflow-y:auto}
@@ -1177,6 +1193,8 @@
          🔴 아직 만들지 않은 화면(팀별 투두리스트)은 단추를 두지 않음 — A4 에서 그 화면과 함께 넣음. 홈은 A2(12/28)에서 넣음. 단추의 보이기 조건 · 하는 일은 그대로이고 자리만 옮김. -->
     <button class="navb" id="navHome" type="button" onclick="openHome()"><svg class="ni" aria-hidden="true"><use href="#i-chart"/></svg>홈</button>   <!-- 12/28 A2 — 모든 직원 · 첫 화면 -->
     <div class="side-lbl" id="lblWork">업무 진행 현황</div>
+    <!-- 통합 조회 (12/29 P4-A A3) — 내부 의뢰 + 외부 작업을 한 목록에서. 조회만 · 의뢰 관리 권한(requests)이 있어야 보임. 아래 내부 | 외부 화면은 그대로 -->
+    <button class="navb hide" id="navFlow" type="button" onclick="openFlow()"><svg class="ni" aria-hidden="true"><use href="#i-todo"/></svg>통합 조회</button>
     <div class="seg" id="scopeSeg" aria-label="내부 · 외부">
       <button class="on" type="button" data-scope="in">내부</button>
       <button type="button" data-scope="out">외부</button>
@@ -1274,6 +1292,11 @@
     <section id="viewHome" class="hide">
       <div class="head"><div><h1>홈</h1><p id="homeSub">불러오는 중…</p></div></div>
       <div id="homeBody"></div>
+    </section>
+    <!-- 업무 진행 현황 · 통합 조회 (12/29 P4-A A3) -->
+    <section id="viewFlow" class="hide">
+      <div class="head"><div><h1>업무 진행 현황 · 통합 조회</h1><p id="flowSub">내부 의뢰와 외부 작업을 한곳에서 봅니다.</p></div></div>
+      <div id="flowBody"></div>
     </section>
     <!-- 의뢰 리스트 -->
     <section id="viewList">
@@ -2275,8 +2298,8 @@
      전에는 «화면을 모두 숨기는 목록»이 여섯 곳에 따로 적혀 있었고, 그중 두 곳은 일부가 빠져 있었습니다
      (외부 화면 열기 · 외부 프로젝트 / 팀 누르기). 그래서 외부에서 주소 모음 · 결과물.Zip · 관리 화면을 보다가 프로젝트를 누르면 두 화면이 겹쳐 보였습니다.
      🔴 화면(section)을 새로 만들면 이 목록에만 더하면 됩니다. 화면을 보이는 일은 각 자리에서 그대로 합니다. */
-  var VIEWS=['viewHome','viewList','viewStaff','viewSet','viewLinks','viewPf','viewSite','viewPartner','viewExt','viewMy','viewBoss','viewFee'];
-  function hideViews(){VIEWS.forEach(function(v){var e=$(v); if(e)e.classList.add('hide');}); var nh=$('navHome'); if(nh)nh.classList.remove('on');}   /* 홈 단추 칠은 화면을 바꿀 때마다 지움 (12/28 A2) */
+  var VIEWS=['viewHome','viewFlow','viewList','viewStaff','viewSet','viewLinks','viewPf','viewSite','viewPartner','viewExt','viewMy','viewBoss','viewFee'];
+  function hideViews(){VIEWS.forEach(function(v){var e=$(v); if(e)e.classList.add('hide');}); ['navHome','navFlow'].forEach(function(id){var nh=$(id); if(nh)nh.classList.remove('on');});}   /* 홈 단추 칠은 화면을 바꿀 때마다 지움 (12/28 A2) */
   var AREAS={web:'홈페이지 제작',sns:'SNS 채널',design:'그래픽 디자인',
              video:'영상 제작',blog:'블로그 · 리뷰',etc:'기타'};
   var KINDS_OF={web:['홈페이지','앱','프로그램'],sns:['SNS'],design:['디자인'],
@@ -2409,7 +2432,7 @@
     if(me.role==='owner'||can('manage_staff')){$('navStaff').classList.remove('hide');$('navSet').classList.remove('hide');$('navSite').classList.remove('hide');$('navPartner').classList.remove('hide');}
     mnLoad();   /* 업무 매뉴얼 날짜 — 직원 전원 */
     if(can('requests'))$('navPf').classList.remove('hide');
-    if(can('requests'))$('navSearch').classList.remove('hide');   /* 검색 — 외부 자료 · 의뢰를 읽을 수 있는 직원만 (11/24 나-1124-6) */   /* 결과물.Zip — 의뢰 관리 권한이 있는 직원만 (11/19) */
+    if(can('requests')){$('navSearch').classList.remove('hide');$('navFlow').classList.remove('hide');}   /* 검색 — 외부 자료 · 의뢰를 읽을 수 있는 직원만 (11/24 나-1124-6) */   /* 결과물.Zip — 의뢰 관리 권한이 있는 직원만 (11/19) */
     if(can('blog_admin')||can('blog_review'))$('navBlog').classList.remove('hide');
     /* 의뢰 관리 권한이 없으면 문의·견적을 아예 안 보여 줍니다 (2026-09-29).
        서버(RLS)도 같은 규칙이라 화면을 억지로 열어도 내용이 안 옵니다. */
@@ -2468,7 +2491,7 @@
     if($('viewStaff').classList.contains('hide')===false)renderStaff();
     if(SCOPE==='out')renderExt();
     if(!$('viewMy').classList.contains('hide'))renderMy();
-    if(!$('viewHome').classList.contains('hide'))renderHome();   /* 12/28 A2 */
+    homeRefresh();   /* 12/28 A2 · 12/29 A3 — 홈 · 통합 조회 중 보이는 쪽을 다시 그림 */
     if(manual)toast('새로고침 완료');
     openFromHash();
     welMaybe();   /* 첫 접속 창 — 자료를 다 불러온 뒤 «오늘 내 업무»를 셈 (12/28 A2) */
@@ -5092,7 +5115,7 @@
   var HTEAMS=[['video','영상'],['design','디자인'],['sns','SNS'],['blog','블로그'],['web','웹사이트'],['etc','총괄 · 기타']];
   var HSTAGES=['접수','업무 진행','컨펌','피드백','완료','단계 밖'];
   var HCAT={over:['마감 지남','over'],chk:['확인 필요','chk'],soon:['48시간 안','soon']};
-  function homeRefresh(){var v=$('viewHome'); if(v&&!v.classList.contains('hide'))renderHome();}
+  function homeRefresh(){var v=$('viewHome'); if(v&&!v.classList.contains('hide'))renderHome(); var f=$('viewFlow'); if(f&&!f.classList.contains('hide'))renderFlow();}   /* 저장 뒤 홈 · 통합 조회 다시 그림 */
   function hName(id){var x=STAFF.filter(function(s){return s.id===id;})[0]; return x?(x.name||'이름 없음'):(HOME_STAFF_ERR?'담당자 확인 안 됨':'(지운 계정)');}   /* 이메일은 쓰지 않음 · 직원 목록을 못 불러왔으면 «미배정»으로 보이지 않게 */
   function hTeamCol(t){var c=XCOL[t==='etc'?'manage':t]||XCOL.manage;return 'background:'+c[1]+';color:'+c[2];}
   function hTeamName(t){for(var i=0;i<HTEAMS.length;i++)if(HTEAMS[i][0]===t)return HTEAMS[i][1];return t;}
@@ -5110,9 +5133,12 @@
   function hStageReq(r){var s=r.status||'';if(s==='완료')return '완료';if(s==='보류'||s==='취소')return '단계 밖';if(s==='진행중')return '업무 진행';return '접수';}
   function hStageJob(j){
     if(j.status==='완료')return '완료'; if(j.status==='중단')return '단계 밖';
-    var rp=jobReps(j.id)[0]; if(rp&&rp.result==='수정 요청')return '피드백';
     if(j.status==='시작 전')return '접수';
     if(j.status==='중간 컨펌'||j.status==='최종 컨펌'||j.status==='최종 제출')return '컨펌';
+    /* 피드백 = 수정 요청을 받고 «작업 중 · 자료 대기»로 돌아온 작업 (12/29 A3 보완)
+       · 지금 상태(컨펌 · 완료 · 관리 …)가 지난 수정 요청보다 먼저 — 옛 피드백 기록으로 단계를 바꾸지 않음
+       · 최근 보고 = 작업 전체 보고(회차 보고 · 결과물 올림은 뺌, 기존 lastRep 와 같음) */
+    var rp=lastRep(j.id); if(rp&&rp.result==='수정 요청'&&(j.status==='작업 중'||j.status==='자료 대기'))return '피드백';
     return '업무 진행';}
   function hLeft(at){var ms=Date.parse(at)-Date.now(),a=Math.abs(ms),h=Math.floor(a/3600e3),d=Math.floor(h/24);
     var t=d>=1?d+'일'+(h%24?' '+(h%24)+'시간':''):(h>=1?h+'시간':Math.max(1,Math.round(a/60e3))+'분');
@@ -5124,7 +5150,7 @@
     var push=function(cat,pts,base){if(!pts.length)return; pts.sort(function(a,b){return Date.parse(a.at)-Date.parse(b.at);});
       out.push(Object.assign({cat:cat,at:pts[0].at,set:pts[0].set,label:pts[0].label,more:pts.length-1},base));};
     hReqs().forEach(function(r){if(!inLive(r))return;
-      var base={tag:'내부',title:r.academy_name||'(이름 없음)',sub:AREAS[groupOf(r)]||'',who:r.assignee_id?hName(r.assignee_id):'담당자 미배정',team:hTeamOfReq(r),open:"openDetail('"+r.id+"')",mine:!!(ME&&r.assignee_id===ME.id)};
+      var base={key:'r:'+r.id,tag:'내부',title:r.academy_name||'(이름 없음)',sub:AREAS[groupOf(r)]||'',who:r.assignee_id?hName(r.assignee_id):'담당자 미배정',team:hTeamOfReq(r),open:"openDetail('"+r.id+"')",mine:!!(ME&&r.assignee_id===ME.id)};
       var du=r.due_stages||{}, lab={}; stageSet(r).dues.forEach(function(d){lab[d.k]=d.l;});
       var over=[],chk=[],up=[];
       Object.keys(du).forEach(function(k){var v=du[k]; if(k==='blog_start'||!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return;
@@ -5138,7 +5164,7 @@
         if(a<now)push('over',[pt],b); else if(a<=now+H48)push('soon',[pt],b);});
     });
     EXT.jobs.forEach(function(j){if(!jobActive(j))return; var p=pjOf(j.project_id); if(!p||p.status==='종료')return;
-      var base={tag:'외부',title:j.title,sub:p.short_name||p.name,who:(j.member_ids||[]).map(memName).filter(Boolean).join(' · ')||'담당 미정',team:hTeamOfJob(j),open:"jbOpen('"+j.id+"')",mine:!!(isMine(j)||isMgr(j.project_id)),pid:p.id};
+      var base={key:'j:'+j.id,tag:'외부',title:j.title,sub:p.short_name||p.name,who:(j.member_ids||[]).map(memName).filter(Boolean).join(' · ')||'담당 미정',team:hTeamOfJob(j),open:"jbOpen('"+j.id+"')",mine:!!(isMine(j)||isMgr(j.project_id)),pid:p.id};
       var over=[],chk=[],up=[];
       /* 완료가 확실한 것 = 묶음의 「끝남」 체크뿐. 작업 상태(중간 컨펌 · 최종 컨펌 · 최종 제출)로는 끝난 것으로 보지 않음 (12/29 보완)
          묶음마다 : 마지막 단계가 지남 → 마감 지남(그 묶음의 앞 단계는 따로 묻지 않음) · 앞 단계만 지남 → 확인 필요 */
@@ -5260,6 +5286,142 @@
   }
   window.welGo=function(w){$('welcome').classList.add('hide'); if(w==='my')openMy(); else openHome();};
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('welcome').classList.contains('hide'))welGo('home');});
+
+  /* ─────────────────────────────────────────────
+     업무 진행 현황 · 통합 조회 (12/29 P4-A A3 · 설계 4장)
+     · DB 그대로 — 내부 의뢰(DATA) + 외부 작업(EXT.jobs)을 화면에서만 한 목록으로 합침 · 조회만(쓰기 없음)
+     · 한 건 = 한 줄 : 의뢰는 자기 서비스 목록의 줄 하나(hReqs) · 외부 프로젝트에 연결된 의뢰는 그 프로젝트 줄(「연결」)로 한 번
+     · 마감 갈래는 홈과 같은 homeDue · 누르면 원래 창(의뢰 상세 · 작업 창) · 금액 없음
+     ───────────────────────────────────────────── */
+  var FL={team:'',stage:'live',pj:'',who:'',due:'',q:''}, FL_MAX=200;
+  var FL_STG=[['live','진행 중'],['접수','접수'],['업무 진행','업무 진행'],['컨펌','컨펌'],['피드백','피드백'],['완료','완료'],['단계 밖','단계 밖'],['all','전체']];
+  var FL_LIVE={'접수':1,'업무 진행':1,'컨펌':1,'피드백':1};
+  function flLinks(){   /* 의뢰 id → 연결된 «보이는» 프로젝트 전부(EXT.projects 차례) */
+    var ord={},m={}; EXT.projects.forEach(function(p,i){if(pjShown(p))ord[p.id]=i;});
+    (EXT.links||[]).forEach(function(l){if(!(l.project_id in ord))return; var a=m[l.request_id]||(m[l.request_id]=[]); if(a.indexOf(l.project_id)<0)a.push(l.project_id);});
+    Object.keys(m).forEach(function(k){m[k].sort(function(a,b){return ord[a]-ord[b];});}); return m;}
+  function flNextReq(r){var now=Date.now(),pts=[],du=r.due_stages||{},lab={}; if(!inLive(r))return null;
+    stageSet(r).dues.forEach(function(d){lab[d.k]=d.l;});
+    Object.keys(du).forEach(function(k){var v=du[k]; if(k==='blog_start'||!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return; pts.push({at:v+'T20:00:00+09:00',set:false,label:lab[k]||('예전 : '+(OLD_DUE_LABEL[k]||k))});});
+    (Array.isArray(r.todos)?r.todos:[]).forEach(function(t){if(!t.done&&/^\d{4}-\d{2}-\d{2}$/.test(t.due||''))pts.push({at:t.due+'T20:00:00+09:00',set:false,label:'할 일 · '+(t.t||'')});});
+    pts=pts.filter(function(x){return Date.parse(x.at)>=now;}).sort(function(a,b){return Date.parse(a.at)-Date.parse(b.at);}); return pts[0]||null;}
+  function flNextJob(j,p){var now=Date.now(),pts=[]; if(!jobActive(j)||!p||p.status==='종료')return null;
+    jobDues(j.id).forEach(function(d){if(d.done)return; DKIND.forEach(function(k){var a=d[k[0]+'_at']; if(a&&Date.parse(a)>=now)pts.push({at:a,set:d[k[0]+'_time_set'],label:k[1]+(d.label?' · '+d.label:'')});});});
+    pts.sort(function(a,b){return Date.parse(a.at)-Date.parse(b.at);}); return pts[0]||null;}
+  function flPerson(k,name){return {k:k,n:name};}
+  function flRows(){
+    if(!can('requests'))return [];
+    var now=Date.now(), lk=flLinks(), act={}, cats={};
+    hPjs().forEach(function(p){act[p.id]=1;});
+    homeDue().forEach(function(x){var c=cats[x.key]||(cats[x.key]={}); if(!c[x.cat]||Date.parse(x.at)<Date.parse(c[x.cat].at))c[x.cat]={at:x.at,set:x.set,label:x.label};});
+    var out=[];
+    hReqs().forEach(function(r){
+      /* 연결 = 보이는 프로젝트 전부(진행 중 먼저, 없으면 종료) — 의뢰마다 한 줄 · 첫 프로젝트 이름 + 「+n곳 연결」 (12/29 보완 : 종료 프로젝트 연결도 표시) */
+      var pids=lk[r.id]||[], live=pids.filter(function(id){return act[id];}), prim=live[0]||pids[0]||null, pp=prim?pjOf(prim):null, ppEnd=!!(pp&&pp.status==='종료');
+      var who=r.assignee_id?hName(r.assignee_id):'담당자 미배정';
+      out.push({key:'r:'+r.id,kind:'in',team:hTeamOfReq(r),stage:hStageReq(r),tag:pp?'연결':'내부',
+        title:r.academy_name||'(이름 없음)',sub:(pp?(pp.short_name||pp.name)+(ppEnd?' (종료)':'')+' · ':'')+(AREAS[groupOf(r)]||''),status:normStatus(r.status),
+        who:who,people:r.assignee_id?[flPerson('s:'+r.assignee_id,who)]:[],pids:pids,pname:pp?(pp.short_name||pp.name):'',
+        extra:pids.length>1?pids.length-1:0,cats:cats['r:'+r.id]||{},next:flNextReq(r),open:"openDetail('"+r.id+"')"});});
+    EXT.jobs.forEach(function(j){var p=pjOf(j.project_id); if(!p)return;
+      var ms=(j.member_ids||[]).map(function(id){return EXT.members.filter(function(m){return m.id===id;})[0];}).filter(Boolean);
+      var people=ms.map(function(m){return m.staff_id?flPerson('s:'+m.staff_id,STAFF.some(function(x){return x.id===m.staff_id&&x.name;})?hName(m.staff_id):m.person_name):flPerson('n:'+m.person_name,m.person_name);});
+      out.push({key:'j:'+j.id,kind:'out',team:hTeamOfJob(j),stage:hStageJob(j),tag:'외부',title:j.title,
+        sub:(p.short_name||p.name)+(p.status==='종료'?' (종료)':''),status:j.status,who:people.map(function(x){return x.n;}).join(' · ')||'담당 미정',
+        people:people,pids:[p.id],pname:p.short_name||p.name,extra:0,cats:cats['j:'+j.id]||{},next:flNextJob(j,p),open:"jbOpen('"+j.id+"')"});});
+    return out;
+  }
+  function flRank(x){return x.cats.over?0:x.cats.chk?1:x.cats.soon?2:3;}
+  function flPass(x,skip){var now=Date.now(), sk=function(k){return skip===k||(Array.isArray(skip)&&skip.indexOf(k)>=0);};
+    if(!sk('team')&&FL.team&&x.team!==FL.team)return false;
+    if(!sk('stage')){if(FL.stage==='live'?!FL_LIVE[x.stage]:(FL.stage!=='all'&&x.stage!==FL.stage))return false;}
+    if(FL.pj==='none'){if(x.pids.length)return false;}else if(FL.pj&&x.pids.indexOf(FL.pj)<0)return false;
+    if(FL.who==='none'){if(x.people.length)return false;}
+    else if(FL.who==='me'){if(!ME||!x.people.some(function(p){return p.k==='s:'+ME.id;}))return false;}
+    else if(FL.who&&!x.people.some(function(p){return p.k===FL.who;}))return false;
+    if(FL.due){var c=x.cats;
+      if(FL.due==='over'&&!c.over)return false; if(FL.due==='chk'&&!c.chk)return false; if(FL.due==='soon'&&!c.soon)return false;
+      if(FL.due==='week'&&!(c.soon||(x.next&&Date.parse(x.next.at)<=now+7*864e5)))return false;
+      if(FL.due==='nodue'&&(c.over||c.chk||x.next||!FL_LIVE[x.stage]))return false;}
+    if(FL.q){var q=FL.q.toLowerCase(), t=[x.title,x.sub,x.who,x.status,x.pname].join(' ').toLowerCase(); if(t.indexOf(q)<0)return false;}
+    return true;}
+  /* 마감 칸 — 마감 필터를 고르면 그 마감을 보여 줌 · 같은 건의 다른 갈래는 작은 글씨로 (12/29 보완) */
+  function flDD(x){var c=x.cats, k, h='', d=FL.due, main;
+    var f=function(pt){k=kst(pt.at);return esc(pt.label)+' · '+(+k.d.slice(5,7))+'/'+(+k.d.slice(8,10))+'('+k.wd+')'+(pt.set?' '+k.t:'');};
+    var O=function(){return '<span class="over">'+hLeft(c.over.at)+'</span> · '+f(c.over);},
+        C=function(){return '<span class="chk">확인 필요</span> · '+f(c.chk)+' 지남';},
+        N=function(){return (c.soon&&Date.parse(c.soon.at)===Date.parse(x.next.at)?'<span class="soon">'+hLeft(x.next.at)+'</span>':'<span class="muted">'+hLeft(x.next.at)+'</span>')+' · '+f(x.next);};
+    if(d==='over'&&c.over)main='over'; else if(d==='chk'&&c.chk)main='chk'; else if(d==='soon'&&c.soon)main='soon'; else if(d==='week'&&x.next)main='next';
+    else if(d==='nodue')main='none'; else main=c.over?'over':c.chk?'chk':x.next?'next':'none';
+    if(main==='over')h=O(); else if(main==='chk')h=C();
+    else if(main==='soon')h='<span class="soon">'+hLeft(c.soon.at)+'</span> · '+f(c.soon);
+    else if(main==='next')h=N(); else h='<span class="muted">'+(FL_LIVE[x.stage]?'다가오는 마감 없음':'—')+'</span>';
+    var oth=[]; if(main!=='over'&&c.over)oth.push('마감 지남'); if(main!=='chk'&&c.chk)oth.push('확인 필요'); if(main!=='soon'&&main!=='next'&&c.soon)oth.push('48시간 안');
+    return h+(oth.length?' <span class="fl-more">외 '+oth.join(' · ')+'</span>':'');}
+  function flStCls(s){return {'접수':'s1','업무 진행':'s2','컨펌':'s3','피드백':'s4','완료':'s5','단계 밖':'s6'}[s]||'';}
+  function flItem(x){
+    return '<button type="button" class="fl-it" onclick="'+x.open+'"><span class="fl-st '+flStCls(x.stage)+'">'+esc(x.stage)+'</span>'
+      +'<span><span class="hm-tm" style="'+hTeamCol(x.team)+'">'+esc(hTeamName(x.team))+'</span><span class="hm-tag">'+esc(x.tag)+'</span><b>'+esc(x.title)+'</b> <span class="muted">'+esc(x.sub)+' · '+esc(x.status)+'</span>'
+      +(x.extra?'<span class="fl-more" title="다른 프로젝트에도 연결된 의뢰 — 한 번만 셉니다">+'+x.extra+'곳 연결</span>':'')+'</span>'
+      +'<span class="fl-dd">'+flDD(x)+'</span><span class="hm-who">'+esc(x.who)+'</span></button>';}
+  window.openFlow=function(){
+    hideViews(); document.querySelectorAll('aside .navb.on').forEach(function(x){x.classList.remove('on');}); offSpecial();
+    $('navFlow').classList.add('on'); $('viewFlow').classList.remove('hide'); renderFlow();
+  };
+  window.flSet=function(k,v){FL[k]=(FL[k]===v&&k!=='stage')?'':v; flApply();};
+  window.flCell=function(t,s){FL.team=t; FL.stage=s||'all'; flApply();};
+  window.flInput=function(k,el){FL[k]=k==='q'?el.value.trim():el.value; flApply();};
+  window.flReset=function(){FL={team:'',stage:'live',pj:'',who:'',due:'',q:''}; renderFlow();};
+  var FLR=[];
+  window.renderFlow=function(){
+    var b=$('flowBody'); if(!b)return;
+    if(!can('requests')){$('flowSub').textContent='의뢰 관리 권한이 있는 분께 보입니다.'; b.innerHTML=''; return;}
+    $('flowSub').textContent='내부 의뢰와 외부 작업을 한곳에서 봅니다. 줄을 누르면 원래 상세 화면이 열립니다.';
+    if(HOME_LOAD!=='ok'){b.innerHTML='<div class="hm-box hm-empty">'+(HOME_LOAD==='err'?'⚠ 업무 자료를 불러오지 못했습니다. 왼쪽 아래 「새로고침」을 눌러 주세요.':'불러오는 중…')+'</div>'; return;}
+    FLR=flRows();
+    var pjs=EXT.projects.filter(function(p){return pjShown(p);}), on=pjs.filter(function(p){return p.status!=='종료';}), off=pjs.filter(function(p){return p.status==='종료';});
+    if(FL.pj&&FL.pj!=='none'&&!pjs.some(function(p){return p.id===FL.pj;}))FL.pj='';
+    var opt=function(v,t,sel){return '<option value="'+esc(v)+'"'+(sel?' selected':'')+'>'+esc(t)+'</option>';};
+    var pjSel='<select class="inp" aria-label="프로젝트" onchange="flInput(\'pj\',this)">'+opt('','프로젝트 · 전체',!FL.pj)+opt('none','프로젝트 없는 내부 의뢰',FL.pj==='none')
+      +(on.length?'<optgroup label="진행 중">'+on.map(function(p){return opt(p.id,p.short_name||p.name,FL.pj===p.id);}).join('')+'</optgroup>':'')
+      +(off.length?'<optgroup label="종료">'+off.map(function(p){return opt(p.id,p.short_name||p.name,FL.pj===p.id);}).join('')+'</optgroup>':'')+'</select>';
+    var ppl={}; FLR.forEach(function(x){x.people.forEach(function(p){if(!ppl[p.k])ppl[p.k]=p.n;});});
+    var pk=Object.keys(ppl).sort(function(a,b){return ppl[a].localeCompare(ppl[b],'ko');}); if(FL.who&&FL.who!=='me'&&FL.who!=='none'&&!ppl[FL.who])FL.who='';
+    var whoSel='<select class="inp" aria-label="담당자" onchange="flInput(\'who\',this)">'+opt('','담당자 · 전체',!FL.who)+opt('me','나',FL.who==='me')+opt('none','담당 없음',FL.who==='none')
+      +pk.map(function(k){return opt(k,ppl[k],FL.who===k);}).join('')+'</select>';
+    var dueSel='<select class="inp" aria-label="마감기한" onchange="flInput(\'due\',this)">'+[['','마감 · 전체'],['over','마감 지남'],['chk','확인 필요'],['soon','48시간 안'],['week','7일 안'],['nodue','다가오는 마감 없음']].map(function(o){return opt(o[0],o[1],FL.due===o[0]);}).join('')+'</select>';
+    b.innerHTML=(EXT.err?'<div class="hm-warn">⚠ 외부 작업 자료 일부를 불러오지 못했습니다. 외부 줄이 빠져 있을 수 있습니다 — 「새로고침」을 눌러 주세요.</div>':'')
+      +'<div class="fl-bar"><input class="inp" type="search" id="flQ" placeholder="업체 · 작업 · 프로젝트 · 담당자 찾기" aria-label="찾기" value="'+esc(FL.q)+'" oninput="flInput(\'q\',this)">'+pjSel+whoSel+dueSel
+      +'<button type="button" class="hm-x" onclick="flReset()">처음 상태로</button></div>'
+      +'<div class="fl-chips" id="flTeams"></div><div class="fl-chips" id="flStages"></div><div id="flRes"></div>';
+    flApply();
+  };
+  function flApply(){
+    var R=$('flRes'); if(!R)return;
+    var base=FLR.filter(function(x){return flPass(x,'team');});
+    $('flTeams').innerHTML='<button type="button" class="fl-chip'+(FL.team?'':' on')+'" onclick="flSet(\'team\',\'\')">전체 팀<span class="n">'+base.length+'</span></button>'
+      +HTEAMS.map(function(t){var n=base.filter(function(x){return x.team===t[0];}).length;
+        return '<button type="button" class="fl-chip'+(FL.team===t[0]?' on':'')+'" onclick="flSet(\'team\',\''+t[0]+'\')">'+esc(t[1])+'<span class="n">'+n+'</span></button>';}).join('');
+    var sb=FLR.filter(function(x){return flPass(x,'stage');});
+    $('flStages').innerHTML=FL_STG.map(function(s){var n=s[0]==='all'?sb.length:s[0]==='live'?sb.filter(function(x){return FL_LIVE[x.stage];}).length:sb.filter(function(x){return x.stage===s[0];}).length;
+      return '<button type="button" class="fl-chip'+(FL.stage===s[0]?' on':'')+'" onclick="flSet(\'stage\',\''+s[0]+'\')">'+esc(s[1])+'<span class="n">'+n+'</span></button>';}).join('');
+    /* 팀 × 단계 표 — 고른 팀 · 단계와 상관없이 전체(프로젝트 · 담당자 · 마감 · 찾기 조건만 걸림) · 아래 목록만 팀 · 단계로 거름 (12/29 보완) */
+    var tb=FLR.filter(function(x){return flPass(x,['team','stage']);});
+    var cnt=function(t,s){return tb.filter(function(x){return x.team===t&&(!s||x.stage===s);}).length;};
+    var tbl='<table class="hm-tbl"><thead><tr><th>팀</th>'+HSTAGES.map(function(s){return '<th>'+s+'</th>';}).join('')+'<th>합계</th></tr></thead><tbody>'
+      +HTEAMS.map(function(t){return '<tr><td><span class="hm-tm" style="'+hTeamCol(t[0])+'">'+esc(t[1])+'</span></td>'
+        +HSTAGES.concat(['']).map(function(s){var n=cnt(t[0],s), sel=FL.team===t[0]&&(s?FL.stage===s:FL.stage==='all');
+          return '<td>'+(n?'<button type="button" class="hm-c'+(sel?' on':'')+'" onclick="flCell(\''+t[0]+'\',\''+s+'\')">'+n+'</button>':'<span class="hm-c z">0</span>')+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table>';
+    var list=FLR.filter(function(x){return flPass(x);}).sort(function(a,b){
+      return flRank(a)-flRank(b)||((a.next?Date.parse(a.next.at):9e15)-(b.next?Date.parse(b.next.at):9e15))||(HSTAGES.indexOf(a.stage)-HSTAGES.indexOf(b.stage))||String(a.title).localeCompare(String(b.title),'ko');});
+    var nIn=list.filter(function(x){return x.kind==='in'&&x.tag==='내부';}).length, nLk=list.filter(function(x){return x.tag==='연결';}).length;
+    R.innerHTML='<div class="hm-box" style="margin-bottom:12px;overflow-x:auto">'+tbl+'<div class="hm-note">숫자를 누르면 그 팀 · 단계만 봅니다 · 피드백 = 최근 보고가 「수정 요청」인 작업 · 단계 밖 = 보류 · 취소 · 중단</div></div>'
+      +'<div class="fl-sum"><b style="color:var(--ink)">'+list.length+'건</b><span>내부 '+nIn+' · 외부 '+(list.length-nIn-nLk)+' · 프로젝트 연결 의뢰 '+nLk+'</span></div>'
+      +'<div class="hm-box" style="padding:4px 10px">'+(list.length?list.slice(0,FL_MAX).map(flItem).join('')
+        +(list.length>FL_MAX?'<div class="hm-note" style="padding:8px 6px">앞 '+FL_MAX+'건만 보입니다 — 조건을 좁혀 주세요.</div>':'')
+        :'<div class="hm-empty" style="padding:14px 6px">조건에 맞는 업무가 없습니다.</div>')+'</div>'
+      +'<div class="hm-note">외부 프로젝트에 연결된 의뢰는 「연결」 줄로 한 번만 셉니다 · 금액은 표시하지 않습니다.</div>';
+  }
 
   /* 작업 창의 기한 묶음 한 줄 */
   window.dlAdd=function(d){
