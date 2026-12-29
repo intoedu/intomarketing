@@ -77,6 +77,59 @@
   .navb .cnt.alert{background:var(--bad);color:#fff}
   .side-sep{height:1px;background:var(--line);margin:12px 4px}
   .side-lbl{font-size:.72rem;font-weight:700;color:var(--muted);letter-spacing:.02em;margin:2px 4px 6px}   /* 사이드바 묶음 제목(누르는 단추 아님 · 12/28 P4-A A1) */
+  /* ---------- 첫 접속 · 홈 (12/28 P4-A A2 · 연락판 나-1228-8) — 색은 기존 변수 · 팀 색은 XCOL ---------- */
+  .wel{position:fixed;inset:0;z-index:70;background:rgba(23,43,77,.38);display:flex;align-items:center;justify-content:center;padding:20px}
+  .wel-box{background:var(--surface);border-radius:18px;max-width:460px;width:100%;padding:28px 26px 22px;box-shadow:0 18px 50px rgba(15,30,60,.22)}
+  .wel-d{font-size:.8rem;font-weight:700;color:var(--muted)}
+  .wel-box h2{font-size:1.45rem;font-weight:900;letter-spacing:-.02em;margin:6px 0 14px;line-height:1.35}
+  .wel-att{display:flex;align-items:center;gap:8px;font-size:.84rem;border:1px dashed var(--line);border-radius:10px;padding:9px 12px;color:var(--muted);margin-bottom:10px}
+  .wel-att b{color:var(--ink)}
+  .wel-my{background:var(--surface-2);border-radius:12px;padding:12px 14px;font-size:.86rem;margin-bottom:16px}
+  .wel-my .k{font-size:.76rem;font-weight:800;color:var(--muted);margin-bottom:6px}
+  .wel-my .it{display:flex;gap:8px;align-items:center;padding:3px 0;flex-wrap:wrap}
+  .wel-btns{display:flex;gap:8px;flex-wrap:wrap}.wel-btns .btn{flex:1;min-width:140px;justify-content:center}
+  .hm-sec{margin-bottom:18px}
+  .hm-sec>h2{font-size:1rem;font-weight:800;margin:0 0 8px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .hm-sec>h2 span{font-size:.78rem;font-weight:600;color:var(--muted)}
+  .hm-alert{border:1.5px solid #F1C4BE;background:#FFF8F7;border-radius:14px;padding:14px 16px}
+  .hm-alert.calm{border-color:var(--line);background:var(--surface)}
+  .hm-nums{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .hm-num{flex:1;min-width:150px;border-radius:12px;padding:10px 14px;background:var(--surface);border:1px solid var(--line)}
+  .hm-num .k{font-size:.78rem;font-weight:800;color:var(--muted)}.hm-num .v{font-size:1.6rem;font-weight:900;font-variant-numeric:tabular-nums}
+  .hm-num.over .v{color:var(--bad)}.hm-num.chk .v{color:#6D4FB8}.hm-num.soon .v{color:#B5530A}
+  .hm-warn{font-size:.82rem;font-weight:700;color:#8A5A00;background:#FFF4E0;border:1px solid #F3D9A6;border-radius:10px;padding:8px 12px;margin-bottom:8px}
+  .hm-it{display:grid;grid-template-columns:104px minmax(0,1fr) 200px 120px;gap:10px;align-items:center;padding:8px 6px;border-top:1px solid var(--line);font-size:.86rem;cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;color:inherit;font-family:inherit}
+  .hm-it:hover,.hm-it:focus-visible{background:var(--surface-2)}
+  .hm-left{font-weight:800;font-size:.78rem;border-radius:999px;padding:2px 8px;text-align:center;white-space:nowrap}
+  .hm-left.over{background:#FCE6E3;color:#B4433A}.hm-left.chk{background:#EEE8FB;color:#5B3FA8}.hm-left.soon{background:#FFEBDB;color:#B5530A}
+  .hm-tm{display:inline-block;font-size:.72rem;font-weight:800;border-radius:6px;padding:1px 7px;margin-right:6px;white-space:nowrap}
+  .hm-tag{font-size:.7rem;font-weight:800;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 5px;margin-right:6px}
+  .hm-who{font-size:.8rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hm-note{font-size:.74rem;color:var(--muted);margin-top:8px}
+  .hm-tbl{width:100%;border-collapse:collapse;font-size:.86rem}
+  .hm-tbl th,.hm-tbl td{border-top:1px solid var(--line);padding:7px 6px;text-align:center}
+  .hm-tbl th{font-size:.76rem;font-weight:800;color:var(--muted)}
+  .hm-tbl td:first-child,.hm-tbl th:first-child{text-align:left}
+  .hm-c{min-width:34px;border:0;background:none;font:inherit;font-weight:800;font-variant-numeric:tabular-nums;cursor:pointer;border-radius:8px;padding:3px 8px;color:var(--ink)}
+  .hm-c:hover,.hm-c:focus-visible,.hm-c.on{background:var(--surface-2);outline:1px solid var(--line)}
+  .hm-c.z{color:#B8C1D1;cursor:default}
+  .hm-pjs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+  .hm-pj{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+  .hm-pj:hover,.hm-pj:focus-visible{border-color:var(--accent)}
+  .hm-pj>b{display:block;font-size:.92rem;margin-bottom:6px}
+  .hm-x{border:1px solid var(--line);background:var(--surface);border-radius:7px;font:inherit;font-size:.74rem;font-weight:700;padding:1px 8px;margin-left:6px;cursor:pointer;color:var(--muted)}
+  .hm-pj .row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}
+  .hm-pj .m{font-size:.76rem;color:var(--muted)}
+  .hm-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .hm-box{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:14px 16px}
+  .hm-box h3{font-size:.92rem;font-weight:800;margin-bottom:8px}
+  .hm-empty{font-size:.84rem;color:var(--muted)}
+  .hm-org{display:flex;flex-direction:column;gap:8px;font-size:.86rem}
+  .hm-org .r{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .hm-org .r>em{font-style:normal;font-size:.74rem;font-weight:800;color:var(--muted);min-width:70px}
+  .hm-org .p{border:1px solid var(--line);border-radius:8px;padding:2px 8px;background:var(--surface-2)}
+  .hm-org .p i{font-style:normal;font-size:.7rem;color:var(--muted);margin-left:4px}
+  @media(max-width:860px){.hm-num{min-width:110px}.hm-num .v{font-size:1.3rem}.hm-it{grid-template-columns:86px 1fr}.hm-it .hm-who,.hm-it .lb{grid-column:2}.hm-2{grid-template-columns:1fr}.hm-tbl{font-size:.8rem}.hm-tbl th,.hm-tbl td{padding:6px 3px}}
   /* 내부 | 외부 · 업무별 | 업체별 전환 (2026-11-02 이은총 님) */
   .side{overflow-y:auto}
   .seg{display:flex;gap:3px;background:var(--surface-2);border-radius:10px;padding:3px}
@@ -1121,7 +1174,8 @@
     <!-- 내부 | 외부 (2026-11-02 이은총 님) — 내부 = 우리 홈페이지 신청서로 들어온 일 · 외부 = 카톡 · 대표님 요청으로 들어온 외주 일(고객사별).
          둘 다 「업무별」(팀) · 「업체별」(같은 업체가 여러 팀에 신청한 것을 한데) 두 가지로 봅니다. 의뢰 권한(requests)이 없으면 전환 단추를 숨깁니다. -->
     <!-- 사이드바 차례 (12/28 P4-A A1 · 연락판 나-1228-7) — 홈 · 업무 진행 현황 · 팀별 투두리스트 · 내 페이지 · 자료실 · 블로그 센터 · 관리 메뉴.
-         🔴 아직 만들지 않은 화면(홈 · 팀별 투두리스트)은 단추를 두지 않음 — A2 · A4 에서 그 화면과 함께 넣음. 단추의 보이기 조건 · 하는 일은 그대로이고 자리만 옮김. -->
+         🔴 아직 만들지 않은 화면(팀별 투두리스트)은 단추를 두지 않음 — A4 에서 그 화면과 함께 넣음. 홈은 A2(12/28)에서 넣음. 단추의 보이기 조건 · 하는 일은 그대로이고 자리만 옮김. -->
+    <button class="navb" id="navHome" type="button" onclick="openHome()"><svg class="ni" aria-hidden="true"><use href="#i-chart"/></svg>홈</button>   <!-- 12/28 A2 — 모든 직원 · 첫 화면 -->
     <div class="side-lbl" id="lblWork">업무 진행 현황</div>
     <div class="seg" id="scopeSeg" aria-label="내부 · 외부">
       <button class="on" type="button" data-scope="in">내부</button>
@@ -1206,6 +1260,21 @@
         <p>이 변경은 실제 사이트에 반영되었습니다. 화면이 이상하거나 찾기 어려운 부분이 있으면 알려 주세요.</p>
       </div>
     </details>
+    <!-- 첫 접속 (12/28 P4-A A2) — 그날 이 브라우저에서 처음 들어올 때 한 번. 서버에 저장 안 함 · 출석은 P4-B(저장 기능 생기기 전엔 «완료»로 보이지 않게) -->
+    <div class="wel hide" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welT">
+      <div class="wel-box">
+        <div class="wel-d" id="welDate"></div>
+        <h2 id="welT"></h2>
+        <div class="wel-att">🗓 <span><b>출석 체크</b> — 준비 중</span></div>
+        <div class="wel-my" id="welMy"></div>
+        <div class="wel-btns"><button class="btn btn-ghost" type="button" id="welMyBtn" onclick="welGo('my')">오늘 내 업무</button><button class="btn btn-primary" type="button" id="welHomeBtn" onclick="welGo('home')">홈으로 이동</button></div>
+      </div>
+    </div>
+    <!-- 홈 (12/28 P4-A A2 · 연락판 나-1228-8) — 읽기만 · 금액 없음 · 누르면 기존 상세(의뢰 상세 · 작업 창 · 프로젝트)로. renderHome() -->
+    <section id="viewHome" class="hide">
+      <div class="head"><div><h1>홈</h1><p id="homeSub">불러오는 중…</p></div></div>
+      <div id="homeBody"></div>
+    </section>
     <!-- 의뢰 리스트 -->
     <section id="viewList">
       <div class="head">
@@ -2206,8 +2275,8 @@
      전에는 «화면을 모두 숨기는 목록»이 여섯 곳에 따로 적혀 있었고, 그중 두 곳은 일부가 빠져 있었습니다
      (외부 화면 열기 · 외부 프로젝트 / 팀 누르기). 그래서 외부에서 주소 모음 · 결과물.Zip · 관리 화면을 보다가 프로젝트를 누르면 두 화면이 겹쳐 보였습니다.
      🔴 화면(section)을 새로 만들면 이 목록에만 더하면 됩니다. 화면을 보이는 일은 각 자리에서 그대로 합니다. */
-  var VIEWS=['viewList','viewStaff','viewSet','viewLinks','viewPf','viewSite','viewPartner','viewExt','viewMy','viewBoss','viewFee'];
-  function hideViews(){VIEWS.forEach(function(v){var e=$(v); if(e)e.classList.add('hide');});}
+  var VIEWS=['viewHome','viewList','viewStaff','viewSet','viewLinks','viewPf','viewSite','viewPartner','viewExt','viewMy','viewBoss','viewFee'];
+  function hideViews(){VIEWS.forEach(function(v){var e=$(v); if(e)e.classList.add('hide');}); var nh=$('navHome'); if(nh)nh.classList.remove('on');}   /* 홈 단추 칠은 화면을 바꿀 때마다 지움 (12/28 A2) */
   var AREAS={web:'홈페이지 제작',sns:'SNS 채널',design:'그래픽 디자인',
              video:'영상 제작',blog:'블로그 · 리뷰',etc:'기타'};
   var KINDS_OF={web:['홈페이지','앱','프로그램'],sns:['SNS'],design:['디자인'],
@@ -2350,10 +2419,10 @@
         if(AREAS[k]){b.classList.add('hide');b.classList.remove('on');}
       });
       $('scopeSeg').classList.add('hide');$('axisSeg').classList.add('hide');$('navMy').classList.add('hide');$('lblWork').classList.add('hide');
-      /* 첫 화면 = 보이는 첫 메뉴. A1 에서 단추 자리가 바뀌어도 «옛 차례»(팀 → 관리 메뉴 쪽 → 주소 모음 · 결과물)로 고름 — 직원 관리 체크 직원은 지금처럼 관리자 목록부터 (12/28 A1) */
-      var firstNav=null; ['web','sns','design','video','blog','etc','staff','site','partner','set','links','pf'].some(function(k){var b=document.querySelector('.navb[data-nav="'+k+'"]:not(.hide)'); if(b)firstNav=b; return !!b;});
-      if(firstNav)setTimeout(function(){firstNav.click();},0);
     }
+    /* 첫 화면 = 홈 — 모든 직원 (12/28 A2 · 이은총 님 확정 「홈 첫 화면」). 전에는 의뢰 권한이 없으면 보이는 첫 메뉴(A1 의 firstNav)였음 */
+    WEL_SKIP=/^#req=/.test(location.hash||'');   /* 모아 보기에서 의뢰를 열고 들어오면 첫 접속 창을 띄우지 않음 */
+    openHome();
     await loadSettings();
     loadAll();
   }
@@ -2365,7 +2434,7 @@
     DATA={}; Object.keys(AREAS).forEach(function(a){DATA[a]=[];});
     if(can('requests')){                       /* 의뢰 권한이 없으면 아예 안 읽습니다 (9/29) */
       var rs=await sb.from('requests').select('*').eq('center','mkt').order('created_at',{ascending:false});
-      if(rs.error){toast('불러오기 실패: '+rs.error.message);return;}
+      if(rs.error){toast('불러오기 실패: '+rs.error.message);HOME_LOAD='err';homeRefresh();return;}   /* 홈 : 실패를 0건과 구분 (12/28 A2 보완) */
       (rs.data||[]).forEach(function(x){
         var g=groupOf(x);
         DATA[g].push(x);
@@ -2378,7 +2447,7 @@
       await loadExt();
     }
     var st=await sb.from('staff').select('*').order('created_at',{ascending:true});
-    STAFF=st.error?[]:(st.data||[]);
+    STAFF=st.error?[]:(st.data||[]); HOME_STAFF_ERR=!!st.error; HOME_LOAD='ok';
     /* 소속 고르는 칸에 쓸 공동체 목록 (블로그 센터와 같은 표를 봅니다) */
     var cm=await sb.from('communities').select('id,name').order('name');
     COMMS=cm.error?[]:(cm.data||[]);
@@ -2399,8 +2468,10 @@
     if($('viewStaff').classList.contains('hide')===false)renderStaff();
     if(SCOPE==='out')renderExt();
     if(!$('viewMy').classList.contains('hide'))renderMy();
+    if(!$('viewHome').classList.contains('hide'))renderHome();   /* 12/28 A2 */
     if(manual)toast('새로고침 완료');
     openFromHash();
+    welMaybe();   /* 첫 접속 창 — 자료를 다 불러온 뒤 «오늘 내 업무»를 셈 (12/28 A2) */
   };
   function staffName(id){var s=STAFF.filter(function(x){return x.id===id;})[0];return s?(s.name||s.email):null;}
   function renderAssigneeOpts(){
@@ -3396,7 +3467,8 @@
     else if(!$('viewFee').classList.contains('hide'))renderFeeAll();
     else if(!$('viewBoss').classList.contains('hide'))renderBoss();
     else renderExt();
-    if($('jbModal').classList.contains('open'))jbEpRender();}   /* 작업 창 회차 칸도 새로 (11/16) */
+    if($('jbModal').classList.contains('open'))jbEpRender();   /* 작업 창 회차 칸도 새로 (11/16) */
+    homeRefresh();}   /* 홈을 보고 있으면 바로 다시 그림 (12/28 A2 보완) */
   function jobSubs(jid){return EXT.subs.filter(function(x){return x.job_id===jid;}).sort(function(a,b){return ((a.no==null?999:a.no)-(b.no==null?999:b.no))||a.sort-b.sort;});}
   /* 회차 순서 = 날짜(YYMMDD) 순 (2026-12-26 이은총 님 「누락된 것 추가했는데 날짜별로」) — 화면 순서만 · 저장된 sort 는 그대로.
      번호(1. 2. …)는 이 순서로 다시 매겨집니다. 날짜가 같으면 넣은 순서 · 날짜가 없거나 틀린 꼴이면 맨 뒤. */
@@ -5003,6 +5075,191 @@
       }).join(''):'<div class="jb-empty">맡은 내부 의뢰가 없습니다.</div>')+'</div></div>';
     $('myBody').innerHTML=h; fillThumbs();
   };
+
+  /* ---------- 첫 접속 · 홈 (12/28 P4-A A2 · 연락판 나-1228-8) ----------
+     🔴 읽기만 — DB 에 쓰지 않고 권한 · 저장 · 계산 함수는 그대로. 보이는 범위 = 이 직원이 이미 불러온 자료(의뢰 권한이 없으면 업무 자료를 안 읽음 → 업무 칸 숨김).
+     🔴 금액 · 입금 · 견적 금액 · 이메일은 쓰지 않음.
+     🔴 홈 전용 마감 기준(A2 보완 · 12/28) — 기존 dueNext · dueInItems · dueExtItems(마감기한 칸)는 건드리지 않음.
+        «마감 지남»   = 끝나지 않은 게 확실한데 시각이 지남 : 외부 = 끝남 체크 안 한 기한 묶음의 «마지막 단계»가 지남 · 내부 = 최종 마감(due_stages.done)이 지남(의뢰가 완료 · 취소 아님) · 할 일 = 체크 안 한 할 일 기한이 지남
+        «확인 필요»   = 지난 «앞 단계» — 끝났는지 저장된 기록이 없음 : 외부 = 묶음 안 뒤 단계가 남은 중간 · 최종 컨펌(작업 상태가 그 단계에 닿았으면 끝난 것으로 봄 : 중간 컨펌 ≥ 중간 · 최종 컨펌 ≥ 최종 · 최종 제출 ≥ 마감) · 내부 = 최종 마감 말고 지난 단계 마감
+        «48시간 안»   = 지금부터 48시간 안에 오는 가장 이른 마감(건마다 하나). 날짜만 있는 마감은 20:00(기존과 같음). 경영 현황의 «이번 주(7일)»와 따로.
+     현황 표 = 5팀 + 총괄 · 기타 × 단계(상태값은 읽기만 · 계획서 4-4).
+     중복 · 누락 막기 : 내부 의뢰는 «자기 서비스 목록»의 줄 하나로만 셈(정기 콘텐츠가 SNS 목록에 한 번 더 있는 것 · 저장 뒤 그 서비스 줄만 새로 바뀜) ·
+        «홈에 보이는 진행 중 외부 프로젝트»에 연결된 의뢰는 표에서 빼고 그 프로젝트 칸에서 한 번(여러 곳이면 첫 프로젝트) · 종료된 프로젝트에만 연결된 의뢰는 표에 그대로 셈. */
+  var HOME_NICK={};   /* 계정별 애칭 — 추후 확정(이은총 님 12/28). 예 : {'계정 id':'꽃미남 팀장'} → 「꽃미남 팀장님 어서오세요~」. 비어 있으면 이름 */
+  var WEL_SKIP=false, WEL_DONE=false, HOME_CELL=null, HOME_LOAD='loading', HOME_STAFF_ERR=false;
+  var H48=48*3600e3;
+  var HTEAMS=[['video','영상'],['design','디자인'],['sns','SNS'],['blog','블로그'],['web','웹사이트'],['etc','총괄 · 기타']];
+  var HSTAGES=['접수','업무 진행','컨펌','피드백','완료','단계 밖'];
+  var HCAT={over:['마감 지남','over'],chk:['확인 필요','chk'],soon:['48시간 안','soon']};
+  function homeRefresh(){var v=$('viewHome'); if(v&&!v.classList.contains('hide'))renderHome();}
+  function hName(id){var x=STAFF.filter(function(s){return s.id===id;})[0]; return x?(x.name||'이름 없음'):(HOME_STAFF_ERR?'담당자 확인 안 됨':'(지운 계정)');}   /* 이메일은 쓰지 않음 · 직원 목록을 못 불러왔으면 «미배정»으로 보이지 않게 */
+  function hTeamCol(t){var c=XCOL[t==='etc'?'manage':t]||XCOL.manage;return 'background:'+c[1]+';color:'+c[2];}
+  function hTeamName(t){for(var i=0;i<HTEAMS.length;i++)if(HTEAMS[i][0]===t)return HTEAMS[i][1];return t;}
+  function hTeamOfReq(r){var g=groupOf(r);return HTEAMS.some(function(t){return t[0]===g;})?g:'etc';}
+  function hTeamOfJob(j){return j.team&&j.team!=='manage'&&HTEAMS.some(function(t){return t[0]===j.team;})?j.team:'etc';}
+  function hReqs(){var out=[];Object.keys(DATA).forEach(function(g){(DATA[g]||[]).forEach(function(r){if(groupOf(r)===g)out.push(r);});});return out;}   /* 자기 서비스 목록의 줄만 = 의뢰마다 하나 */
+  function hReqById(id){return hReqs().filter(function(r){return r.id===id;})[0]||null;}
+  function hPjs(){return EXT.projects.filter(function(p){return p.status!=='종료'&&pjShown(p);});}
+  function hLinkMap(){   /* 의뢰 id → 홈에 보이는 진행 중 프로젝트(첫 곳) · 몇 곳 */
+    var pj=hPjs(), ord={}, m={}; pj.forEach(function(p,i){ord[p.id]=i;});
+    (EXT.links||[]).forEach(function(l){if(!(l.project_id in ord)||!hReqById(l.request_id))return;
+      var o=m[l.request_id]||(m[l.request_id]={pid:l.project_id,n:0,seen:{}}); if(o.seen[l.project_id])return; o.seen[l.project_id]=1; o.n++;
+      if(ord[l.project_id]<ord[o.pid])o.pid=l.project_id;});
+    return m;}
+  function hStageReq(r){var s=r.status||'';if(s==='완료')return '완료';if(s==='보류'||s==='취소')return '단계 밖';if(s==='진행중')return '업무 진행';return '접수';}
+  function hStageJob(j){
+    if(j.status==='완료')return '완료'; if(j.status==='중단')return '단계 밖';
+    var rp=jobReps(j.id)[0]; if(rp&&rp.result==='수정 요청')return '피드백';
+    if(j.status==='시작 전')return '접수';
+    if(j.status==='중간 컨펌'||j.status==='최종 컨펌'||j.status==='최종 제출')return '컨펌';
+    return '업무 진행';}
+  function hLeft(at){var ms=Date.parse(at)-Date.now(),a=Math.abs(ms),h=Math.floor(a/3600e3),d=Math.floor(h/24);
+    var t=d>=1?d+'일'+(h%24?' '+(h%24)+'시간':''):(h>=1?h+'시간':Math.max(1,Math.round(a/60e3))+'분');
+    return ms<0?t+' 지남':t+' 남음';}
+  /* 홈 마감 경고 줄 — 건마다 갈래(지남 · 확인 필요 · 48시간 안)별로 하나 */
+  function homeDue(){
+    if(!can('requests'))return [];
+    var now=Date.now(), out=[];
+    var push=function(cat,pts,base){if(!pts.length)return; pts.sort(function(a,b){return Date.parse(a.at)-Date.parse(b.at);});
+      out.push(Object.assign({cat:cat,at:pts[0].at,set:pts[0].set,label:pts[0].label,more:pts.length-1},base));};
+    hReqs().forEach(function(r){if(!inLive(r))return;
+      var base={tag:'내부',title:r.academy_name||'(이름 없음)',sub:AREAS[groupOf(r)]||'',who:r.assignee_id?hName(r.assignee_id):'담당자 미배정',team:hTeamOfReq(r),open:"openDetail('"+r.id+"')",mine:!!(ME&&r.assignee_id===ME.id)};
+      var du=r.due_stages||{}, lab={}; stageSet(r).dues.forEach(function(d){lab[d.k]=d.l;});
+      var over=[],chk=[],up=[];
+      Object.keys(du).forEach(function(k){var v=du[k]; if(k==='blog_start'||!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return;
+        var pt={at:v+'T20:00:00+09:00',set:false,label:lab[k]||('예전 : '+(OLD_DUE_LABEL[k]||k))};
+        if(Date.parse(pt.at)>=now)up.push(pt); else if(k==='done')over.push(pt); else chk.push(pt);});
+      if(over.length)chk=[];   /* 최종 마감이 지났으면 앞 단계는 따로 묻지 않음 */
+      up.sort(function(a,b){return Date.parse(a.at)-Date.parse(b.at);});
+      push('over',over,base); push('chk',chk,base); push('soon',up.length&&Date.parse(up[0].at)<=now+H48?[up[0]]:[],base);
+      (Array.isArray(r.todos)?r.todos:[]).forEach(function(t){if(t.done||!/^\d{4}-\d{2}-\d{2}$/.test(t.due||''))return;
+        var pt={at:t.due+'T20:00:00+09:00',set:false,label:'할 일 · '+(t.t||'')}, a=Date.parse(pt.at), b=Object.assign({},base,{tag:'할 일'});
+        if(a<now)push('over',[pt],b); else if(a<=now+H48)push('soon',[pt],b);});
+    });
+    EXT.jobs.forEach(function(j){if(!jobActive(j))return; var p=pjOf(j.project_id); if(!p||p.status==='종료')return;
+      var base={tag:'외부',title:j.title,sub:p.short_name||p.name,who:(j.member_ids||[]).map(memName).filter(Boolean).join(' · ')||'담당 미정',team:hTeamOfJob(j),open:"jbOpen('"+j.id+"')",mine:!!(isMine(j)||isMgr(j.project_id)),pid:p.id};
+      var over=[],chk=[],up=[];
+      /* 완료가 확실한 것 = 묶음의 「끝남」 체크뿐. 작업 상태(중간 컨펌 · 최종 컨펌 · 최종 제출)로는 끝난 것으로 보지 않음 (12/29 보완)
+         묶음마다 : 마지막 단계가 지남 → 마감 지남(그 묶음의 앞 단계는 따로 묻지 않음) · 앞 단계만 지남 → 확인 필요 */
+      jobDues(j.id).forEach(function(d){if(d.done)return;
+        var ks=DKIND.filter(function(k){return d[k[0]+'_at'];}), last=ks[ks.length-1], bo=[], bc=[];
+        ks.forEach(function(k){var a=d[k[0]+'_at'], pt={at:a,set:d[k[0]+'_time_set'],label:k[1]+(d.label?' · '+d.label:'')};
+          if(Date.parse(a)>=now){up.push(pt);return;}
+          (k===last?bo:bc).push(pt);});
+        if(bo.length)over=over.concat(bo); else chk=chk.concat(bc);});
+      up.sort(function(a,b){return Date.parse(a.at)-Date.parse(b.at);});
+      push('over',over,base); push('chk',chk,base); push('soon',up.length&&Date.parse(up[0].at)<=now+H48?[up[0]]:[],base);
+    });
+    return out;
+  }
+  function hSplit(items){var o={over:[],chk:[],soon:[]}; items.forEach(function(x){o[x.cat].push(x);});
+    Object.keys(o).forEach(function(k){o[k].sort(function(a,b){return Date.parse(a.at)-Date.parse(b.at);});}); return o;}
+  function hItemHTML(x){var k=kst(x.at), c=HCAT[x.cat];
+    return '<button type="button" class="hm-it" onclick="'+x.open+'"><span class="hm-left '+c[1]+'">'+(x.cat==='chk'?'확인 필요':hLeft(x.at))+'</span>'
+      +'<span><span class="hm-tm" style="'+hTeamCol(x.team)+'">'+esc(hTeamName(x.team))+'</span><span class="hm-tag">'+esc(x.tag)+'</span><b>'+esc(x.title)+'</b>'+(x.sub?' <span class="muted">'+esc(x.sub)+'</span>':'')+'</span>'
+      +'<span class="lb" style="font-size:.8rem">'+esc(x.label)+' · '+(+k.d.slice(5,7))+'/'+(+k.d.slice(8,10))+'('+k.wd+')'+(x.set?' '+k.t:'')+(x.cat==='chk'?' 지남':'')+(x.more>0?' <span class="muted">외 '+x.more+'</span>':'')+'</span>'
+      +'<span class="hm-who">'+esc(x.who)+'</span></button>';}
+  function homeRows(){
+    if(!can('requests'))return [];
+    var lk=hLinkMap(), out=[];
+    hReqs().forEach(function(r){if(lk[r.id])return;
+      out.push({team:hTeamOfReq(r),stage:hStageReq(r),tag:'내부',title:r.academy_name||'(이름 없음)',sub:(AREAS[groupOf(r)]||'')+' · '+normStatus(r.status),who:r.assignee_id?hName(r.assignee_id):'담당자 미배정',open:"openDetail('"+r.id+"')"});});
+    EXT.jobs.forEach(function(j){var p=pjOf(j.project_id); if(!p)return;
+      out.push({team:hTeamOfJob(j),stage:hStageJob(j),tag:'외부',title:j.title,sub:(p.short_name||p.name)+' · '+j.status,who:(j.member_ids||[]).map(memName).filter(Boolean).join(' · ')||'담당 미정',open:"jbOpen('"+j.id+"')"});});
+    return out;
+  }
+  window.homeCell=function(t,s){HOME_CELL=(HOME_CELL&&HOME_CELL[0]===t&&HOME_CELL[1]===s)?null:[t,s];renderHome();
+    if(HOME_CELL){var el=$('homeCellList');if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'});}};
+  window.openHome=function(){
+    hideViews(); document.querySelectorAll('aside .navb.on').forEach(function(x){x.classList.remove('on');}); offSpecial();
+    $('navHome').classList.add('on'); $('viewHome').classList.remove('hide'); renderHome();
+  };
+  function hWait(t){return '<div class="hm-box hm-empty">'+t+'</div>';}
+  window.renderHome=function(){
+    var R=can('requests'), h='';
+    $('homeSub').textContent=R?'오늘 챙길 마감과 업무 현황입니다.':'업무 현황은 의뢰 관리 권한이 있는 분께 보입니다.';
+    if(R&&HOME_LOAD!=='ok'){
+      h+='<div class="hm-sec">'+hWait(HOME_LOAD==='err'?'⚠ 업무 자료를 불러오지 못했습니다. 왼쪽 아래 「새로고침」을 눌러 주세요.':'불러오는 중…')+'</div>';
+    }else if(R){
+      var xerr=EXT.err?'<div class="hm-warn">⚠ 외부 작업 자료 일부를 불러오지 못했습니다. 외부 숫자가 빠져 있을 수 있습니다 — 「새로고침」을 눌러 주세요.</div>':'';
+      /* ① 마감 경고 — 맨 위 */
+      var all=homeDue(), S=hSplit(all), n=all.length;
+      h+='<div class="hm-sec"><h2>🚨 마감 경고<span>지난 마감 · 확인이 필요한 지난 단계 · 48시간 안 마감</span></h2>'+xerr
+        +'<div class="hm-alert'+(S.over.length?'':' calm')+'"><div class="hm-nums">'
+        +'<div class="hm-num over"><div class="k">마감 지남</div><div class="v">'+S.over.length+'건</div></div>'
+        +'<div class="hm-num chk"><div class="k">확인 필요</div><div class="v">'+S.chk.length+'건</div></div>'
+        +'<div class="hm-num soon"><div class="k">48시간 안</div><div class="v">'+S.soon.length+'건</div></div></div>'
+        +(n?S.over.concat(S.chk,S.soon).map(hItemHTML).join(''):'<div class="hm-empty">챙길 마감이 없습니다.</div>')
+        +'<div class="hm-note">확인 필요 = 지난 단계인데 끝났는지 기록이 없는 것 · 줄을 누르면 상세 화면이 열립니다.</div></div></div>';
+      /* ② 단계 × 팀 */
+      var rows=homeRows(), lk=hLinkMap(), lkN=Object.keys(lk).length;
+      var cnt=function(t,s){return rows.filter(function(x){return x.team===t&&(!s||x.stage===s);}).length;};
+      h+='<div class="hm-sec"><h2>📊 업무 진행 현황<span>숫자를 누르면 목록</span></h2><div class="card" style="padding:10px 14px;overflow-x:auto">'
+        +'<table class="hm-tbl"><thead><tr><th>팀</th>'+HSTAGES.map(function(s){return '<th>'+s+'</th>';}).join('')+'<th>합계</th></tr></thead><tbody>'
+        +HTEAMS.map(function(t){return '<tr><td><span class="hm-tm" style="'+hTeamCol(t[0])+'">'+t[1]+'</span></td>'
+          +HSTAGES.map(function(s){var c=cnt(t[0],s),on=HOME_CELL&&HOME_CELL[0]===t[0]&&HOME_CELL[1]===s;
+            return '<td>'+(c?'<button type="button" class="hm-c'+(on?' on':'')+'" aria-pressed="'+!!on+'" onclick="homeCell(\''+t[0]+'\',\''+s+'\')">'+c+'</button>':'<span class="hm-c z">0</span>')+'</td>';}).join('')
+          +'<td><b class="tnum">'+cnt(t[0])+'</b></td></tr>';}).join('')
+        +'</tbody></table>'
+        +'<div class="hm-note">피드백 = 최근 보고가 「수정 요청」인 작업 · 단계 밖 = 보류 · 중단'+(lkN?' · 외부 프로젝트에 연결된 의뢰 '+lkN+'건은 아래 프로젝트 칸에서 셉니다':'')+'</div>';
+      if(HOME_CELL){var L=rows.filter(function(x){return x.team===HOME_CELL[0]&&x.stage===HOME_CELL[1];});
+        h+='<div id="homeCellList" style="margin-top:8px"><div style="font-size:.84rem;font-weight:800;margin:4px 0">'+esc(hTeamName(HOME_CELL[0]))+' · '+esc(HOME_CELL[1])+' — '+L.length+'건 <button class="hm-x" type="button" onclick="homeCell(\''+HOME_CELL[0]+'\',\''+HOME_CELL[1]+'\')">닫기</button></div>'
+          +L.map(function(x){return '<button type="button" class="hm-it" onclick="'+x.open+'" style="grid-template-columns:60px minmax(0,1fr) 160px"><span class="hm-tag" style="text-align:center">'+x.tag+'</span><span><b>'+esc(x.title)+'</b> <span class="muted">'+esc(x.sub)+'</span></span><span class="hm-who">'+esc(x.who)+'</span></button>';}).join('')+'</div>';}
+      h+='</div></div>';
+      /* ③ 진행 중 외부 프로젝트 */
+      var pjs=hPjs().map(function(p){
+        var js=EXT.jobs.filter(function(j){return j.project_id===p.id;}), live=js.filter(jobActive), tm={};
+        live.forEach(function(j){var t=hTeamOfJob(j);tm[t]=(tm[t]||0)+1;});
+        var pd=all.filter(function(x){return x.pid===p.id;}), mine=Object.keys(lk).filter(function(id){return lk[id].pid===p.id;});
+        return {p:p,live:live.length,all:js.length,tm:tm,over:pd.filter(function(x){return x.cat==='over';}).length,chk:pd.filter(function(x){return x.cat==='chk';}).length,soon:pd.filter(function(x){return x.cat==='soon';}).length,
+          wait:live.filter(function(j){return hStageJob(j)==='컨펌';}).length,lk:mine.length,lkMulti:mine.filter(function(id){return lk[id].n>1;}).length};})
+        .sort(function(a,b){return b.live-a.live||b.all-a.all;});
+      h+='<div class="hm-sec"><h2>🗂 진행 중 외부 프로젝트<span>'+pjs.length+'곳 · 진행 작업이 많은 순</span></h2>'
+        +(pjs.length?'<div class="hm-pjs">'+pjs.map(function(o){
+          return '<button type="button" class="hm-pj" onclick="bossPj(\''+o.p.id+'\')"><b>'+esc(o.p.short_name||o.p.name)+'</b>'
+            +'<div class="row">'+(Object.keys(o.tm).length?HTEAMS.filter(function(t){return o.tm[t[0]];}).map(function(t){return '<span class="hm-tm" style="'+hTeamCol(t[0])+'">'+t[1]+' '+o.tm[t[0]]+'</span>';}).join(''):'<span class="m">진행 중 작업 없음</span>')+'</div>'
+            +'<div class="m">진행 작업 '+o.live+' / 전체 '+o.all+(o.wait?' · 컨펌 '+o.wait:'')+(o.lk?' · 연결 의뢰 '+o.lk+(o.lkMulti?'(다른 프로젝트에도 연결 '+o.lkMulti+')':''):'')
+            +(o.over?' · <span style="color:var(--bad);font-weight:800">마감 지남 '+o.over+'</span>':'')+(o.chk?' · <span style="color:#6D4FB8;font-weight:800">확인 필요 '+o.chk+'</span>':'')+(o.soon?' · <span style="color:#B5530A;font-weight:800">48시간 안 '+o.soon+'</span>':'')+'</div></button>';}).join('')+'</div>'
+          :hWait('진행 중인 외부 프로젝트가 없습니다.'))+'</div>';
+    }
+    /* ④ 비전 · 조직도 — 실제 자료만 · 이메일 안 씀 */
+    var by={owner:[],admin:[],staff:[]}, tms={};
+    (EXT.members||[]).forEach(function(m){if(!m.staff_id)return;(tms[m.staff_id]=tms[m.staff_id]||{})[m.team]=1;});
+    STAFF.filter(function(x){return x.status==='approved';}).forEach(function(x){(by[x.role]||by.staff).push(x);});
+    var org=(HOME_STAFF_ERR||(HOME_LOAD==='err'&&!STAFF.length))?'<div class="hm-empty">⚠ 직원 목록을 불러오지 못했습니다.</div>'
+      :(HOME_LOAD==='loading'&&!STAFF.length)?'<div class="hm-empty">불러오는 중…</div>'
+      :'<div class="hm-org">'+[['owner','최고관리자'],['admin','관리자'],['staff','직원']].map(function(k){var L=by[k[0]];if(!L.length)return '';
+        return '<div class="r"><em>'+k[1]+'</em>'+L.map(function(x){var t=Object.keys(tms[x.id]||{}).map(function(k2){return XKO[k2]||k2;});
+          return '<span class="p">'+esc(x.name||'이름 없음')+(t.length?'<i>'+esc(t.join(' · '))+'</i>':'')+'</span>';}).join('')+'</div>';}).join('')+'</div>'
+        +'<div class="hm-note">계정 등급별 · 이름 옆 작은 글씨는 참여 중인 외부 프로젝트 팀 · 직함과 소속 팀은 아직 정해지지 않았습니다.</div>';
+    h+='<div class="hm-sec"><div class="hm-2">'
+      +'<div class="hm-box"><h3>🎯 비전</h3><div class="hm-empty">비전 문구가 아직 정해지지 않았습니다.</div></div>'
+      +'<div class="hm-box"><h3>👥 조직도</h3>'+org+'</div></div></div>';
+    $('homeBody').innerHTML=h;
+  };
+  /* 첫 접속 창 — 그날 이 브라우저에서 처음 한 번(서버 저장 없음) */
+  function welKey(){return 'imkWel:'+(ME&&ME.id);}
+  function welMaybe(){
+    if(WEL_DONE||!ME)return; WEL_DONE=true;
+    if(WEL_SKIP)return;
+    var today=kstToday(); try{if(localStorage.getItem(welKey())===today)return; localStorage.setItem(welKey(),today);}catch(e){}
+    var k=kst(new Date().toISOString());
+    $('welDate').textContent=(+today.slice(5,7))+'월 '+(+today.slice(8,10))+'일 ('+k.wd+')';
+    var nick=HOME_NICK[ME.id];
+    $('welT').textContent=nick?nick+'님 어서오세요~':(ME.name?ME.name+' 님 어서오세요~':'어서오세요~');   /* 이름이 없으면 이메일 대신 인사만 */
+    var R=can('requests')&&!$('navMy').classList.contains('hide');
+    $('welMyBtn').classList.toggle('hide',!R);
+    if(R){var L=myLists(),n=L.mgr.length+L.mine.length+L.inner.length,S=hSplit(homeDue().filter(function(x){return x.mine;})),top=S.over.concat(S.chk,S.soon).slice(0,3);
+      $('welMy').innerHTML='<div class="k">오늘 내 업무</div><div>내 업무 <b>'+n+'</b>건 · <b style="color:var(--bad)">마감 지남 '+S.over.length+'</b> · <b style="color:#6D4FB8">확인 필요 '+S.chk.length+'</b> · <b style="color:#B5530A">48시간 안 '+S.soon.length+'</b></div>'
+        +top.map(function(x){return '<div class="it"><span class="hm-left '+HCAT[x.cat][1]+'">'+(x.cat==='chk'?'확인 필요':hLeft(x.at))+'</span><b>'+esc(x.title)+'</b><span class="muted">'+esc(x.label)+'</span></div>';}).join('');
+      $('welMy').classList.remove('hide');}
+    else $('welMy').classList.add('hide');
+    $('welcome').classList.remove('hide');
+    setTimeout(function(){($('welHomeBtn')).focus();},30);
+  }
+  window.welGo=function(w){$('welcome').classList.add('hide'); if(w==='my')openMy(); else openHome();};
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('welcome').classList.contains('hide'))welGo('home');});
 
   /* 작업 창의 기한 묶음 한 줄 */
   window.dlAdd=function(d){
@@ -6625,7 +6882,7 @@
       var sh='';STATUSES.forEach(function(s){sh+='<button class="pill'+(normStatus(CURROW.status)===s?' on':'')+'" type="button" onclick="setStatus(\''+s+'\')">'+s+'</button>';});
       $('d_status').innerHTML=sh;
     }
-    renderList();
+    renderList(); homeRefresh();   /* 홈을 보고 있으면 진행 상태 · 마감 경고도 바로 (12/28 A2 보완) */
     var sv=$('d_saved');sv.classList.add('on');setTimeout(function(){sv.classList.remove('on');},1200);
   };
   /* id 를 주면 목록에서 바로 지웁니다(상세를 열지 않음). 없으면 지금 열린 상세의 의뢰. */
