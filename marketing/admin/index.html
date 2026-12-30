@@ -7249,6 +7249,7 @@
     });
     if(!r&&MAT_PARENT[id])return openDetail(MAT_PARENT[id]);   /* 제작 자료 건은 신청 건에서 함께 봅니다 */
     if(!r)return;
+    if(SV_PEND[r.id])r=Object.assign({},r,svPend(r.id));   /* 12/30 — 아직 저장 중인 값이 있으면 그 값으로 열기(긴급 수정 묶음) */
     CURROW=r;
     $('d_title').textContent=r.academy_name||'-';
     $('d_meta').textContent=AREAS[groupOf(r)]+' · 접수 '+fdatetime(r.created_at);
@@ -7572,7 +7573,17 @@
   };
   var OLD_DUE_LABEL={design:'디자인 마감',dev:'개발 마감',check:'검수 마감'};
   function stageSet(r){ return STAGE_SETS[groupOf(r)]||STAGE_SETS.etc; }
-  window.setStage=function(v){ saveField('stage',v); renderStagePills(v); };
+  /* 12/30 — 단계 저장 보완(긴급 수정 묶음)
+     · 누른 순간의 의뢰 id 로 저장(그사이 다른 의뢰를 열어도 그 의뢰에 저장되지 않음) · 저장 차례는 savePatch 가 지킴
+     · 저장이 거절되면 단계 표시를 되돌림(전에는 눌린 것처럼 남았음) — «마지막으로 누른 것»이 거절됐을 때만 */
+  var STG_N=0;
+  window.setStage=function(v){
+    if(!CURROW)return; var id=CURROW.id, n=++STG_N; renderStagePills(v);
+    return savePatch({stage:v},'stage',id).then(function(ok){
+      if(!ok&&n===STG_N&&CURROW&&CURROW.id===id)renderStagePills(CURROW.stage||'');
+      return ok;
+    });
+  };
   function renderStagePills(cur){
     var set=stageSet(CURROW), names=set.stages.map(function(s){return s.n;});
     var h=set.stages.map(function(s){
@@ -7606,21 +7617,44 @@
     var patch={};patch[field]=value;
     return savePatch(patch,field);
   };
-  window.savePatch=async function(patch,field){
-    if(!CURROW)return;
-    var r=await sb.from('requests').update(patch).eq('id',CURROW.id).select().maybeSingle();
-    if(r.error){toast('저장 실패: '+r.error.message);return;}
-    CURROW=r.data;
-    var arr=DATA[groupOf(CURROW)]||[];
-    for(var i=0;i<arr.length;i++){if(arr[i].id===CURROW.id){arr[i]=CURROW;break;}}
-    if(field==='todos')renderTodos();
-    if(field==='status'){
-      var sh='';STATUSES.forEach(function(s){sh+='<button class="pill'+(normStatus(CURROW.status)===s?' on':'')+'" type="button" onclick="setStatus(\''+s+'\')">'+s+'</button>';});
-      $('d_status').innerHTML=sh;
-    }
-    renderList(); homeRefresh();   /* 홈을 보고 있으면 진행 상태 · 마감 경고도 바로 (12/28 A2 보완) */
-    var sv=$('d_saved');sv.classList.add('on');setTimeout(function(){sv.classList.remove('on');},1200);
+  /* 12/30 — 의뢰 저장(긴급 수정 묶음) · 저장되면 true · 아니면 false
+     ① 저장할 의뢰 id 를 «부른 순간» 정함(rid 또는 지금 열린 의뢰) — 끝났을 때 다른 의뢰가 열려 있으면 그 의뢰(CURROW · 화면)는 건드리지 않음
+        (전에는 끝난 순간 CURROW 를 앞 의뢰로 덮어써서, 그 뒤 고친 값이 앞 의뢰에 저장될 수 있었음)
+     ② 저장은 부른 차례대로 하나씩(앞 저장이 늦게 도착해 뒤 값을 덮지 않음)
+     ③ 아직 끝나지 않은 저장 값을 열린 의뢰(CURROW)에 바로 반영 → 할 일 · 마감처럼 «지금 값에서 하나만 바꿔» 통째로 저장하는 칸을
+        연달아 바꿔도 앞에서 바꾼 것이 사라지지 않음. 실패하면 서버 값으로 돌려 다시 그림 */
+  var SV_Q=Promise.resolve(), SV_PEND={};
+  function svPend(id){var o={};(SV_PEND[id]||[]).forEach(function(j){Object.assign(o,j.patch);});return o;}
+  function svRow(id){var hit=null;Object.keys(DATA).forEach(function(g){(DATA[g]||[]).forEach(function(x){if(!hit&&x.id===id)hit=x;});});return hit;}
+  window.savePatch=function(patch,field,rid){
+    var id=rid||(CURROW&&CURROW.id); if(!id)return Promise.resolve(false);
+    var job={patch:patch}; (SV_PEND[id]=SV_PEND[id]||[]).push(job);
+    if(CURROW&&CURROW.id===id)CURROW=Object.assign({},CURROW,patch);
+    var run=function(){return svRun(id,job,patch,field);};
+    var p=SV_Q.then(run,run); SV_Q=p.then(null,function(){}); return p;
   };
+  async function svRun(id,job,patch,field){
+    var r; try{r=await sb.from('requests').update(patch).eq('id',id).select().maybeSingle();}catch(e){r={error:{message:(e&&e.message)||String(e)}};}
+    var L=SV_PEND[id]||[], k=L.indexOf(job); if(k>=0)L.splice(k,1); if(!L.length)delete SV_PEND[id];
+    var ok=!r.error&&!!r.data&&r.data.id===id;
+    if(r.error)toast('저장 실패: '+r.error.message); else if(!ok)toast('저장 실패: 바꿀 권한이 없거나 의뢰를 찾지 못했습니다');
+    if(ok){var arr=DATA[groupOf(r.data)]||[];   /* 목록 자료 고치는 범위는 전과 같음(그 의뢰의 서비스 목록) */
+      for(var i=0;i<arr.length;i++){if(arr[i].id===id){arr[i]=r.data;break;}}}
+    var cur=!!(CURROW&&CURROW.id===id), base=ok?r.data:svRow(id);
+    if(cur&&base){
+      CURROW=Object.assign({},base,svPend(id));   /* 서버 값 + 아직 안 끝난 저장 */
+      if(field==='todos')renderTodos();
+      if(field==='status'){
+        var sh='';STATUSES.forEach(function(s){sh+='<button class="pill'+(normStatus(CURROW.status)===s?' on':'')+'" type="button" onclick="setStatus(\''+s+'\')">'+s+'</button>';});
+        $('d_status').innerHTML=sh;
+      }
+      if(!ok&&field==='due_stages')renderDues(CURROW);
+    }
+    if(!ok)return false;
+    renderList(); homeRefresh();   /* 홈을 보고 있으면 진행 상태 · 마감 경고도 바로 (12/28 A2 보완) */
+    if(cur){var sv=$('d_saved');sv.classList.add('on');setTimeout(function(){sv.classList.remove('on');},1200);}
+    return true;
+  }
   /* id 를 주면 목록에서 바로 지웁니다(상세를 열지 않음). 없으면 지금 열린 상세의 의뢰. */
   window.deleteRequest=async function(id){
     var fromList=!!id&&!$('detail').classList.contains('open');   /* 목록에서 눌렀으면 취소할 때 CURROW 를 비워 둡니다 */
