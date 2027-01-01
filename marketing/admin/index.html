@@ -5195,7 +5195,7 @@
      · 리포트 = 이미 저장된 기록으로만 틀 글을 만듦 : 내가 바꾼 작업 상태 · 기한(ext_job_events · by_staff · 금액 · 입금 기록은 안 읽음) ·
        내가 끝낸 세부 항목(ext_subtasks.done_by · done_at) · 내 담당 회차 완료(ext_episodes.member_id · done_at) · 내가 올린 보고(ext_reports.by_staff) ·
        내가 검토한 보고(result_by · result_at). 🔴 기록이 없는 «한 일»은 만들지 않음 — 내부 의뢰 · 할 일은 끝낸 시각 기록이 없어 «진행 중»에만 씀(P4-B) */
-  var MY={tab:null,ym:null,day:null,rp:'day',ev:{st:'',rows:[],err:'',t:0},txt:null};   /* tab : 처음엔 의뢰 권한 있으면 내 업무 · 없으면 내 정보 */
+  var MY={tab:null,ym:null,day:null,rp:'day',ev:{st:'',rows:[],err:'',t:0},rev:{st:'',rows:[],err:'',from:null,many:false},txt:null};   /* rev = 내부 의뢰 기록(B-2 request_events · B-3 12/30) */   /* tab : 처음엔 의뢰 권한 있으면 내 업무 · 없으면 내 정보 */
   window.mySet=function(k,v){MY[k]=v; if(k==='rp')MY.txt=null; if(k==='tab'&&v==='rp')MY.ev.t=0; renderMy();};
   window.myMonth=function(n){var d=MY.ym||new Date(); MY.ym=n===0?null:new Date(d.getFullYear(),d.getMonth()+n,1); MY.day=null; renderMy();};
   window.myDay=function(k){MY.day=k; renderMy();};
@@ -5279,10 +5279,46 @@
   window.myEvLoad=async function(){
     if(!ME||!can('requests'))return;   /* 🔴 권한 없는 직원은 작업 기록을 읽지 않음 */ var from=myAdd(kst(new Date().toISOString()).d,-14)+'T00:00:00+09:00';
     MY.ev={st:'loading',rows:[],err:'',t:0}; if(MY.tab==='rp'&&!$('viewMy').classList.contains('hide'))$('myBody').innerHTML='<div class="hm-box hm-empty">기록 불러오는 중…</div>';
-    var r=await sb.from('ext_job_events').select('job_id,kind,at,from_val,to_val,by_staff').eq('by_staff',ME.id).in('kind',['status','due']).gte('at',new Date(Date.parse(from)).toISOString()).order('at');
+    var fromIso=new Date(Date.parse(from)).toISOString();
+    /* B-3 (12/30) — 내부 의뢰 기록 : 내가 한 것 + 지금 내 담당 의뢰에 남은 것(남이 한 완료 · 기록 빠짐) · 14일치 */
+    var aid=hReqs().filter(function(x){return x.assignee_id===ME.id;}).map(function(x){return x.id;});
+    var rq=sb.from('request_events').select('id,request_id,kind,field,old_v,new_v,by_staff,at').gte('at',fromIso)
+      .or('by_staff.eq.'+ME.id+(aid.length?',request_id.in.('+aid.join(',')+')':'')).order('at').order('id').limit(1000);
+    var r0=sb.from('request_events').select('at').order('at').limit(1);   /* 가장 이른 기록 = 기록을 모으기 시작한 때 */
+    var res=await Promise.all([sb.from('ext_job_events').select('job_id,kind,at,from_val,to_val,by_staff').eq('by_staff',ME.id).in('kind',['status','due']).gte('at',fromIso).order('at'),rq,r0]);
+    var r=res[0], q=res[1], q0=res[2];
     MY.ev=r.error?{st:'err',rows:[],err:r.error.message||'기록',t:Date.now()}:{st:'ok',rows:r.data||[],err:'',t:Date.now()};
+    var noTbl=function(e){return e&&(e.code==='PGRST205'||e.code==='42P01'||/request_events/.test(e.message||'')&&/(find|exist)/.test(e.message||''));};
+    MY.rev=q.error?{st:noTbl(q.error)?'none':'err',rows:[],err:q.error.message||'기록',from:null,many:false}
+      :{st:'ok',rows:q.data||[],err:'',from:(!q0.error&&q0.data&&q0.data[0])?q0.data[0].at:null,many:(q.data||[]).length>=1000};
+    /* 묶음 3 (12/30) — «아직 점검 전» 기록 빠짐 : 내 담당 · 내가 손댄 의뢰의 마지막 기록 묶음(snap)을 읽어 둠 → 리포트 때 지금 값과 비교 */
+    MY.rev.last=null; MY.rev.lastErr=false;
+    if(MY.rev.st==='ok'){
+      var sid={}; aid.forEach(function(x){sid[x]=1;}); (MY.rev.rows||[]).forEach(function(e){if(e.by_staff===ME.id)sid[e.request_id]=1;});
+      var ids=Object.keys(sid).slice(0,150);
+      if(ids.length){
+        var qs=await sb.from('request_events').select('request_id,snap,at').in('request_id',ids).not('snap','is',null).order('id',{ascending:false}).limit(3000);
+        if(qs.error)MY.rev.lastErr=true;
+        else{MY.rev.last={}; MY.rev.lastIds=ids; (qs.data||[]).forEach(function(e){if(!MY.rev.last[e.request_id])MY.rev.last[e.request_id]=e;}); if((qs.data||[]).length>=3000)MY.rev.lastErr=true;}
+      }else MY.rev.last={};
+    }
     if(MY.tab==='rp'&&!$('viewMy').classList.contains('hide'))renderMy();
   };
+  /* 묶음 3 (12/30) — 기록 묶음 비교(키 순서와 상관없이) */
+  function b2Canon(v){if(v===undefined)v=null; if(v===null||typeof v!=='object')return JSON.stringify(v);
+    if(Array.isArray(v))return '['+v.map(b2Canon).join(',')+']';
+    return '{'+Object.keys(v).sort().map(function(k){return JSON.stringify(k)+':'+b2Canon(v[k]);}).join(',')+'}';}
+  function b2Snap(r){return {status:r.status==null?null:r.status, stage:r.stage==null?null:r.stage, assignee_id:r.assignee_id==null?null:r.assignee_id, due_stages:r.due_stages||{}, todos:r.todos||[]};}
+  /* 지금 화면에 있는 의뢰 값이 마지막 기록보다 새것인데(수정 시각이 더 늦음) 기록 묶음과 다르면 = 기록이 남지 않은 변경 */
+  function b2Undetected(skip){
+    var L=MY.rev&&MY.rev.last, out=[]; if(!L)return out;
+    (MY.rev.lastIds||[]).forEach(function(id){ if(skip[id])return; var r=hReqById(id); if(!r)return; var e=L[id];
+      if(!e){out.push(r);return;}
+      if(r.updated_at&&Date.parse(r.updated_at)<=Date.parse(e.at))return;   /* 화면 값이 기록보다 오래됨 → 판단 안 함 */
+      if(b2Canon(b2Snap(r))!==b2Canon(e.snap))out.push(r);
+    });
+    return out;
+  }
   function myJobTag(j){var p=pjOf(j.project_id);return '['+hTeamName(hTeamOfJob(j))+'] '+(j.title||'(작업)')+(p?'('+(p.short_name||p.name)+')':'');}
   function myRecs(rg){
     var inR=function(iso){if(!iso)return false;var d=kst(iso).d;return d>=rg.a&&d<=rg.b;}, out=[], job=function(id){return EXT.jobs.filter(function(j){return j.id===id;})[0]||null;};
@@ -5293,8 +5329,38 @@
     EXT.subs.forEach(function(x){if(!x.done||!inR(x.done_at))return; var j=job(x.job_id); if(!j)return; var nm='「'+(x.no==null?'':x.no+'. ')+(x.title||'')+'」';
       if(x.done_by===ME.id)out.push({by:'me',at:x.done_at,jid:j.id,t:myJobTag(j)+' : 세부 항목 '+nm+' 끝냄'});
       else if(mids.indexOf(x.member_id)>=0)out.push({by:'asg',at:x.done_at,jid:j.id,t:myJobTag(j)+' : 내 담당 세부 항목 '+nm+' 끝남으로 기록 — '+(x.done_by?'처리 : '+hName(x.done_by):'처리한 사람 기록 없음')});});
-    EXT.eps.forEach(function(x){if(x.status!=='완료'||!x.done_at||mids.indexOf(x.member_id)<0||!inR(x.done_at))return; var j=job(x.job_id); if(!j)return;
-      out.push({by:'asg',at:x.done_at,jid:j.id,t:myJobTag(j)+' : 내 담당 회차 「'+(x.title||x.ymd||'')+'」 완료로 기록 — 처리한 사람 기록 없음'});});   /* 회차에는 처리자 칸이 없음 → 내가 했다고 쓰지 않음 */
+    /* 회차 (B-3 12/30) — B-1 뒤 : 처리한 사람(done_by) · 처리 시각(done_recorded_at)으로 · 완료일(done_at · 회차 날짜 기준)은 줄 끝에
+       B-1 전 회차(처리한 사람 빈 칸) : 지금처럼 «내 담당 완료 기록 · 처리한 사람 기록 없음»(완료일 기준) — 내가 했다고 쓰지 않음 */
+    EXT.eps.forEach(function(x){if(x.status!=='완료')return; var j=job(x.job_id); if(!j)return;
+      var nm='「'+(x.title||x.ymd||'')+'」', at=x.done_recorded_at||x.done_at, mine=mids.indexOf(x.member_id)>=0;
+      var dd=(x.done_at&&at&&kst(x.done_at).d!==kst(at).d)?' · 완료일 '+myDl(kst(x.done_at).d):'';
+      if(x.done_by){ if(!at||!inR(at))return;
+        if(x.done_by===ME.id)out.push({by:'me',at:at,jid:j.id,t:myJobTag(j)+' : 회차 '+nm+' 완료'+dd});
+        else if(mine)out.push({by:'asg',at:at,jid:j.id,t:myJobTag(j)+' : 내 담당 회차 '+nm+' 완료 — 처리 : '+hName(x.done_by)+dd});
+        return;}
+      if(mine&&x.done_at&&inR(x.done_at))out.push({by:'asg',at:x.done_at,jid:j.id,old:1,t:myJobTag(j)+' : 내 담당 회차 '+nm+' 완료로 기록 — 처리한 사람 기록 없음(기록 모으기 전 회차)'});});
+    /* 내부 의뢰 (B-3 12/30 · B-2 request_events) — 내가 한 일은 모두 · 내 담당 의뢰에서 남이 한 «완료 · 할 일 끝냄»은 따로 · 「신청 · 기준 · 기록 빠짐」은 넣지 않음 */
+    var dueL=function(r,k){var d=r?stageSet(r).dues.filter(function(x){return x.k===k;})[0]:null;return d?d.l:(OLD_DUE_LABEL[k]||k);};
+    var stN=function(v){return v==null||v===''?'-':v;}, who=function(v){return v?hName(v):'미배정';};
+    var rTxt=function(e,r){var f='「'+(e.field||'')+'」';
+      switch(e.kind){
+        case '상태':return '상태 '+stN(e.old_v)+' → '+stN(e.new_v);
+        case '완료':return '완료 처리('+stN(e.old_v)+' → 완료)';
+        case '완료 해제':return '완료 해제(완료 → '+stN(e.new_v)+')';
+        case '단계':return '단계 '+stN(e.old_v)+' → '+stN(e.new_v);
+        case '담당':return '담당 '+who(e.old_v)+' → '+who(e.new_v);
+        case '마감':return '마감 「'+dueL(r,e.field)+'」 '+(e.old_v&&e.new_v?'바꿈 '+e.old_v+' → '+e.new_v:e.new_v?'넣음 '+e.new_v:'지움(전 '+e.old_v+')');
+        case '할 일 완료':return '할 일 '+f+' 끝냄';
+        case '할 일 해제':return '할 일 '+f+' 끝냄 풀기';
+        case '할 일 추가':return '할 일 '+f+' 추가';
+        case '할 일 삭제':return '할 일 '+f+' 삭제';
+        case '할 일 기한':return '할 일 '+f+' 기한 '+(e.old_v||'-')+' → '+(e.new_v||'-');
+        case '신청':return '의뢰 등록';
+      } return null;};
+    var rTag=function(r){return r?'['+hTeamName(hTeamOfReq(r))+'] '+(r.academy_name||'(이름 없음)'):'(어드민 목록에 없는 의뢰)';};
+    (MY.rev.rows||[]).forEach(function(e){if(!inR(e.at))return; var r=hReqById(e.request_id), t=rTxt(e,r); if(!t)return;
+      if(e.by_staff===ME.id)out.push({by:'me',at:e.at,rid:e.request_id,t:rTag(r)+' : '+t});
+      else if(e.by_staff&&r&&r.assignee_id===ME.id&&(e.kind==='완료'||e.kind==='할 일 완료'))out.push({by:'asg',at:e.at,rid:e.request_id,t:rTag(r)+' : 내 담당 의뢰 '+t+' — 처리 : '+hName(e.by_staff)});});
     var epT=function(id){var e=EXT.eps.filter(function(y){return y.id===id;})[0];return e?' · 회차 「'+(e.title||e.ymd||'')+'」':'';};
     EXT.reps.forEach(function(x){var j=job(x.job_id); if(!j)return;
       if(x.by_staff===ME.id&&inR(x.at))out.push({by:'me',at:x.at,jid:j.id,t:myJobTag(j)+' : '+(x.kind||'보고')+' 올림'+epT(x.episode_id)});
@@ -5306,11 +5372,28 @@
     var rg=myRange(), sel='<div class="fl-chips">'+[['day','오늘'],['yday','어제'],['week','이번 주'],['lweek','지난주']].map(function(x){return '<button type="button" class="fl-chip'+(MY.rp===x[0]?' on':'')+'" onclick="mySet(\'rp\',\''+x[0]+'\')">'+x[1]+'</button>';}).join('')+'</div>';
     if(MY.ev.st==='loading'||MY.ev.st==='')return sel+'<div class="hm-box hm-empty">기록 불러오는 중…</div>';
     /* 빠졌을 수 있는 자료 — 화면과 복사할 글 둘 다에 적음 */
-    var miss=[]; if(HOME_LOAD==='err')miss.push('내부 의뢰'); if(EXT.err)miss.push('외부 작업 자료'); if(MY.ev.st==='err')miss.push('작업 기록(상태 · 기한 바꿈)'); if(HOME_STAFF_ERR)miss.push('직원 이름');
+    var miss=[]; if(HOME_LOAD==='err')miss.push('내부 의뢰'); if(EXT.err)miss.push('외부 작업 자료'); if(MY.ev.st==='err')miss.push('작업 기록(상태 · 기한 바꿈)'); if(MY.rev.st==='err')miss.push('내부 의뢰 기록(상태 · 단계 · 할 일 바꿈)'); if(HOME_STAFF_ERR)miss.push('직원 이름');
+    /* B-3 (12/30) — 기록의 한계 : ① 내부 의뢰 기록을 모으기 전 기간 ② 「기록 빠짐」이 남은 내 의뢰 ③ 한 번에 읽는 양을 넘김 ④ 기록 기능이 아직 없음 */
+    var lmt=[], gap={};
+    if(MY.rev.st==='none')lmt.push('내부 의뢰 기록 기능이 아직 없어, 내부 의뢰에서 한 일은 들어 있지 않습니다');
+    else if(MY.rev.st==='ok'){
+      var f0=MY.rev.from?kst(MY.rev.from):null;
+      if(!f0)lmt.push('내부 의뢰 기록이 아직 하나도 없습니다');
+      else if(rg.a<f0.d||(rg.a===f0.d&&f0.t>'00:00'))lmt.push('내부 의뢰 기록은 '+myDl(f0.d)+' '+f0.t+'부터 모였습니다 — 그 전 내부 의뢰 일은 들어 있지 않습니다');
+      (MY.rev.rows||[]).forEach(function(e){if(e.kind!=='기록 빠짐'||!(kst(e.at).d>=rg.a&&kst(e.at).d<=rg.b))return; var r=hReqById(e.request_id); if(!r||(r.assignee_id!==ME.id&&!(MY.rev.rows||[]).some(function(x){return x.request_id===e.request_id&&x.by_staff===ME.id;})))return; gap[e.request_id]=r.academy_name||'(이름 없음)';});
+      var gk=Object.keys(gap); if(gk.length)lmt.push('기록이 빠진 의뢰 '+gk.length+'건('+gk.map(function(k){return gap[k];}).join(' · ')+') — 그 의뢰의 바뀐 내용 일부가 리포트에 없을 수 있습니다');
+      if(MY.rev.many)lmt.push('내부 의뢰 기록이 많아 앞쪽 1,000줄만 읽었습니다 — 빠진 줄이 있을 수 있습니다');
+      /* 묶음 3 (12/30) — 매일 점검 전이라 「기록 빠짐」이 아직 안 붙은 변경 */
+      var und=b2Undetected(gap);
+      if(und.length)lmt.push('기록이 아직 남지 않은 변경이 있는 의뢰 '+und.length+'건('+und.map(function(r){return r.academy_name||'(이름 없음)';}).join(' · ')+') — 그 변경은 리포트에 없습니다(점검 뒤 「기록 빠짐」으로 표시됨)');
+      if(MY.rev.lastErr)lmt.push('기록 빠짐 미리 확인을 다 하지 못했습니다 — 빠진 변경이 있어도 아직 표시되지 않을 수 있습니다');}
+    var oldEp=false;
     var recs=myRecs(rg), mine=recs.filter(function(r){return r.by==='me';}), asg=recs.filter(function(r){return r.by==='asg';}), L=myLists(), lines=[], wk=rg.n==='주간';
     var nk=kst(new Date().toISOString()), nowL=myDl(nk.d)+' '+nk.t, cur=rg.b===nk.d&&rg.a<=nk.d, per=rg.a===rg.b?myDl(rg.a):rg.lb;
     lines.push('['+rg.n+' 리포트] '+rg.lb+' · '+(ME.name||''));
     if(miss.length)lines.push('※ 자료 일부('+miss.join(' · ')+')를 불러오지 못해 빠진 내용이 있을 수 있습니다.');
+    lmt.forEach(function(x){lines.push('※ '+x+'.');});
+    oldEp=recs.some(function(r){return r.old;});
     var put=function(arr,empty){var lastD=''; if(!arr.length){lines.push('- '+empty);return;}
       arr.forEach(function(r){var k=kst(r.at); if(wk&&k.d!==lastD){lines.push('  '+myDl(k.d)); lastD=k.d;} lines.push('- '+r.t+' ('+k.t+')');});};
     lines.push(''); lines.push('■ '+per+' 내가 한 일 (처리한 사람이 나로 저장된 기록)'); put(mine,'기록된 한 일이 없습니다.');
@@ -5330,14 +5413,17 @@
     lines.push('- '+(wk?'앞으로 7일':'앞으로 48시간')+' : '+(up.length?up.map(ml).join(' / '):'없음'));
     lines.push(''); lines.push('■ 메모'); lines.push('- ');
     var txt=lines.join('\n');
-    var rec=function(r){var k=kst(r.at);return '<button type="button" class="my-rec" onclick="jbOpen(\''+r.jid+'\')"><span class="t">'+myDl(k.d)+' '+k.t+'</span><span>'+esc(r.t)+'</span></button>';};
+    var rec=function(r){var k=kst(r.at);return '<button type="button" class="my-rec" onclick="'+(r.rid?'openDetail(\''+r.rid+'\')':'jbOpen(\''+r.jid+'\')')+'"><span class="t">'+myDl(k.d)+' '+k.t+'</span><span>'+esc(r.t)+'</span></button>';};
     return sel+(miss.length?'<div class="hm-warn">⚠ '+esc(miss.join(' · '))+'를 불러오지 못했습니다. 리포트에 빠진 내용이 있을 수 있어 복사할 글 맨 위에도 적어 두었습니다.'+(MY.ev.st==='err'?' <button type="button" class="hm-x" onclick="myRedo()">작업 기록 다시 불러오기</button>':'')+'</div>':'')
+      +(lmt.length?'<div class="hm-warn">ℹ '+lmt.map(esc).join('<br>ℹ ')+' — 복사할 글 위에도 적어 두었습니다.</div>':'')
       +'<div class="my-rp"><textarea id="myRpTxt" class="inp" rows="16" aria-label="리포트 초안" oninput="myTxt(this)">'+esc(txt)+'</textarea>'
       +'<div class="my-rp-b"><button type="button" class="btn" onclick="myCopy()">📋 복사</button><button type="button" class="hm-x" onclick="myRedo()">기록 다시 읽고 새로 만들기</button>'
       +'<span class="muted" style="font-size:.78rem">고쳐서 복사해도 저장되지 않습니다 · 카톡 · 메일에 붙여 넣으세요</span></div></div>'
-      +'<div class="hm-sec" style="margin-top:14px"><h2>넣은 기록<span>내가 한 일 '+mine.length+'건 · 내 담당 완료 기록 '+asg.length+'건 · 줄을 누르면 그 작업 창</span></h2><div class="hm-box" style="padding:4px 10px">'
+      +'<div class="hm-sec" style="margin-top:14px"><h2>넣은 기록<span>내가 한 일 '+mine.length+'건 · 내 담당 완료 기록 '+asg.length+'건 · 줄을 누르면 그 작업 · 의뢰 창</span></h2><div class="hm-box" style="padding:4px 10px">'
       +(recs.length?(mine.length?'<div class="my-rh">내가 한 일 (처리한 사람 = 나)</div>'+mine.map(rec).join(''):'')+(asg.length?'<div class="my-rh">내 담당 완료 기록 (처리한 사람이 나로 확인되지 않음)</div>'+asg.map(rec).join(''):''):'<div class="hm-empty" style="padding:12px 6px">이 기간에 저장된 기록이 없습니다.</div>')+'</div></div>'
-      +'<div class="hm-note">「내가 한 일」 = 처리한 사람이 나로 저장된 기록만 : 내가 바꾼 외부 작업 상태 · 기한, 내가 끝낸 세부 항목, 내가 올리거나 검토한 보고. 「내 담당 완료 기록」 = 내 담당 회차(처리자 칸이 없음) · 다른 사람이 끝낸 내 담당 세부 항목 — 내가 했다고 쓰지 않습니다. 「지금 진행 상황 · 마감」은 고른 기간과 상관없이 지금 시각 기준입니다. 내부 의뢰 · 할 일은 끝낸 시각 기록이 없어 「지금 진행 상황」에만 넣습니다(P4-B). 금액 · 입금 기록은 넣지 않습니다.</div>';
+      +'<div class="hm-note">「내가 한 일」 = 처리한 사람이 나로 저장된 기록만 : 내가 바꾼 외부 작업 상태 · 기한, 내가 끝낸 세부 항목, 내가 올리거나 검토한 보고. 「내 담당 완료 기록」 = 내 담당인데 다른 사람이 끝낸 회차 · 세부 항목 · 의뢰 완료 · 할 일(처리한 사람 이름을 붙임)과, 처리한 사람 기록이 없는 옛 회차 — 내가 했다고 쓰지 않습니다. 「지금 진행 상황 · 마감」은 고른 기간과 상관없이 지금 시각 기준입니다. 금액 · 입금 기록은 넣지 않습니다.</div>'
+      +'<div class="hm-note">내부 의뢰 기록(12/30 B-3) : 내가 바꾼 상태 · 단계 · 담당 · 마감 · 할 일이 «내가 한 일»에 들어갑니다. 시각 = 서버에 저장된 시각. 회차는 «완료로 처리한 시각», 회차 날짜 기준 완료일이 다르면 줄 끝에 따로 적습니다.'+(oldEp?' «기록 모으기 전 회차» = 처리한 사람을 남기기 전에 완료된 회차입니다.':'')+'</div>'
+      +'<div class="hm-note">기록이 빠졌는지 : 리포트를 열 때 내 담당 · 내가 손댄 의뢰는 지금 값과 마지막 기록을 맞춰 보고, 다르면 위에 「기록이 아직 남지 않은 변경」으로 알려 드립니다. 다른 사람 담당 의뢰 · 이 화면을 연 뒤 바뀐 값은 매일 점검 때 「기록 빠짐」으로 드러납니다 — 그 전에는 빠진 것이 보이지 않을 수 있습니다.</div>';
   }
   window.myTxt=function(el){MY.txt=el.value;};
   window.myRedo=function(){MY.txt=null; MY.ev.t=0; renderMy();};
