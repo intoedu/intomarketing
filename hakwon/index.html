@@ -2552,8 +2552,9 @@ img{outline:1px solid rgba(0,0,0,.1);outline-offset:-1px}
         +'</div>';
       if(x.summary)h+='<div class="sum">'+esc(shortList(x.summary,4))+'</div>';
       var e=EX[x.id]||{};
-      if(e.stage){
-        h+='<div class="mesteps">'+['접수·견적','디자인','개발','검수','완료'].map(function(st){
+      var MESTG=['접수·견적','디자인','개발','검수','완료'];
+      if(e.stage&&MESTG.indexOf(e.stage)>=0){   /* 12/30 — 고객용 5단계일 때만(직원용 단계는 안 보여 줌) */
+        h+='<div class="mesteps">'+MESTG.map(function(st){
           return '<span class="mestep'+(st===e.stage?' on':'')+'">'+st+'</span>';}).join('')+'</div>';
       }
       var meta=[];

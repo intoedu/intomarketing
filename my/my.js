@@ -98,7 +98,7 @@ function statusPill(s){
 }
 var STAGES=['접수·견적','디자인','개발','검수','완료'];
 function steps(stage){
-  if(!stage)return '';
+  if(!stage||STAGES.indexOf(stage)<0)return '';   /* 12/30 — 고객용 5단계일 때만 줄을 그림(직원용 서비스별 단계는 안 보여 줌 · 서버도 빈 칸으로 보냄) */
   return '<div class="steps">'+STAGES.map(function(x){
     return '<span class="step'+(x===stage?' on':'')+'">'+esc(x)+'</span>';}).join('')+'</div>';
 }
