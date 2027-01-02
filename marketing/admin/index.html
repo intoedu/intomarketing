@@ -649,6 +649,7 @@
   .bs-row.bs-hd{font-size:.74rem;font-weight:800;color:var(--muted);border-top:0;cursor:default}
   .bs-row .c{text-align:center;font-variant-numeric:tabular-nums}.bs-row .r{text-align:right;font-variant-numeric:tabular-nums}
   .bs-row.bs-pj{grid-template-columns:minmax(180px,2fr) 70px 80px 80px 80px 110px 110px}
+  .bs-row.bs-pj.nm{grid-template-columns:minmax(180px,2fr) 70px 80px 80px 80px}   /* GOAL 6 P1 : 금액 칸 없는 줄 */
   .bs-row .na{font-size:.7rem;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 4px}
   .bs-bar{position:relative;height:18px;background:var(--surface-2);border-radius:6px;overflow:hidden}
   .bs-bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#93C5FD,#3B82F6);border-radius:6px}
@@ -660,7 +661,7 @@
   .bs-it .pj{font-size:.72rem;font-weight:800;color:#fff;border-radius:6px;padding:2px 7px}
   .bs-w{display:grid;grid-template-columns:150px 80px 74px 1fr 160px;gap:10px;align-items:center;padding:8px 4px;border-top:1px solid var(--line);font-size:.85rem;cursor:pointer}
   .bs-w:hover{background:var(--surface-2)}
-  @media(max-width:860px){.bs-row,.bs-row.bs-pj{grid-template-columns:1fr 1fr}.bs-row.bs-hd{display:none}.bs-w{grid-template-columns:1fr 1fr}}
+  @media(max-width:860px){.bs-row,.bs-row.bs-pj,.bs-row.bs-pj.nm{grid-template-columns:1fr 1fr}.bs-row.bs-hd{display:none}.bs-w{grid-template-columns:1fr 1fr}}
   .rp-fb{margin-top:8px;padding:7px 10px;border-radius:8px;background:#FFF7ED;font-size:.82rem;white-space:pre-wrap}
   .ep .inp{padding:5px 8px;font-size:.8rem}
   .ep a{color:var(--accent);font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2080,9 +2081,9 @@
       <div class="fld"><label for="jb_title">작업명 *</label><input class="inp" id="jb_title" placeholder="TK 구글스팟 세팅"></div>
       <div class="fld"><label for="jb_brand">브랜드 (선택)</label><input class="inp" id="jb_brand" placeholder="트루스데일리 · 케이르네 …"></div>
       <div class="fld"><label for="jb_team">팀</label><select class="inp" id="jb_team" onchange="jbWho()"></select></div>
-      <div class="fld"><label for="jb_status">상태</label><select class="inp" id="jb_status"></select></div>
+      <div class="fld"><label for="jb_status">상태</label><select class="inp" id="jb_status"></select><div class="muted hide" id="jb_status_h" style="font-size:.74rem;margin-top:3px"></div></div>
       <div class="fld"><label for="jb_ptype">가격 방식</label><select class="inp" id="jb_ptype" onchange="jbFeeShow()"><option value="단건">단건 — 한 번 하고 끝</option><option value="월정액">월정액 — 매달</option><option value="건당">건당 — 회차마다</option></select></div>
-      <div class="fld"><label for="jb_amount">금액 (원) <span class="muted" style="font-weight:500">— 월정액은 한 달, 건당은 1건</span></label><input class="inp" id="jb_amount" inputmode="numeric" autocomplete="off" placeholder="50,000"></div>
+      <div class="fld"><label for="jb_amount">금액 (원) <span class="muted" style="font-weight:500">— 월정액은 한 달, 건당은 1건</span></label><input class="inp" id="jb_amount" inputmode="numeric" autocomplete="off" placeholder="50,000"><div class="muted hide" id="jb_money_h" style="font-size:.74rem;margin-top:3px">금액 · 가격 방식 · 납부일 · 시작 달은 최고관리자 · 관리자 · 이 프로젝트 관리자만 바꿉니다</div></div>
       <div class="fld jb-fee"><label for="jb_payday">납부일 <span class="muted" style="font-weight:500">— 월정액 · 매달 며칠 (비우면 15일)</span></label><input class="inp" id="jb_payday" inputmode="numeric" placeholder="15"></div>
       <div class="fld jb-fee"><label for="jb_feestart">관리비 시작 달 <span class="muted" style="font-weight:500">— 월정액 · 비우면 작업 만든 달</span></label><input class="inp" id="jb_feestart" type="month"></div>
       <div class="fld"><label for="jb_payer">입금하는 곳 <span class="muted" style="font-weight:500">— 비우면 프로젝트 기본</span></label><input class="inp" id="jb_payer" list="jb_payer_l"><datalist id="jb_payer_l"></datalist></div>
@@ -3551,6 +3552,15 @@
   var EPST=['시작 전','주제 승인 대기','작업 중','중간 컨펌','최종 컨펌','최종 제출','완료','중단'];
   function myMems(){return EXT.members.filter(function(m){return ME&&m.staff_id===ME.id;});}
   function isMgr(pid){return myMems().some(function(m){return m.project_id===pid&&(m.team==='manage'||m.role==='관리자');});}
+  /* GOAL 6 P6 (1/2) : 작업 금액 · 가격 방식 · 납부일 · 시작 달 = 최고관리자 · 관리자 · 그 프로젝트 관리자만 바꿈(새 작업 만들 때는 누구나 적음). DB 도 같은 기준(g6_p6) */
+  function canMoney(pid){return canFin()||isMgr(pid);}
+  /* GOAL 6 P3 (1/2) : 컨펌 기다림에서 «앞으로» 가는 상태 — 관리자 · 대표만. 뒤로(작업 중 · 자료 대기) · 중단 · 그대로 두기는 누구나 */
+  var PASS_FWD={'중간 컨펌':['최종 컨펌','최종 제출','관리','완료'],'최종 컨펌':['최종 제출','관리','완료']};
+  var EP_FWD={'중간 컨펌':['최종 컨펌','최종 제출','완료'],'최종 컨펌':['최종 제출','완료']};
+  function canPass(pid){return !!ME&&(ME.role==='owner'||ME.role==='admin'||isMgr(pid));}
+  function passLock(FWD,st,pid){return (FWD[st]&&!canPass(pid))?FWD[st]:[];}
+  function epLock(e){var j=EXT.jobs.filter(function(x){return x.id===e.job_id;})[0]; return passLock(EP_FWD,e.status,j&&j.project_id);}
+  function epOpts(e){var L=epLock(e); return EPST.filter(function(x){return L.indexOf(x)<0;}).map(function(x){return '<option'+(x===e.status?' selected':'')+'>'+x+'</option>';}).join('');}
   function isMine(j){var ids=myMems().map(function(m){return m.id;});return (j.member_ids||[]).some(function(x){return ids.indexOf(x)>=0;});}
   function firstDue(j,key){   /* 끝나지 않은 묶음 중 가장 이른 그 기한 */
     var ds=jobDues(j.id).filter(function(d){return !d.done&&d[key+'_at'];}).sort(function(a,b){return Date.parse(a[key+'_at'])-Date.parse(b[key+'_at']);});
@@ -3585,6 +3595,7 @@
   /* note = 기록에 남길 말(피드백 등) · quiet = 다시 그리기 · 알림은 부른 쪽에서 */
   window.setJobSt=async function(jid,st,note,quiet){
     var j=EXT.jobs.filter(function(x){return x.id===jid;})[0]; if(!j||j.status===st)return true;
+    if(passLock(PASS_FWD,j.status,j.project_id).indexOf(st)>=0){toast('컨펌을 기다리는 작업은 관리자 · 대표만 다음 단계로 넘길 수 있습니다');return false;}   /* GOAL 6 P3 */
     var r=await sb.from('ext_jobs').update({status:st,updated_at:new Date().toISOString()}).eq('id',jid).select().maybeSingle();
     if(r.error||!r.data){toast('바꾸기 실패: '+(r.error?r.error.message:'권한을 확인해 주세요'));return false;}
     var ev=await sb.from('ext_job_events').insert({job_id:jid,kind:'status',from_val:j.status,to_val:st,by_staff:ME.id,note:note||null});
@@ -3654,7 +3665,7 @@
       show.forEach(function(e,i){
         var fin=e.status==='완료'||e.status==='중단';
         h+='<div class="ep'+(fin?' done':'')+'"><span class="tnum muted">'+esc(e.ymd||'-')+'</span><span>'+(eps.indexOf(e)+1)+'. '+esc(e.title)+'</span>'
-          +'<select class="inp" onchange="epSet(\''+e.id+'\',{status:this.value})">'+EPST.map(function(x){return '<option'+(x===e.status?' selected':'')+'>'+x+'</option>';}).join('')+'</select>'
+          +'<select class="inp" onchange="epSet(\''+e.id+'\',{status:this.value})">'+epOpts(e)+'</select>'
           +(e.link?(/^https?:\/\//i.test(e.link)?'<a href="'+esc(e.link)+'" target="_blank" rel="noopener">'+esc(e.link)+'</a>':'<span>'+esc(e.link)+'</span>')
             :'<input class="inp" placeholder="결과물 링크 붙여 넣기" onchange="epSet(\''+e.id+'\',{link:this.value.trim()||null})">')
           +'<button class="up" type="button" title="이 회차 결과물 올리기 (중간 컨펌)" onclick="rpOpen(\''+j.id+'\',\'중간 컨펌\',\''+e.id+'\')">📎</button>'
@@ -3715,6 +3726,8 @@
     await xReload();
   };
   window.epSet=async function(id,patch){
+    var e0=EXT.eps?EXT.eps.filter(function(x){return x.id===id;})[0]:null;
+    if(e0&&patch.status&&epLock(e0).indexOf(patch.status)>=0){toast('컨펌을 기다리는 회차는 관리자 · 대표만 다음 단계로 넘길 수 있습니다');await xReload();return;}   /* GOAL 6 P3 */
     if(patch.status)patch.done_at=patch.status==='완료'?new Date().toISOString():null;
     var r=await sb.from('ext_episodes').update(patch).eq('id',id).select().maybeSingle();
     if(r.error||!r.data){toast('저장 실패: '+(r.error?r.error.message:'권한을 확인해 주세요'));await xReload();return;}
@@ -4405,7 +4418,7 @@
   window.renderBoss=function(){
     var live=EXT.jobs.filter(jobActive), wait=live.filter(function(j){return j.status==='중간 컨펌'||j.status==='최종 컨펌';});
     var late=live.filter(jobLate), setup=live.filter(needSetup), inner=inRows().filter(inLive);
-    var S=settleOf(kstToday()), sOwe=0, sAll=0, oweAll=0;
+    var S=settleOf(kstToday()), sOwe=0, sAll=0, oweAll=0, money=canFin();   /* GOAL 6 P1 (1/2) : 금액 카드 · 금액 칸은 최고관리자 · 관리자만 — 외주 총괄(프로젝트 관리자) 직원은 일정 · 진행 · 업무량만 */
     EXT.projects.forEach(function(p){var all=pjLines(p.id), sc=settleCalc(all,S);
       sc.inS.forEach(function(l){sAll+=l.amount||0;sOwe+=lineDue(l);});   /* 11/21 : 미입금 = 남은 금액(부분 입금은 남은 몫만) */
       all.forEach(function(l){if(l.owe)oweAll+=lineDue(l);});});
@@ -4416,7 +4429,7 @@
       +card('기한 지남',late.length+'건','외부 작업 기준',late.length?'var(--bad)':'')
       +card('기한 세팅 필요',setup.length+'건','마감기한이 없는 진행 작업',setup.length?'#B45309':'')
       +card('내부 의뢰 진행',inner.length+'건','홈페이지 신청 · 직접 주문')
-      +card('이번 정산 ('+(+S.slice(5,7))+'/15)',wonS(sAll),'미입금 '+wonS(sOwe)+' · 전체 미입금 '+wonS(oweAll),sOwe?'#B45309':'')+'</div>';
+      +(money?card('이번 정산 ('+(+S.slice(5,7))+'/15)',wonS(sAll),'미입금 '+wonS(sOwe)+' · 전체 미입금 '+wonS(oweAll),sOwe?'#B45309':''):'')+'</div>';
     /* 사람별 업무량 */
     var PP=bossPeople(), max=Math.max.apply(null,PP.map(function(o){return o.ext.length+o.inner.length;}).concat([1]));
     h+='<div class="card ext-card"><h3>사람별 업무량 <span class="muted" style="font-weight:600;font-size:.8rem">— 진행 중인 외주 작업 + 내부 의뢰(담당) · 줄을 누르면 목록</span></h3>'
@@ -4434,13 +4447,13 @@
     });
     h+='</div>';
     /* 프로젝트별 */
-    h+='<div class="card ext-card"><h3>프로젝트별</h3><div class="bs-row bs-pj bs-hd"><span>프로젝트</span><span class="c">진행 중</span><span class="c">컨펌 대기</span><span class="c">기한 지남</span><span class="c">세팅 필요</span><span class="r">이번 정산</span><span class="r">전체 미입금</span></div>';
+    h+='<div class="card ext-card"><h3>프로젝트별</h3><div class="bs-row bs-pj bs-hd'+(money?'':' nm')+'"><span>프로젝트</span><span class="c">진행 중</span><span class="c">컨펌 대기</span><span class="c">기한 지남</span><span class="c">세팅 필요</span>'+(money?'<span class="r">이번 정산</span><span class="r">전체 미입금</span>':'')+'</div>';
     EXT.projects.forEach(function(p){var js=pjJobs(p.id).filter(jobActive), all=pjLines(p.id), sc=settleCalc(all,S);
-      h+='<div class="bs-row bs-pj" style="cursor:pointer" onclick="bossPj(\''+p.id+'\')"><span><b>'+esc(pjLabel(p))+'</b> <span class="muted" style="font-size:.76rem">'+esc(p.status)+' · 💳 '+esc(pjPayer(p))+'</span></span>'
+      h+='<div class="bs-row bs-pj'+(money?'':' nm')+'" style="cursor:pointer" onclick="bossPj(\''+p.id+'\')"><span><b>'+esc(pjLabel(p))+'</b> <span class="muted" style="font-size:.76rem">'+esc(p.status)+' · 💳 '+esc(pjPayer(p))+'</span></span>'
         +'<span class="c">'+js.length+'</span><span class="c">'+js.filter(function(j){return j.status==='중간 컨펌'||j.status==='최종 컨펌';}).length+'</span>'
         +'<span class="c" style="color:var(--bad)">'+(js.filter(jobLate).length||'')+'</span><span class="c" style="color:#B45309">'+(js.filter(needSetup).length||'')+'</span>'
-        +'<span class="r">'+wonS(sc.inS.reduce(function(a,l){return a+(l.amount||0);},0))+'</span>'
-        +'<span class="r" style="color:#B45309">'+wonS(all.filter(function(l){return l.owe;}).reduce(function(a,l){return a+lineDue(l);},0))+'</span></div>';});
+        +(money?'<span class="r">'+wonS(sc.inS.reduce(function(a,l){return a+(l.amount||0);},0))+'</span>'
+        +'<span class="r" style="color:#B45309">'+wonS(all.filter(function(l){return l.owe;}).reduce(function(a,l){return a+lineDue(l);},0))+'</span>':'')+'</div>';});
     if(!EXT.projects.length)h+='<div class="muted" style="font-size:.85rem">외주 프로젝트가 없습니다.</div>';
     h+='</div>';
     /* 이번 주 기한 */
@@ -5113,7 +5126,7 @@
         +'<input class="inp" value="'+esc(e.title||'')+'" onchange="if(this.value.trim())epSet(\''+e.id+'\',{title:this.value.trim()});else toast(\'제목을 비울 수 없습니다\')">'
         +'<span class="lk"><input class="inp" style="flex:1" value="'+esc(e.link||'')+'" placeholder="유튜브 링크" onchange="epSet(\''+e.id+'\',{link:this.value.trim()||null})">'
           +(e.link&&/^https?:\/\//i.test(e.link)?'<a href="'+esc(e.link)+'" target="_blank" rel="noopener" title="새 창에서 열기">↗</a>':'')+'</span>'
-        +'<select class="inp stc" onchange="epSet(\''+e.id+'\',{status:this.value})">'+EPST.map(function(x){return '<option'+(x===e.status?' selected':'')+'>'+x+'</option>';}).join('')+'</select>'
+        +'<select class="inp stc" onchange="epSet(\''+e.id+'\',{status:this.value})">'+epOpts(e)+'</select>'
         +'<button class="x3" type="button" title="빼기" onclick="epDel(\''+e.id+'\')">✕</button></div>';
     }).join('');
     h+='<div class="jbe add"><span class="no">'+(eps.length+1)+'.</span>'
@@ -6033,11 +6046,15 @@
     $('jb_id').value=j?j.id:''; $('jb_id').dataset.pid=p.id;
     $('jb_team').innerHTML=XTEAMS.filter(function(t){return t[0]!=='manage';}).map(function(t){return '<option value="'+t[0]+'">'+t[1]+'</option>';}).join('');
     $('jb_team').value=j?j.team:(team||'web');
-    $('jb_status').innerHTML=JST.map(function(x){return '<option>'+x+'</option>';}).join('');
+    var sLock=j?passLock(PASS_FWD,j.status,p.id):[];   /* GOAL 6 P3 */
+    $('jb_status').innerHTML=JST.filter(function(x){return sLock.indexOf(x)<0;}).map(function(x){return '<option>'+x+'</option>';}).join('');
+    $('jb_status_h').textContent=sLock.length?'「'+j.status+'」을 기다리는 작업입니다 — 다음 단계로 넘기기는 관리자 · 대표만 합니다(수정할 때는 「작업 중」으로 되돌림)':'';
+    $('jb_status_h').classList.toggle('hide',!sLock.length);
     $('jb_status').value=j?j.status:'작업 중';
     $('jb_title').value=j?j.title:''; $('jb_brand').value=j&&j.brand||'';
     $('jb_ptype').value=j?j.price_type:'단건'; moneyInput($('jb_amount')); $('jb_amount').value=j&&j.amount!=null?moneyFmt(j.amount):'';   /* 11/21 쉼표 (저장은 숫자만) */
     $('jb_payday').value=j&&j.pay_day||''; $('jb_feestart').value=j&&j.fee_start||''; jbFeeShow();
+    var mLock=!!j&&!canMoney(p.id); ['jb_amount','jb_ptype','jb_payday','jb_feestart'].forEach(function(k){$(k).disabled=mLock;}); $('jb_money_h').classList.toggle('hide',!mLock);   /* GOAL 6 P6 */
     $('jb_payer').value=j&&j.payer||''; $('jb_payer').placeholder='프로젝트 기본 : '+pjPayer(p);
     $('jb_payer_l').innerHTML=[p.payer_default,p.partner,p.name+' (직접)'].filter(function(x,i,a){return x&&a.indexOf(x)===i;}).map(function(x){return '<option value="'+esc(x)+'">';}).join('');
     $('jb_inc').value=j?incText(j.includes):''; $('jb_memo').value=j&&j.memo||'';
@@ -6072,6 +6089,8 @@
       pay_day:$('jb_ptype').value==='월정액'&&/^\d+$/.test($('jb_payday').value.trim())?Math.min(31,Math.max(1,+$('jb_payday').value.trim())):null,
       fee_start:$('jb_ptype').value==='월정액'&&$('jb_feestart').value?$('jb_feestart').value:null};
     if(!row.title){toast('작업명을 적어 주세요');return;}
+    if(old&&passLock(PASS_FWD,old.status,old.project_id).indexOf(row.status)>=0){toast('컨펌을 기다리는 작업은 관리자 · 대표만 다음 단계로 넘길 수 있습니다');return;}   /* GOAL 6 P3 */
+    if(old&&!canMoney(old.project_id)){row.amount=old.amount;row.price_type=old.price_type;row.pay_day=old.pay_day;row.fee_start=old.fee_start;}   /* GOAL 6 P6 : 권한 없으면 금액 칸은 원래 값 그대로 보냄 */
     var r=id?await sb.from('ext_jobs').update(row).eq('id',id).select().maybeSingle()
             :await sb.from('ext_jobs').insert(Object.assign({project_id:pid,created_by:ME.id,sort:pjJobs(pid,row.team).length+1},row)).select().maybeSingle();
     if(r.error||!r.data){toast('저장 실패: '+(r.error?r.error.message:'권한을 확인해 주세요'));return;}
