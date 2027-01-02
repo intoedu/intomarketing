@@ -32,9 +32,11 @@
   /* ---------- 로그인 게이트 ---------- */
   .gate{min-height:100vh;display:grid;place-items:center;padding:28px}
   .gate-card{width:100%;max-width:440px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:34px;box-shadow:0 14px 40px rgba(16,32,64,.08)}
-  .gate-logo{display:flex;align-items:baseline;gap:9px;font-weight:800;font-size:1.2rem;letter-spacing:-.02em}
-  .gate-logo b{color:var(--brand)}
-  .gate-logo span{font-size:.82rem;color:var(--muted);font-weight:700}
+  .gate-logo{display:flex;align-items:center;gap:11px}   /* GOAL 9 2차 — 공식 로고 */
+  .gate-mk{width:42px;height:42px;border-radius:12px;background:#fff;overflow:hidden;flex:none;box-shadow:0 0 0 1px rgba(15,23,42,.08),0 6px 16px rgba(22,48,92,.10)}
+  .gate-mk img{width:100%;height:100%;display:block;object-fit:contain}
+  .gate-wm b{display:block;font-size:1.08rem;font-weight:800;letter-spacing:-.02em;color:var(--brand);line-height:1.2}
+  .gate-wm span{display:block;margin-top:2px;font-size:.64rem;font-weight:700;letter-spacing:.14em;color:var(--muted)}
   .gate h2{font-size:1.35rem;font-weight:800;margin:22px 0 6px}
   .gate .sub{color:var(--muted);font-size:.9rem}
   .tabs{display:flex;gap:6px;background:var(--surface-2);border-radius:999px;padding:5px;margin:22px 0 18px}
@@ -78,16 +80,51 @@
   .side-sep{height:1px;background:var(--line);margin:12px 4px}
   .side-lbl{font-size:.72rem;font-weight:700;color:var(--muted);letter-spacing:.02em;margin:2px 4px 6px}   /* 사이드바 묶음 제목(누르는 단추 아님 · 12/28 P4-A A1) */
   /* ---------- 첫 접속 · 홈 (12/28 P4-A A2 · 연락판 나-1228-8) — 색은 기존 변수 · 팀 색은 XCOL ---------- */
-  .wel{position:fixed;inset:0;z-index:70;background:rgba(23,43,77,.38);display:flex;align-items:center;justify-content:center;padding:20px}
-  .wel-box{background:var(--surface);border-radius:18px;max-width:460px;width:100%;padding:28px 26px 22px;box-shadow:0 18px 50px rgba(15,30,60,.22)}
-  .wel-d{font-size:.8rem;font-weight:700;color:var(--muted)}
-  .wel-box h2{font-size:1.45rem;font-weight:900;letter-spacing:-.02em;margin:6px 0 14px;line-height:1.35}
+  /* GOAL 9 (1/2) — 로딩 화면과 같은 바탕(옅은 파랑 + 흐림) · 회사 로고 · 살짝 떠오르며 나타남 */
+  .wel{position:fixed;inset:0;z-index:70;background:rgba(236,241,250,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px}
+  .wel:not(.hide) .wel-box{animation:welIn .45s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes welIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.wel:not(.hide) .wel-box{animation:none}}
+  .wel-box{background:var(--surface);border-radius:20px;max-width:460px;width:100%;padding:26px 26px 22px;border:1px solid var(--line);box-shadow:0 24px 60px rgba(22,48,92,.16)}
+  .wel-top{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .wel-top .mk{width:34px;height:34px;border-radius:10px;background:#fff;overflow:hidden;box-shadow:0 0 0 1px rgba(15,23,42,.08);flex:none}
+  .wel-top .mk img{width:100%;height:100%;display:block;object-fit:contain}
+  .wel-top b{display:block;font-size:.86rem;font-weight:800;color:var(--brand);line-height:1.2}.wel-top span{display:block;font-size:.62rem;font-weight:700;letter-spacing:.16em;color:var(--muted)}
+  .wel-d{font-size:.8rem;font-weight:700;color:var(--accent)}
+  .wel-box h2{font-size:1.5rem;font-weight:900;letter-spacing:-.02em;margin:4px 0 14px;line-height:1.35;color:var(--ink)}
   .wel-att{display:flex;align-items:center;gap:8px;font-size:.84rem;border:1px dashed var(--line);border-radius:10px;padding:9px 12px;color:var(--muted);margin-bottom:10px}
   .wel-att b{color:var(--ink)}
   .wel-my{background:var(--surface-2);border-radius:12px;padding:12px 14px;font-size:.86rem;margin-bottom:16px}
   .wel-my .k{font-size:.76rem;font-weight:800;color:var(--muted);margin-bottom:6px}
   .wel-my .it{display:flex;gap:8px;align-items:center;padding:3px 0;flex-wrap:wrap}
   .wel-btns{display:flex;gap:8px;flex-wrap:wrap}.wel-btns .btn{flex:1;min-width:140px;justify-content:center}
+  /* ---------- 접속 · 새로고침 로딩 화면 (GOAL 9 · 1/2) — 회사 로고 · 기존 색 변수(--paper · --brand · --accent) · Pretendard 그대로 ----------
+     실제 단계(연결 → 계정 → 업무 자료)에 맞춰 막대가 참 · 끝나면 0.35초 흐려지며 사라짐 · 12초가 넘으면 «다시 시도 / 그대로 들어가기» */
+  .ld{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:24px;
+      background:radial-gradient(900px 520px at 50% 36%,#E8EFFD 0%,rgba(232,239,253,0) 70%),var(--paper);
+      transition:opacity .25s ease,visibility .25s ease}
+  .ld.out{opacity:0;visibility:hidden;pointer-events:none}
+  .ld-part{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:94;width:min(620px,calc(100% - 20px));background:#FFF4E5;color:#9A5A12;border:1px solid #F0D3A8;border-radius:12px;padding:10px 14px;font-size:.84rem;font-weight:700;line-height:1.5;box-shadow:0 8px 24px rgba(22,48,92,.12)}.ld-part.hide{display:none}   /* GOAL 9 3차 */
+  .ld.slow .ld-err{margin-top:16px}   /* GOAL 9 2차 — 늦어짐 안내 : 막대 · 단계 글은 그대로 두고 계속 불러옴 */
+  .ld-in{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;max-width:340px}
+  .ld-mk{width:88px;height:88px;border-radius:24px;background:#fff;display:grid;place-items:center;overflow:hidden;
+      box-shadow:0 0 0 1px rgba(15,23,42,.06),0 14px 36px rgba(22,48,92,.14);animation:ldBreath 2.4s ease-in-out infinite}
+  .ld-mk img{width:100%;height:100%;display:block;object-fit:contain}
+  .ld-wm{margin-top:18px;line-height:1.25}
+  .ld-wm b{display:block;font-size:1.18rem;font-weight:800;letter-spacing:-.02em;color:var(--brand)}
+  .ld-wm span{display:block;margin-top:3px;font-size:.7rem;font-weight:700;letter-spacing:.18em;color:var(--muted)}
+  .ld-bar{position:relative;width:148px;height:3px;border-radius:99px;background:#DFE6F2;overflow:hidden;margin-top:26px}
+  .ld-bar i{position:absolute;left:0;top:0;bottom:0;width:6%;border-radius:99px;background:linear-gradient(90deg,var(--brand),var(--accent));transition:width .45s ease}
+  .ld-bar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:translateX(-100%);animation:ldShine 1.3s ease-in-out infinite}
+  .ld-t{margin-top:12px;font-size:.78rem;font-weight:600;color:var(--muted);min-height:1.2em}
+  .ld-err{margin-top:18px;font-size:.86rem;color:var(--ink);line-height:1.6}
+  .ld-err p{margin:0 0 12px}
+  .ld-err div{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .ld.err .ld-bar,.ld.err .ld-t{display:none}.ld.err .ld-mk{animation:none}
+  @keyframes ldBreath{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  @keyframes ldShine{to{transform:translateX(100%)}}
+  @media (max-width:560px){.ld-mk{width:76px;height:76px;border-radius:21px}.ld-wm b{font-size:1.08rem}}
+  @media (prefers-reduced-motion:reduce){.ld,.ld-bar i{transition:none}.ld-mk,.ld-bar::after{animation:none}}
   .hm-sec{margin-bottom:18px}
   .hm-sec>h2{font-size:1rem;font-weight:800;margin:0 0 8px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
   .hm-sec>h2 span{font-size:.78rem;font-weight:600;color:var(--muted)}
@@ -192,6 +229,8 @@
   .navb.adm-h[aria-expanded="true"] .adm-car{transform:rotate(180deg)}
   .navb.adm-h.has-on{color:var(--accent);font-weight:700}
   .adm-sub{margin:2px 0 0 12px;padding-left:8px;border-left:2px solid var(--line)}
+  #navListsSub{display:flex;flex-direction:column;gap:6px}#navListsSub.hide{display:none}#navListsSub .seg{margin:0}#navListsSub .ls-lbl{font-size:.7rem;font-weight:800;color:var(--muted);margin:6px 6px -2px;letter-spacing:.02em}   /* GOAL 9 */
+  .fl-go{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;font-size:.8rem;color:var(--muted)}.fl-go span{font-weight:700;margin-right:2px}
   .side-note{font-size:.8rem;color:var(--muted);line-height:1.55;padding:6px 10px}
   .navb.add{font-size:.82rem;color:var(--accent);padding:7px 12px}
   /* 외부 — 조직도 (팀 색 = 카톡방 썸네일 색 · 외주작업관리 설명서 3-1) */
@@ -1165,11 +1204,44 @@
 <meta name="theme-color" content="#12294D">
 </head>
 <body>
+<!-- 접속 · 새로고침 로딩 화면 (GOAL 9 · 1/2) — 이름 · 개인정보 없음(로그인 전에도 보이는 화면) · 단계는 boot · loadAll 이 알림 -->
+<div class="ld" id="ld" role="status" aria-live="polite" aria-label="인투마케팅 관리자 화면을 여는 중">
+  <div class="ld-in">
+    <div class="ld-mk"><img src="/favicon-192.png?v=2" alt="" width="88" height="88"></div>
+    <div class="ld-wm"><b>인투마케팅</b><span>INTO MARKETING</span></div>
+    <div class="ld-bar" aria-hidden="true"><i id="ldBar"></i></div>
+    <div class="ld-t" id="ldT">연결하는 중…</div>
+    <div class="ld-err hide" id="ldErr"><p id="ldErrT"></p><div><button class="btn btn-primary" type="button" onclick="location.reload()">다시 시도</button><button class="btn btn-ghost" type="button" id="ldSkipBtn" onclick="ldSkip()">그대로 들어가기</button></div></div>
+  </div>
+</div>
+<script>
+/* 로딩 화면 — 본문 스크립트보다 먼저(스크립트가 멈춰도 갇히지 않게) · 서버에 아무것도 보내지 않음 */
+(function(){
+  var el=function(i){return document.getElementById(i);}, T0=Date.now(), slow=null;
+  window.LD={on:true,stage:'',auth:false};   /* auth = 로그인 · 직원 승인 · 권한 확인까지 끝남(boot 가 ldAuthOk) — 그 전에는 «그대로 들어가기» 없음 */
+  window.ldShow=function(){var d=el('ld'); if(!d)return; LD.on=true; LD.auth=false; d.classList.remove('out','err','slow'); el('ldErr').classList.add('hide'); ldArm();};
+  window.ldStep=function(p,t){if(!LD.on)return; var b=el('ldBar'); if(b)b.style.width=Math.max(6,Math.min(100,p))+'%'; if(t)el('ldT').textContent=t; LD.stage=t||LD.stage;};
+  window.ldDone=function(skip){var d=el('ld'); if(!skip){var pt=el('ldPart'); if(pt)pt.classList.add('hide');} if(!d||!LD.on)return; if(skip&&(!LD.auth||!d.classList.contains('err')))return;   /* 3차 — 건너뛰기는 «권한 확인 끝 + 불러오기 실패» 때만 */ ldStep(100); LD.on=false; clearTimeout(slow); d.classList.remove('slow'); d.classList.add('out');};   /* 기다리기 없음 — 끝나면 바로 걷힘 */
+  function ldMsg(msg,mode){el('ldErrT').textContent=msg; var sk=el('ldSkipBtn'), ok=mode==='relogin'||(mode!=='none'&&LD.auth);
+    sk.classList.toggle('hide',!ok); sk.textContent=mode==='relogin'?'다시 로그인':'그대로 들어가기'; sk.setAttribute('data-m',mode==='relogin'?'relogin':'skip'); el('ldErr').classList.remove('hide');}
+  /* mode : 없음 = 권한 확인이 끝났을 때만 «그대로 들어가기» · 'none' = 다시 시도만 · 'relogin' = 다시 시도 + 다시 로그인(이 브라우저의 로그인만 지우고 다시 열기 · 서버에 보내는 것 없음) */
+  window.ldFail=function(msg,mode){var d=el('ld'); if(!d)return; LD.on=true; clearTimeout(slow); d.classList.remove('out','slow'); d.classList.add('err'); ldMsg(msg,mode);};
+  window.ldSkip=function(){var sk=el('ldSkipBtn');
+    if(sk.getAttribute('data-m')==='relogin'){try{Object.keys(localStorage).forEach(function(k){if(/^sb-.+-auth-token$/.test(k))localStorage.removeItem(k);});}catch(e){} location.reload(); return;}
+    ldDone(true); if(!LD.on){var pt=el('ldPart'); if(pt)pt.classList.remove('hide');}};
+  function ldSlowMsg(){ldMsg(LD.auth?'업무 자료를 계속 불러오는 중입니다. 다 불러오면 바로 열립니다. 너무 오래 걸리면 「다시 시도」를 눌러 주세요.':'연결이 늦어지고 있습니다. 계정 · 권한 확인이 끝나면 바로 열립니다. 인터넷 연결을 확인해 주세요.','none');}   /* 3차 — 읽는 중에는 건너뛰기 없음 */
+  window.ldAuthOk=function(){LD.auth=true; var d=el('ld'); if(LD.on&&d&&d.classList.contains('slow'))ldSlowMsg();};
+  function ldArm(){clearTimeout(slow); slow=setTimeout(function(){var d=el('ld'); if(!LD.on||!d||d.classList.contains('err'))return; d.classList.add('slow'); ldSlowMsg();},5000);}   /* 1/2 확정 : 12초 → 5초 */
+  ldArm();
+})();
+</script>
+
+<div class="ld-part hide" id="ldPart" role="alert">⚠ 업무 자료를 다 불러오지 못했습니다. 지금 보이는 목록 · 숫자는 비어 있거나 실제와 다를 수 있습니다. 저장 · 수정은 하지 마시고 왼쪽 아래 「새로고침」을 눌러 주세요.</div>   <!-- GOAL 9 3차 — 실패 뒤 「그대로 들어가기」 때만 · 자료를 다 읽으면 사라짐 -->
 
 <!-- ================= 로그인 / 승인 대기 게이트 ================= -->
 <div class="gate" id="gate">
   <div class="gate-card">
-    <div class="gate-logo"><b>IM</b><span>인투마케팅 · 관리자</span></div>
+    <div class="gate-logo"><span class="gate-mk"><img src="/favicon-192.png?v=2" alt="" width="42" height="42"></span><span class="gate-wm"><b>인투마케팅</b><span>INTO MARKETING · 관리자</span></span></div>   <!-- GOAL 9 2차 — 공식 로고(옛 「IM」 글자) -->
 
     <!-- 로그인/가입 -->
     <div id="gAuth">
@@ -1239,10 +1311,15 @@
     <!-- 사이드바 차례 (12/28 P4-A A1 · 연락판 나-1228-7) — 홈 · 업무 진행 현황 · 팀별 투두리스트 · 내 페이지 · 자료실 · 블로그 센터 · 관리 메뉴.
          홈은 A2(12/28) · 통합 조회는 A3 · 팀별 투두리스트는 A4(12/29)에서 넣음. 단추의 보이기 조건 · 하는 일은 그대로이고 자리만 옮김. -->
     <button class="navb" id="navHome" type="button" onclick="openHome()"><svg class="ni" aria-hidden="true"><use href="#i-chart"/></svg>홈</button>   <!-- 12/28 A2 — 모든 직원 · 첫 화면 -->
-    <div class="side-lbl" id="lblWork">업무 진행 현황</div>
+    <div class="side-lbl" id="lblWork">업무</div>
     <!-- 통합 조회 (12/29 P4-A A3) — 내부 의뢰 + 외부 작업을 한 목록에서. 조회만 · 의뢰 관리 권한(requests)이 있어야 보임. 아래 내부 | 외부 화면은 그대로 -->
-    <button class="navb hide" id="navFlow" type="button" onclick="openFlow()"><svg class="ni" aria-hidden="true"><use href="#i-todo"/></svg>통합 조회</button>
-    <div class="seg" id="scopeSeg" aria-label="내부 · 외부">
+    <button class="navb hide" id="navFlow" type="button" onclick="openFlow()"><svg class="ni" aria-hidden="true"><use href="#i-todo"/></svg>업무 관리</button>   <!-- GOAL 9 (1/2) — 옛 「통합 조회」 · 내부 의뢰 + 외부 작업을 한 화면에서 -->
+    <!-- 검색 (11/24 나-1124-6) — 전체 프로젝트에서 찾는 창을 엶 · 의뢰 관리 권한(requests)이 있어야 보임 · GOAL 9 : 자리만 «업무 관리» 밑으로 -->
+    <button class="navb hide" id="navSearch" type="button" onclick="xsPopOpen()" aria-haspopup="dialog"><svg class="ni" aria-hidden="true"><use href="#i-search"/></svg>검색</button>
+    <!-- GOAL 9 (1/2) — 서비스별(내부) · 프로젝트별(외부) 목록은 한 묶음으로 접음. 견적 · 계약 · 입금 · 정산 화면은 그대로 여기서 열림(단추 · 보이기 조건 그대로 · 자리만 묶음 안으로) -->
+    <button class="navb adm-h hide" id="navLists" type="button" aria-expanded="false" aria-controls="navListsSub" onclick="lsToggle()"><svg class="ni" aria-hidden="true"><use href="#i-docset"/></svg>서비스 · 프로젝트별<span class="adm-car" aria-hidden="true">▼</span></button>
+    <div class="adm-sub hide" id="navListsSub" role="group" aria-label="서비스 · 프로젝트별 목록">
+    <div class="seg hide" id="scopeSeg" aria-label="내부 · 외부">   <!-- GOAL 9 2차 — 전환 단추는 숨김(화면 안 길잡이 lsGo 만 씀) · 내부 · 외부는 아래 두 목록으로 같이 보임 -->
       <button class="on" type="button" data-scope="in">내부</button>
       <button type="button" data-scope="out">외부</button>
     </div>
@@ -1250,8 +1327,7 @@
       <button class="on" type="button" data-axis="work">업무별</button>
       <button type="button" data-axis="co" id="axisCo">업체별</button>
     </div>
-    <!-- 검색 (11/24 나-1124-6) — 전체 프로젝트에서 찾는 창을 엶 · 의뢰 관리 권한(requests)이 있어야 보임 -->
-    <button class="navb hide" id="navSearch" type="button" onclick="xsPopOpen()" aria-haspopup="dialog"><svg class="ni" aria-hidden="true"><use href="#i-search"/></svg>검색</button>
+    <div class="ls-lbl">내부 의뢰</div>
     <div class="navgrp" id="navWork">
     <button class="navb on" data-nav="web" type="button"><svg class="ni" aria-hidden="true"><use href="#i-web"/></svg>홈페이지 제작 <span class="cnt" id="c-web">0</span></button>
     <button class="navb" data-nav="sns" type="button"><svg class="ni" aria-hidden="true"><use href="#i-sns"/></svg>SNS 채널 <span class="cnt" id="c-sns">0</span></button>
@@ -1261,8 +1337,10 @@
     <button class="navb" data-nav="etc" type="button"><svg class="ni" aria-hidden="true"><use href="#i-etc"/></svg>기타 <span class="cnt" id="c-etc">0</span></button>
     </div>
     <div class="navgrp hide" id="navCo"></div>
+    <div class="ls-lbl">외부 작업</div>
     <div class="navgrp hide" id="navOut"></div>
     <div class="navgrp hide" id="navOutWork"></div>
+    </div>   <!-- /navListsSub (GOAL 9) -->
     <div class="side-sep"></div>
     <!-- 팀별 투두리스트 (12/29 P4-A A4) — 내부 할 일 + 외부 세부 항목을 팀별 체크리스트 · 통합 달력으로. 체크는 기존 저장 함수(saveField · subToggle) 그대로 · 의뢰 관리 권한(requests)이 있어야 보임 -->
     <button class="navb hide" id="navTodo" type="button" onclick="openTodoV()"><svg class="ni" aria-hidden="true"><use href="#i-todo"/></svg>팀별 투두리스트</button>
@@ -1324,8 +1402,8 @@
       <summary>📢 의뢰 관리 어드민 새 메뉴 안내 (12월 개편)<span class="ntc-tg"></span></summary>
       <div class="ntc-b">
         <p>왼쪽 메뉴를 일하는 순서대로 다시 묶고, 새 화면을 몇 개 더했습니다.</p>
-        <p><b>홈</b> — 첫 화면입니다. 그날 처음 들어오면 「어서오세요」 창에서 오늘 내 업무를 먼저 보여 드립니다. 홈에는 마감이 지났거나 다가오는 일, 전체 진행 현황, 공지, 조직도가 모여 있습니다(금액은 보이지 않습니다).</p>
-        <p><b>업무 진행 현황 · 통합 조회</b> — 내부 의뢰와 외부 작업을 단계별로 한 화면에서 봅니다. <b>팀별 투두리스트</b> — 팀마다 할 일 · 세부 항목 체크리스트와 한 달 달력입니다. 여기서 체크해도 원래 그 의뢰 · 작업에 저장됩니다.</p>
+        <p><b>홈</b> — 첫 화면입니다. 들어오거나 새로고침할 때마다 「어서오세요」 창에서 오늘 내 업무를 먼저 보여 드립니다. 홈에는 마감이 지났거나 다가오는 일, 전체 진행 현황, 공지, 조직도가 모여 있습니다(금액은 보이지 않습니다).</p>
+        <p><b>업무 관리</b> — 내부 의뢰와 외부 작업을 한 화면에서 봅니다(구분 · 팀 · 단계 · 프로젝트 · 담당자 · 마감으로 거르기). 줄을 누르면 원래 의뢰 상세 · 작업 창이 열리고, 견적 · 계약 · 입금도 거기서 합니다. 서비스별 의뢰 목록 · 외부 프로젝트 목록은 왼쪽 「서비스 · 프로젝트별」 묶음에 그대로 있습니다. <b>팀별 투두리스트</b> — 팀마다 할 일 · 세부 항목 체크리스트와 한 달 달력입니다. 여기서 체크해도 원래 그 의뢰 · 작업에 저장됩니다.</p>
         <p><b>내 페이지</b> — 내 업무 · 내 마감 경고 · 내 달력 · 데일리/주간 리포트 초안 · 내 정보. 리포트는 이미 남긴 기록으로 자동으로 만들어지고, 「복사」해서 카톡 · 메일에 붙이면 됩니다(따로 저장되지 않습니다).</p>
         <p><b>자료실</b> — 주소 모음 · <b>완료 업무 자료</b>(끝난 업무의 최종 결과물 링크를 분야별로 찾기) · 결과물.Zip · 업무 매뉴얼을 한 묶음으로 모았습니다.</p>
         <p>의뢰 관리 권한이 없는 분은 홈(조직도)과 내 페이지의 「내 정보」가 보입니다. 이번 개편으로 저장된 자료, 저장 방식, 권한, 금액 · 입금 계산은 바뀌지 않았습니다. 출석 체크는 아직 준비 중입니다.</p>
@@ -1335,11 +1413,12 @@
     <!-- 첫 접속 (12/28 P4-A A2) — 그날 이 브라우저에서 처음 들어올 때 한 번. 서버에 저장 안 함 · 출석은 P4-B(저장 기능 생기기 전엔 «완료»로 보이지 않게) -->
     <div class="wel hide" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welT">
       <div class="wel-box">
+        <div class="wel-top"><span class="mk"><img src="/favicon-192.png?v=2" alt="" width="34" height="34"></span><span><b>인투마케팅</b><span>INTO MARKETING</span></span></div>   <!-- GOAL 9 -->
         <div class="wel-d" id="welDate"></div>
         <h2 id="welT"></h2>
-        <div class="wel-att">🗓 <span><b>출석 체크</b> — 준비 중</span></div>
+        <div class="wel-att hide" aria-hidden="true">🗓 <span><b>출석 체크</b> — 준비 중</span></div>   <!-- GOAL 9 2차(1/2 확정) — 숨김 · 출석은 성격 확정 전 개발 안 함 -->
         <div class="wel-my" id="welMy"></div>
-        <div class="wel-btns"><button class="btn btn-ghost" type="button" id="welMyBtn" onclick="welGo('my')">오늘 내 업무</button><button class="btn btn-primary" type="button" id="welHomeBtn" onclick="welGo('home')">홈으로 이동</button></div>
+        <div class="wel-btns"><button class="btn btn-ghost" type="button" id="welMyBtn" onclick="welGo('my')">오늘 내 업무</button><button class="btn btn-primary" type="button" id="welHomeBtn" onclick="welGo('home')">홈으로 이동</button><button class="btn btn-primary hide" type="button" id="welStayBtn" onclick="welGo('stay')">열던 의뢰 보기</button></div>
       </div>
     </div>
     <!-- 홈 (12/28 P4-A A2 · 연락판 나-1228-8) — 읽기만 · 금액 없음 · 누르면 기존 상세(의뢰 상세 · 작업 창 · 프로젝트)로. renderHome() -->
@@ -1354,7 +1433,7 @@
     </section>
     <!-- 업무 진행 현황 · 통합 조회 (12/29 P4-A A3) -->
     <section id="viewFlow" class="hide">
-      <div class="head"><div><h1>업무 진행 현황 · 통합 조회</h1><p id="flowSub">내부 의뢰와 외부 작업을 한곳에서 봅니다.</p></div></div>
+      <div class="head"><div><h1>업무 관리</h1><p id="flowSub">내부 의뢰와 외부 작업을 한곳에서 봅니다.</p></div></div>
       <div id="flowBody"></div>
     </section>
     <!-- 의뢰 리스트 -->
@@ -1496,7 +1575,7 @@
             <tr><td><b>의뢰 관리 (문의·견적)</b></td>
                 <td>홈페이지로 들어온 <b>문의·의뢰</b>를 보고 고칩니다(상태·담당자·메모·금액·견적).
                     <b>외부(외주) 프로젝트 · 업무 진행 현황 · 검색 · 팀별 투두리스트 · 내 페이지의 업무 탭(내 업무 · 내 달력 · 리포트) · 완료 업무 자료 · 결과물.Zip</b>도 이 칸이 있어야 보입니다.</td>
-                <td>왼쪽 의뢰 메뉴와 <b>내부 · 외부 전환 · 업무 진행 현황 · 검색 · 팀별 투두리스트 · 완료 업무 자료 · 결과물.Zip</b>이 사라집니다.
+                <td>왼쪽 의뢰 메뉴와 <b>업무 관리 · 검색 · 서비스 · 프로젝트별 목록 · 팀별 투두리스트 · 완료 업무 자료 · 결과물.Zip</b>이 사라집니다.
                     홈에는 조직도만, 내 페이지에는 「내 정보」만 보입니다. 홈페이지 의뢰 내용은 서버에서도 읽히지 않습니다.</td></tr>
             <tr><td><b>홈페이지 게시판 관리</b></td>
                 <td>이 어드민 화면에서는 이 체크로 열리는 메뉴 · 단추가 없습니다.
@@ -1527,7 +1606,7 @@
           <thead><tr><th>메뉴</th><th>보이는 사람</th><th>참고</th></tr></thead>
           <tbody>
             <tr><td><b>홈</b></td><td>직원 전원</td><td>마감 경고 · 진행 현황 · 오늘 마감은 「의뢰 관리」 체크가 있어야 보임. 금액 없음</td></tr>
-            <tr><td><b>업무 진행 현황 · 통합 조회</b> · <b>검색</b></td><td>「의뢰 관리」</td><td>읽기만. 누르면 원래 의뢰 상세 · 작업 창이 열림</td></tr>
+            <tr><td><b>업무 관리</b> · <b>검색</b> · <b>서비스 · 프로젝트별</b></td><td>「의뢰 관리」</td><td>업무 관리 = 읽기만 · 누르면 원래 의뢰 상세 · 작업 창이 열림. 서비스 · 프로젝트별 = 전과 같은 목록(견적 · 계약 · 입금)</td></tr>
             <tr><td><b>팀별 투두리스트</b></td><td>「의뢰 관리」</td><td>체크는 원래 그 의뢰의 할 일 · 작업의 세부 항목에 저장(전과 같은 저장 방식)</td></tr>
             <tr><td><b>내 페이지</b></td><td>직원 전원</td><td>내 업무 · 내 달력 · 리포트 = 「의뢰 관리」. <b>내 정보</b>(이름 · 직분 · 받은 권한 · 가입일 · 비밀번호 바꾸기) = 전원. 리포트는 복사만 · 저장 안 함</td></tr>
             <tr><td><b>자료실</b> › 주소 모음 · 업무 매뉴얼</td><td>직원 전원</td><td>-</td></tr>
@@ -2499,19 +2578,21 @@
 
   /* ---------- 부팅 ---------- */
   async function boot(){
-    if(!sb){showPane('gAuth');gmsg('Supabase 연결에 실패했습니다.','err');return;}
-    var ses=(await sb.auth.getSession()).data.session;
-    if(!ses){showPane('gAuth');return;}
+    ldShow(); ldStep(12,'연결하는 중…');   /* GOAL 9 로딩 화면 — 단계마다 알림 · 로그인 화면 · 승인 대기 화면이 나오면 바로 걷힘 */
+    if(!sb){showPane('gAuth');gmsg('Supabase 연결에 실패했습니다.','err');ldFail('서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.','none');return;}
+    var ses; try{ses=(await sb.auth.getSession()).data.session;}catch(e){ses=null;}
+    if(!ses){showPane('gAuth');ldDone();return;}
+    ldStep(34,'계정을 확인하는 중…');
     var r=await sb.from('staff').select('*').eq('id',ses.user.id).maybeSingle();
-    if(r.error){showPane('gAuth');gmsg('조회 오류: '+r.error.message,'err');return;}
+    if(r.error){showPane('gAuth');gmsg('조회 오류: '+r.error.message,'err');ldFail('계정 정보를 확인하지 못했습니다. 다시 시도하거나 다시 로그인해 주세요.','relogin');return;}
     var me=r.data;
-    if(!me){$('apWho').textContent=ses.user.email+' 로 로그인됨 ·';showPane('gApply');return;}
-    if(me.status==='pending'){
+    if(!me){$('apWho').textContent=ses.user.email+' 로 로그인됨 ·';showPane('gApply');ldDone();return;}
+    if(me.status==='pending'){ldDone();
       $('w_name').textContent=me.name||'-';$('w_email').textContent=me.email||ses.user.email;$('w_at').textContent=fdatetime(me.created_at);
       showPane('gWait');return;
     }
-    if(me.status!=='approved'){showPane('gDenied');return;}
-    ME=me;
+    if(me.status!=='approved'){showPane('gDenied');ldDone();return;}
+    ME=me; if(WEL_FOR!==me.id){WEL_FOR=me.id; WEL_DONE=false;}   /* GOAL 9 — 페이지를 열 때(로그인 · 새로고침)마다 한 번 · 같은 접속 안에서 boot 가 또 돌아도(로그인 단추 두 번 등) 다시 안 뜸 */
     $('gate').classList.add('hide');$('app').classList.remove('hide');
     $('meName').textContent=(me.name||me.email||'-');
     $('meRole').textContent=ROLE_KO[me.role]||'직원';
@@ -2530,11 +2611,13 @@
       $('scopeSeg').classList.add('hide');$('axisSeg').classList.add('hide');$('lblWork').classList.add('hide');
       /* 내 페이지는 숨기지 않음 (12/29 A7) — 의뢰 관리 권한이 없으면 「내 정보」 탭만 보이고 업무 자료는 읽지 않음(renderMy · A5 보완 4). 전에는 단추가 숨겨져 들어갈 길이 없었음 */
     }
+    ldAuthOk();   /* GOAL 9 2차 — 로그인 · 승인 · 메뉴 권한 적용까지 끝남 → 이제부터만 «그대로 들어가기» 가능 */
     /* 첫 화면 = 홈 — 모든 직원 (12/28 A2 · 이은총 님 확정 「홈 첫 화면」). 전에는 의뢰 권한이 없으면 보이는 첫 메뉴(A1 의 firstNav)였음 */
     WEL_SKIP=/^#req=/.test(location.hash||'');   /* 모아 보기에서 의뢰를 열고 들어오면 첫 접속 창을 띄우지 않음 */
     openHome();
-    await loadSettings();
-    loadAll();
+    ldStep(58,'업무 자료를 불러오는 중…');
+    try{await loadSettings(); await loadAll();}
+    catch(e){if(LD.on)ldFail('업무 자료를 불러오지 못했습니다. 다시 시도해 주세요.'); else toast('불러오기 실패 — 「새로고침」을 눌러 주세요');}
   }
 
   /* ---------- 데이터 ---------- */
@@ -2545,7 +2628,7 @@
     if(typeof LW!=='undefined'&&LW){LW.blog=null; LW_TOK++;}   /* 완료 업무 자료 : 새로고침하면 블로그 글도 다시 읽음 (12/29 A6 보완) */
     if(can('requests')){                       /* 의뢰 권한이 없으면 아예 안 읽습니다 (9/29) */
       var rs=await sb.from('requests').select('*').eq('center','mkt').order('created_at',{ascending:false});
-      if(rs.error){toast('불러오기 실패: '+rs.error.message);HOME_LOAD='err';homeRefresh();return;}   /* 홈 : 실패를 0건과 구분 (12/28 A2 보완) */
+      if(rs.error){toast('불러오기 실패: '+rs.error.message);HOME_LOAD='err';homeRefresh();if(LD.on)ldFail('업무 자료를 불러오지 못했습니다. 다시 시도하거나, 그대로 들어가서 왼쪽 아래 「새로고침」을 눌러 주세요.');return;}   /* 홈 : 실패를 0건과 구분 (12/28 A2 보완) */
       (rs.data||[]).forEach(function(x){
         var g=groupOf(x);
         DATA[g].push(x);
@@ -2580,8 +2663,11 @@
     if(SCOPE==='out')renderExt();
     if(!$('viewMy').classList.contains('hide'))renderMy();
     homeRefresh();   /* 12/28 A2 · 12/29 A3 — 홈 · 통합 조회 중 보이는 쪽을 다시 그림 */
+    lsSync();   /* GOAL 9 */
+    if(ME&&can('requests')){syncSeg(); renderExtNav();}   /* GOAL 9 2차 — 내부 · 외부 목록을 같이 보이므로 외부 목록도 처음부터 그림(전에는 «외부»를 눌러야 그렸음) */
     if(manual)toast('새로고침 완료');
     openFromHash();
+    ldDone();   /* GOAL 9 — 자료를 다 그린 뒤 걷힘 */
     welMaybe();   /* 첫 접속 창 — 자료를 다 불러온 뒤 «오늘 내 업무»를 셈 (12/28 A2) */
   };
   function staffName(id){var s=STAFF.filter(function(x){return x.id===id;})[0];return s?(s.name||s.email):null;}
@@ -2627,6 +2713,18 @@
   window.admToggle=ADM_G.toggle;
   var LIB_G=navGroup('navLib','navLibSub',['navLibW','navLinks','navPf','navManual'],null);
   window.libToggle=LIB_G.toggle;
+  /* GOAL 9 (1/2) — 「서비스 · 프로젝트별」 묶음 : 기본 접힘 · 목록 화면이 새로 열리면 펼침 · 의뢰 관리 권한이 없으면 묶음째 숨김(안의 단추는 원래도 숨김) */
+  var LS={open:false,was:false};
+  function lsSync(){var h=$('navLists'),sub=$('navListsSub'); if(!h||!sub)return;
+    var ok=!!ME&&can('requests'); h.classList.toggle('hide',!ok); if(!ok){sub.classList.add('hide');return;}
+    var on=!$('viewList').classList.contains('hide')||!$('viewExt').classList.contains('hide');
+    if(on&&!LS.was)LS.open=true; LS.was=on;
+    sub.classList.toggle('hide',!LS.open); h.setAttribute('aria-expanded',String(LS.open)); h.classList.toggle('has-on',on&&!LS.open);}
+  window.lsToggle=function(){LS.open=!LS.open; lsSync();};
+  window.lsGo=function(w){LS.open=true; var b=document.querySelector('#scopeSeg [data-scope="'+w+'"]'); if(b)b.click();
+    if(w==='in'){var n=[].filter.call(document.querySelectorAll('#navWork .navb[data-nav]'),function(x){return !x.classList.contains('hide');})[0]; if(n)n.click();}
+    lsSync();};
+  if(window.MutationObserver)['viewList','viewExt'].forEach(function(id){var e=$(id); if(e)new MutationObserver(function(){lsSync();}).observe(e,{attributes:true,attributeFilter:['class']});});
 
   /* ---------- 휴대폰 : 메뉴를 누르면 본문으로 내려감 (12/30 GOAL 1 보완 · 이은총 님) ----------
      좁은 화면(860px 이하)에서는 메뉴가 본문 위에 쌓여 화면 대부분을 차지합니다. 그래서 메뉴를 눌러도 고른 화면은 제목만 보였습니다(P4-A 전부터).
@@ -2719,11 +2817,11 @@
   function syncSeg(){
     document.querySelectorAll('#scopeSeg button').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-scope')===SCOPE);});
     document.querySelectorAll('#axisSeg button').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-axis')===AXIS);});
-    $('axisCo').textContent=SCOPE==='out'?'프로젝트별':'업체별';
-    $('navWork').classList.toggle('hide',!(SCOPE==='in'&&AXIS==='work'));
-    $('navCo').classList.toggle('hide',!(SCOPE==='in'&&AXIS==='co'));
-    $('navOut').classList.toggle('hide',!(SCOPE==='out'&&AXIS==='co'));
-    $('navOutWork').classList.toggle('hide',!(SCOPE==='out'&&AXIS==='work'));
+    $('axisCo').textContent='업체별';   /* GOAL 9 2차 — 내부 · 외부를 같이 보이므로 보는 방법(AXIS)만으로 목록을 고름 */
+    $('navWork').classList.toggle('hide',AXIS!=='work');
+    $('navCo').classList.toggle('hide',AXIS!=='co');
+    $('navOut').classList.toggle('hide',AXIS!=='co');
+    $('navOutWork').classList.toggle('hide',AXIS!=='work');
   }
   function showScope(){
     syncSeg();
@@ -2747,6 +2845,11 @@
   document.querySelectorAll('#scopeSeg button').forEach(function(x){x.addEventListener('click',function(){
     var sc=x.getAttribute('data-scope'); if(sc!==SCOPE){SCOPE=sc;AXIS=sc==='out'?'co':'work';} showScope();});});
   document.querySelectorAll('#axisSeg button').forEach(function(x){x.addEventListener('click',function(){AXIS=x.getAttribute('data-axis');showScope();});});
+  /* GOAL 9 2차 — 누른 목록 쪽으로 내부(in) · 외부(out)만 맞춤(먼저 실행 · 화면 여는 방법 · 권한은 원래 단추 그대로) */
+  $('navCo').addEventListener('click',function(e){if(e.target.closest('.navb[data-co]'))SCOPE='in';},true);
+  $('navOut').addEventListener('click',function(e){if(e.target.closest('.navb[data-pj],.navb[onclick^="xqAll"]'))SCOPE='out';},true);
+  $('navOutWork').addEventListener('click',function(e){if(e.target.closest('.navb[data-xt]'))SCOPE='out';},true);
+  $('navListsSub').addEventListener('click',function(e){if(e.target.closest('#navWork .navb,#navCo .navb'))renderExtNav();});   /* 두 목록이 같이 보이므로 내부를 열면 외부 칠을 지움(renderExtNav 가 SCOPE · 화면 보고 다시 칠함) */
 
   /* ---------- 외부 (외주) — 프로젝트 · 조직도 (2026-11-02 이은총 님) ----------
      표 : ext_projects(고객사) · ext_members(조직도 한 줄 = 사람 · 팀 · 역할) · ext_project_requests(내부 의뢰와의 짝)
@@ -5454,7 +5557,7 @@
      중복 · 누락 막기 : 내부 의뢰는 «자기 서비스 목록»의 줄 하나로만 셈(정기 콘텐츠가 SNS 목록에 한 번 더 있는 것 · 저장 뒤 그 서비스 줄만 새로 바뀜) ·
         «홈에 보이는 진행 중 외부 프로젝트»에 연결된 의뢰는 표에서 빼고 그 프로젝트 칸에서 한 번(여러 곳이면 첫 프로젝트) · 종료된 프로젝트에만 연결된 의뢰는 표에 그대로 셈. */
   var HOME_NICK={};   /* 계정별 애칭 — 추후 확정(이은총 님 12/28). 예 : {'계정 id':'꽃미남 팀장'} → 「꽃미남 팀장님 어서오세요~」. 비어 있으면 이름 */
-  var WEL_SKIP=false, WEL_DONE=false, HOME_CELL=null, HOME_LOAD='loading', HOME_STAFF_ERR=false;
+  var WEL_FOR=null, WEL_SKIP=false, WEL_DONE=false, HOME_CELL=null, HOME_LOAD='loading', HOME_STAFF_ERR=false;
   var H48=48*3600e3;
   var HOME_VISION='';   /* 홈 비전 문구 — 비어 있으면 비전 칸을 숨김 (12/30 GOAL 1 보완 · 문구 확정 전 임시) */
   var HTEAMS=[['video','영상'],['design','디자인'],['sns','SNS'],['blog','블로그'],['web','웹사이트'],['etc','총괄 · 기타']];
@@ -5610,12 +5713,13 @@
       +'<div class="hm-box"><h3>👥 조직도</h3>'+org+'</div>'+(vis?'</div>':'')+'</div>';
     $('homeBody').innerHTML=h;
   };
-  /* 첫 접속 창 — 그날 이 브라우저에서 처음 한 번(서버 저장 없음) */
-  function welKey(){return 'imkWel:'+(ME&&ME.id);}
+  /* 환영 화면 — GOAL 9 (1/2) : 하루 1번 조건을 없앰 → 페이지를 새로 열 때 · 로그인할 때 · 브라우저 새로고침할 때마다 한 번(서버 저장 없음)
+     · 어드민 안 메뉴 이동 · 왼쪽 아래 「새로고침」(자료만 다시 읽기)에는 다시 안 뜸(WEL_DONE) · 로그인 확인(ME) 뒤에만 → 로그인 전엔 이름이 나오지 않음
+     · 의뢰 링크(#req=)로 들어오면 그 의뢰를 열어 둔 채 환영 화면을 띄우고, 기본 단추 = 「열던 의뢰 보기」(닫기만 · 홈으로 안 감) */
+  var WEL_REQ=false;
   function welMaybe(){
     if(WEL_DONE||!ME)return; WEL_DONE=true;
-    if(WEL_SKIP)return;
-    var today=kstToday(); try{if(localStorage.getItem(welKey())===today)return; localStorage.setItem(welKey(),today);}catch(e){}
+    WEL_REQ=WEL_SKIP; var today=kstToday();
     var k=kst(new Date().toISOString());
     $('welDate').textContent=(+today.slice(5,7))+'월 '+(+today.slice(8,10))+'일 ('+k.wd+')';
     var nick=HOME_NICK[ME.id];
@@ -5627,11 +5731,12 @@
         +top.map(function(x){return '<div class="it"><span class="hm-left '+HCAT[x.cat][1]+'">'+(x.cat==='chk'?'확인 필요':hLeft(x.at))+'</span><b>'+esc(x.title)+'</b><span class="muted">'+esc(x.label)+'</span></div>';}).join('');
       $('welMy').classList.remove('hide');}
     else $('welMy').classList.add('hide');
+    $('welStayBtn').classList.toggle('hide',!WEL_REQ); $('welHomeBtn').classList.toggle('btn-primary',!WEL_REQ); $('welHomeBtn').classList.toggle('btn-ghost',WEL_REQ);
     $('welcome').classList.remove('hide');
-    setTimeout(function(){($('welHomeBtn')).focus();},30);
+    setTimeout(function(){($(WEL_REQ?'welStayBtn':'welHomeBtn')).focus();},30);
   }
-  window.welGo=function(w){$('welcome').classList.add('hide'); if(w==='my')openMy(); else openHome();};
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('welcome').classList.contains('hide'))welGo('home');});
+  window.welGo=function(w){$('welcome').classList.add('hide'); if(w==='stay')return; if(w==='my'){if(typeof closeDetail==='function')closeDetail(); openMy();} else {if(typeof closeDetail==='function')closeDetail(); openHome();}};
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('welcome').classList.contains('hide'))welGo(WEL_REQ?'stay':'home');});
 
   /* ─────────────────────────────────────────────
      업무 진행 현황 · 통합 조회 (12/29 P4-A A3 · 설계 4장)
@@ -5639,7 +5744,7 @@
      · 한 건 = 한 줄 : 의뢰는 자기 서비스 목록의 줄 하나(hReqs) · 외부 프로젝트에 연결된 의뢰는 그 프로젝트 줄(「연결」)로 한 번
      · 마감 갈래는 홈과 같은 homeDue · 누르면 원래 창(의뢰 상세 · 작업 창) · 금액 없음
      ───────────────────────────────────────────── */
-  var FL={team:'',stage:'live',pj:'',who:'',due:'',q:''}, FL_MAX=200;
+  var FL={kind:'',team:'',stage:'live',pj:'',who:'',due:'',q:''}, FL_MAX=200;   /* GOAL 9 : kind = 구분(''=전체 · in=내부 의뢰 · out=외부 작업) */
   var FL_STG=[['live','진행 중'],['접수','접수'],['업무 진행','업무 진행'],['컨펌','컨펌'],['피드백','피드백'],['완료','완료'],['단계 밖','단계 밖'],['all','전체']];
   var FL_LIVE={'접수':1,'업무 진행':1,'컨펌':1,'피드백':1};
   function flLinks(){   /* 의뢰 id → 연결된 «보이는» 프로젝트 전부(EXT.projects 차례) */
@@ -5679,6 +5784,7 @@
   }
   function flRank(x){return x.cats.over?0:x.cats.chk?1:x.cats.soon?2:3;}
   function flPass(x,skip){var now=Date.now(), sk=function(k){return skip===k||(Array.isArray(skip)&&skip.indexOf(k)>=0);};
+    if(!sk('kind')&&FL.kind&&x.kind!==FL.kind)return false;   /* GOAL 9 구분 — 연결 줄(프로젝트에 연결된 의뢰)은 «내부 의뢰» */
     if(!sk('team')&&FL.team&&x.team!==FL.team)return false;
     if(!sk('stage')){if(FL.stage==='live'?!FL_LIVE[x.stage]:(FL.stage!=='all'&&x.stage!==FL.stage))return false;}
     if(FL.pj==='none'){if(x.pids.length)return false;}else if(FL.pj&&x.pids.indexOf(FL.pj)<0)return false;
@@ -5717,12 +5823,12 @@
   window.flSet=function(k,v){FL[k]=(FL[k]===v&&k!=='stage')?'':v; flApply();};
   window.flCell=function(t,s){FL.team=t; FL.stage=s||'all'; flApply();};
   window.flInput=function(k,el){FL[k]=k==='q'?el.value.trim():el.value; flApply();};
-  window.flReset=function(){FL={team:'',stage:'live',pj:'',who:'',due:'',q:''}; renderFlow();};
+  window.flReset=function(){FL={kind:'',team:'',stage:'live',pj:'',who:'',due:'',q:''}; renderFlow();};
   var FLR=[];
   window.renderFlow=function(){
     var b=$('flowBody'); if(!b)return;
     if(!can('requests')){$('flowSub').textContent='의뢰 관리 권한이 있는 분께 보입니다.'; b.innerHTML=''; return;}
-    $('flowSub').textContent='내부 의뢰와 외부 작업을 한곳에서 봅니다. 줄을 누르면 원래 상세 화면이 열립니다.';
+    $('flowSub').textContent='내부 의뢰와 외부 작업을 한곳에서 봅니다. 줄을 누르면 원래 상세 화면(의뢰 상세 · 작업 창)이 열리고, 견적 · 계약 · 입금도 거기서 그대로 합니다.';
     if(HOME_LOAD!=='ok'){b.innerHTML='<div class="hm-box hm-empty">'+(HOME_LOAD==='err'?'⚠ 업무 자료를 불러오지 못했습니다. 왼쪽 아래 「새로고침」을 눌러 주세요.':'불러오는 중…')+'</div>'; return;}
     FLR=flRows();
     var pjs=EXT.projects.filter(function(p){return pjShown(p);}), on=pjs.filter(function(p){return p.status!=='종료';}), off=pjs.filter(function(p){return p.status==='종료';});
@@ -5739,11 +5845,16 @@
     b.innerHTML=(EXT.err?'<div class="hm-warn">⚠ 외부 작업 자료 일부를 불러오지 못했습니다. 외부 줄이 빠져 있을 수 있습니다 — 「새로고침」을 눌러 주세요.</div>':'')
       +'<div class="fl-bar"><input class="inp" type="search" id="flQ" placeholder="업체 · 작업 · 프로젝트 · 담당자 찾기" aria-label="찾기" value="'+esc(FL.q)+'" oninput="flInput(\'q\',this)">'+pjSel+whoSel+dueSel
       +'<button type="button" class="hm-x" onclick="flReset()">처음 상태로</button></div>'
-      +'<div class="fl-chips" id="flTeams"></div><div class="fl-chips" id="flStages"></div><div id="flRes"></div>';
+      +'<div class="fl-chips" id="flKinds"></div><div class="fl-chips" id="flTeams"></div><div class="fl-chips" id="flStages"></div>'
+      +'<div class="fl-go"><span>목록으로 보기</span><button type="button" class="hm-x" onclick="lsGo(\'in\')">서비스별 의뢰 목록 ›</button><button type="button" class="hm-x" onclick="lsGo(\'out\')">외부 프로젝트 목록 ›</button></div>'
+      +'<div id="flRes"></div>';
     flApply();
   };
   function flApply(){
     var R=$('flRes'); if(!R)return;
+    var kb=FLR.filter(function(x){return flPass(x,'kind');});   /* GOAL 9 구분 칩 */
+    $('flKinds').innerHTML=[['','전체'],['in','내부 의뢰'],['out','외부 작업']].map(function(k){var n=k[0]?kb.filter(function(x){return x.kind===k[0];}).length:kb.length;
+      return '<button type="button" class="fl-chip'+(FL.kind===k[0]?' on':'')+'" onclick="flSet(\'kind\',\''+k[0]+'\')">'+esc(k[1])+'<span class="n">'+n+'</span></button>';}).join('');
     var base=FLR.filter(function(x){return flPass(x,'team');});
     $('flTeams').innerHTML='<button type="button" class="fl-chip'+(FL.team?'':' on')+'" onclick="flSet(\'team\',\'\')">전체 팀<span class="n">'+base.length+'</span></button>'
       +HTEAMS.map(function(t){var n=base.filter(function(x){return x.team===t[0];}).length;
@@ -5752,7 +5863,7 @@
     $('flStages').innerHTML=FL_STG.map(function(s){var n=s[0]==='all'?sb.length:s[0]==='live'?sb.filter(function(x){return FL_LIVE[x.stage];}).length:sb.filter(function(x){return x.stage===s[0];}).length;
       return '<button type="button" class="fl-chip'+(FL.stage===s[0]?' on':'')+'" onclick="flSet(\'stage\',\''+s[0]+'\')">'+esc(s[1])+'<span class="n">'+n+'</span></button>';}).join('');
     /* 팀 × 단계 표 — 고른 팀 · 단계와 상관없이 전체(프로젝트 · 담당자 · 마감 · 찾기 조건만 걸림) · 아래 목록만 팀 · 단계로 거름 (12/29 보완) */
-    var tb=FLR.filter(function(x){return flPass(x,['team','stage']);});
+    var tb=FLR.filter(function(x){return flPass(x,['team','stage']);});   /* 구분(kind)은 표에도 걸림 */
     var cnt=function(t,s){return tb.filter(function(x){return x.team===t&&(!s||x.stage===s);}).length;};
     var tbl='<table class="hm-tbl"><thead><tr><th>팀</th>'+HSTAGES.map(function(s){return '<th>'+s+'</th>';}).join('')+'<th>합계</th></tr></thead><tbody>'
       +HTEAMS.map(function(t){return '<tr><td><span class="hm-tm" style="'+hTeamCol(t[0])+'">'+esc(t[1])+'</span></td>'
